@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import LessonCard from "../../components/LessonCard";
 import { Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,8 @@ export default function UpcomingLessons() {
 
   const lessons = [
     {
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
       title: "JavaScript Advanced Concepts",
       mentor: "David Chen",
       badgeType: "Private" as const,
@@ -28,7 +29,8 @@ export default function UpcomingLessons() {
       active: true,
     },
     {
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
       title: "JavaScript Advanced Concepts",
       mentor: "David Chen",
       badgeType: "Private" as const,
@@ -37,7 +39,8 @@ export default function UpcomingLessons() {
       active: false,
     },
     {
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
       title: "JavaScript Advanced Concepts",
       mentor: "David Chen",
       badgeType: "Group" as const,
@@ -64,7 +67,9 @@ export default function UpcomingLessons() {
               <Button
                 onClick={() => setSelectedLesson(lesson)}
                 className={`w-full sm:w-auto text-white rounded-xl px-6 py-5 flex items-center gap-2 shadow-sm font-medium transition-colors ${
-                  lesson.active ? "bg-[#0E3128] hover:bg-[#0a231c]" : "bg-[#6B837A] hover:bg-[#586c64]"
+                  lesson.active
+                    ? "bg-[#0E3128] hover:bg-[#0a231c]"
+                    : "bg-[#6B837A] hover:bg-[#586c64]"
                 }`}
               >
                 <Video size={18} strokeWidth={2.5} />

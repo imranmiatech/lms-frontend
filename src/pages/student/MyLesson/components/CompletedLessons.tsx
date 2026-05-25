@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import LessonCard from "../../components/LessonCard";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,13 @@ export default function CompletedLessons() {
     reviewStatus: string;
   };
 
-  const [selectedLessonForReview, setSelectedLessonForReview] = useState<Lesson | null>(null);
+  const [selectedLessonForReview, setSelectedLessonForReview] =
+    useState<Lesson | null>(null);
 
   const lessons = [
     {
-      image: "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=500&h=300&fit=crop",
       title: "JavaScript Advanced Concepts",
       mentor: "David Chen",
       badgeType: "Group" as const,
@@ -30,7 +32,8 @@ export default function CompletedLessons() {
       reviewStatus: "view",
     },
     {
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
       title: "Spanish Grammar",
       mentor: "David Chen",
       badgeType: "Private" as const,
@@ -40,7 +43,8 @@ export default function CompletedLessons() {
       reviewStatus: "give",
     },
     {
-      image: "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?w=500&h=300&fit=crop",
       title: "Web Development Bootcamp - Session 13",
       mentor: "David Chen",
       badgeType: "Group" as const,

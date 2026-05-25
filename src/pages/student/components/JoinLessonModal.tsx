@@ -1,9 +1,4 @@
-import React from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar, Clock, Camera, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -30,9 +25,12 @@ export default function JoinLessonModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[540px] p-6 sm:p-8 rounded-[28px] gap-8 bg-white border-none shadow-xl" showCloseButton={false}>
+      <DialogContent
+        className="sm:max-w-[540px] p-6 sm:p-8 rounded-[28px] gap-8 bg-white border-none shadow-xl"
+        showCloseButton={false}
+      >
         <DialogTitle className="sr-only">Join Lesson</DialogTitle>
-        
+
         {/* Header - Course Info */}
         <div className="flex flex-col sm:flex-row items-start gap-5">
           <div className="w-full sm:w-[150px] h-[100px] rounded-[20px] overflow-hidden shrink-0 shadow-sm">
@@ -47,16 +45,27 @@ export default function JoinLessonModal({
               {lesson.title}
             </h3>
             <p className="text-[15px] text-[#4B5563] mb-3">
-              with <span className="text-[#f97316] font-medium">{lesson.mentor}</span>
+              with{" "}
+              <span className="text-[#f97316] font-medium">
+                {lesson.mentor}
+              </span>
             </p>
             <div className="flex flex-wrap items-center gap-5 text-[14px] text-[#4B5563]">
               <div className="flex items-center gap-2">
-                <Calendar size={18} className="text-[#6B7280]" strokeWidth={2} />
-                <span className="font-medium text-[#374151]">{lesson.date}</span>
+                <Calendar
+                  size={18}
+                  className="text-[#6B7280]"
+                  strokeWidth={2}
+                />
+                <span className="font-medium text-[#374151]">
+                  {lesson.date}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock size={18} className="text-[#6B7280]" strokeWidth={2} />
-                <span className="font-medium text-[#374151]">{lesson.duration}</span>
+                <span className="font-medium text-[#374151]">
+                  {lesson.duration}
+                </span>
               </div>
             </div>
           </div>
