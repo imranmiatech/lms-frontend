@@ -1,0 +1,257 @@
+import { useState } from "react";
+import { Search, ChevronDown, Eye, MessageSquare, Trash2 } from "lucide-react";
+
+export interface Student {
+  id: number;
+  name: string;
+  email: string;
+  avatar: string;
+  courses: number;
+  lesson: string;
+  joined: string;
+  activeCourses: ("Group" | "Private")[];
+}
+
+const STUDENTS: Student[] = [
+  {
+    id: 1,
+    name: "Albert Flores",
+    email: "georgia.young@example.com",
+    avatar: "https://i.pravatar.cc/40?img=11",
+    courses: 2,
+    lesson: "24 completed",
+    joined: "May 20, 2026",
+    activeCourses: ["Group", "Private"],
+  },
+  {
+    id: 2,
+    name: "Jacob Jones",
+    email: "nathan.roberts@example.com",
+    avatar: "https://i.pravatar.cc/40?img=12",
+    courses: 2,
+    lesson: "8 completed",
+    joined: "Jun 1, 2026",
+    activeCourses: ["Group"],
+  },
+  {
+    id: 3,
+    name: "Floyd Miles",
+    email: "debra.holt@example.com",
+    avatar: "https://i.pravatar.cc/40?img=5",
+    courses: 1,
+    lesson: "12 completed",
+    joined: "Jan 19, 2026",
+    activeCourses: ["Private"],
+  },
+  {
+    id: 4,
+    name: "Robert Fox",
+    email: "sara.cruz@example.com",
+    avatar: "https://i.pravatar.cc/40?img=15",
+    courses: 3,
+    lesson: "6 completed",
+    joined: "Jan 19, 2026",
+    activeCourses: ["Group"],
+  },
+  {
+    id: 5,
+    name: "Darlene Robertson",
+    email: "michelle.rivera@example.com",
+    avatar: "https://i.pravatar.cc/40?img=9",
+    courses: 2,
+    lesson: "7 completed",
+    joined: "Jan 24, 2026",
+    activeCourses: ["Private"],
+  },
+  {
+    id: 6,
+    name: "Leslie Alexander",
+    email: "alma.lawson@example.com",
+    avatar: "https://i.pravatar.cc/40?img=47",
+    courses: 1,
+    lesson: "2 completed",
+    joined: "Jan 24, 2026",
+    activeCourses: ["Private"],
+  },
+  {
+    id: 7,
+    name: "Savannah Nguyen",
+    email: "michael.mitc@example.com",
+    avatar: "https://i.pravatar.cc/40?img=23",
+    courses: 1,
+    lesson: "12 completed",
+    joined: "Jan 19, 2026",
+    activeCourses: ["Group"],
+  },
+];
+
+const BADGE_STYLE: Record<string, string> = {
+  Group: "bg-blue-50 text-blue-600",
+  Private: "bg-orange-50 text-orange-500",
+};
+
+function CourseBadge({ type }: { type: "Group" | "Private" }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 text-[12px] font-medium px-2 py-0.5 rounded-full w-fit ${BADGE_STYLE[type]}`}
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+      {type}
+    </span>
+  );
+}
+
+function StudentRow({
+  student,
+  isLast,
+}: {
+  student: Student;
+  isLast: boolean;
+}) {
+  return (
+    <tr
+      className={`hover:bg-gray-50 transition-colors ${!isLast ? "border-b border-gray-100" : ""}`}
+    >
+      <td className="px-5 py-4">
+        <div className="flex items-center gap-3">
+          <img
+            src={student.avatar}
+            alt={student.name}
+            className="w-9 h-9 rounded-full object-cover shrink-0"
+          />
+          <div>
+            <div className="text-[14px] font-semibold text-gray-900">
+              {student.name}
+            </div>
+            <div className="text-[12px] text-gray-500">{student.email}</div>
+          </div>
+        </div>
+      </td>
+      <td className="px-5 py-4 text-[14px] text-gray-700">{student.courses}</td>
+      <td className="px-5 py-4 text-[14px] text-gray-700">{student.lesson}</td>
+      <td className="px-5 py-4 text-[14px] text-gray-700">{student.joined}</td>
+      <td className="px-5 py-4">
+        <div className="flex flex-col gap-1">
+          {student.activeCourses.map((ac) => (
+            <CourseBadge key={ac} type={ac} />
+          ))}
+        </div>
+      </td>
+      <td className="px-5 py-4">
+        <div className="flex items-center gap-2">
+          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors">
+            <Eye size={17} />
+          </button>
+          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors">
+            <MessageSquare size={17} />
+          </button>
+          <button className="text-red-400 hover:text-red-600 p-1 transition-colors">
+            <Trash2 size={17} />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
+function Pagination({ current, total }: { current: number; total: number }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <button className="px-3 py-1.5 rounded-lg border border-gray-200 text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
+        Previous
+      </button>
+      {Array.from({ length: total }, (_, i) => i + 1).map((p) => (
+        <button
+          key={p}
+          className={`w-8 h-8 rounded-lg text-[13px] font-medium transition-colors ${
+            p === current
+              ? "bg-[#1A3C34] text-white"
+              : "border border-gray-200 text-gray-600 hover:bg-gray-50"
+          }`}
+        >
+          {p}
+        </button>
+      ))}
+      <button className="px-3 py-1.5 rounded-lg border border-gray-200 text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
+        Next
+      </button>
+    </div>
+  );
+}
+
+export default function StudentTable() {
+  const [search, setSearch] = useState("");
+
+  const filtered = STUDENTS.filter((s) =>
+    s.name.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  return (
+    <div className="p-8 bg-[#F9FAFB] min-h-full">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-[28px] font-bold text-gray-900">Students</h1>
+        <p className="text-[14px] text-gray-500 mt-1">
+          Manage and track your student roster
+        </p>
+      </div>
+
+      {/* Search + Filter */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 mb-5">
+        <Search size={18} className="text-gray-400 shrink-0" />
+        <input
+          type="text"
+          placeholder="Search by student name"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="flex-1 text-[14px] text-gray-700 outline-none placeholder-gray-400"
+        />
+        <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-4 py-2 cursor-pointer text-[14px] text-gray-700 whitespace-nowrap">
+          All courses <ChevronDown size={16} className="text-gray-500" />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden mb-5">
+        <table className="w-full">
+          <thead>
+            <tr className="bg-gray-50 border-b border-gray-200">
+              {[
+                "Student Name",
+                "Courses",
+                "Lesson",
+                "Joined",
+                "Active Courses",
+                "Action",
+              ].map((h) => (
+                <th
+                  key={h}
+                  className="text-left text-[13px] font-semibold text-gray-600 px-5 py-3.5"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((s, i) => (
+              <StudentRow
+                key={s.id}
+                student={s}
+                isLast={i === filtered.length - 1}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Footer */}
+      <div className="flex items-center justify-between">
+        <span className="text-[13px] text-gray-500">
+          Showing 7 to 10 of 35 users
+        </span>
+        <Pagination current={1} total={3} />
+      </div>
+    </div>
+  );
+}

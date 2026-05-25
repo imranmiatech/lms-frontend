@@ -11,7 +11,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import Sidebar, { SidebarLink } from "./components/Sidebar";
-import Header from "./components/Header";
+
 import { Outlet } from "react-router-dom";
 
 interface DashboardLayoutProps {
@@ -95,17 +95,15 @@ const STUDENT_LINKS: SidebarLink[] = [
   },
 ];
 
-// Placeholder User Data (can be fetched from Redux or Context)
 const userData = {
   name: "Istiak Turjo",
-  role: "student", // default
-  image: "https://i.pravatar.cc/150?u=a042581f4e29026704d", // sample avatar
+  role: "student",
+  image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
 };
 
 export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
-  // Modify user role text for demo purposes based on prop
   const displayUser = {
     ...userData,
     role: role === "teacher" ? "Programmer" : "Student",
@@ -113,21 +111,18 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
 
   return (
     <div
-      className={`flex h-screen bg-[#f8f9fa] overflow-hidden ${role === "teacher" ? "theme-teacher" : "theme-student"}`}
+      className={`flex h-screen bg-[#f8f9fa] overflow-hidden ${
+        role === "teacher" ? "theme-teacher" : "theme-student"
+      }`}
     >
       {/* Sidebar */}
       <Sidebar links={links} user={displayUser} />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Header */}
-        <Header user={displayUser} />
-
-        {/* Page Content Container */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 border">
-          <div className="h-full">
-            <Outlet />
-          </div>
+        {/* Page Content Container — no Header here, each page renders its own header */}
+        <main className="flex-1 overflow-y-auto">
+          <Outlet />
         </main>
       </div>
     </div>
