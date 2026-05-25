@@ -13,6 +13,12 @@ import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 import ClientLayout from "@/Layout/ClientLayout";
 import DashboardLayout from "@/Layout/DashboardLayout";
 import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
+import MyLessonPage from "@/pages/student/MyLesson/MyLesson";
+import GroupClassesPage from "@/pages/student/GroupClasses/GroupClasses";
+import CalendarPage from "@/pages/student/Calendar/Calendar";
+import PaymentsPage from "@/pages/student/Payments/Payments";
+import MessagesPage from "@/pages/student/Messages/Messages";
+import StudentSettingsPage from "@/pages/student/Settings/Settings";
 
 const routes = createBrowserRouter([
   {
@@ -66,7 +72,12 @@ const routes = createBrowserRouter([
     children: [
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
-      { path: "my-lesson", element: <div>My Lesson Content</div> },
+      { path: "my-lesson", element: <MyLessonPage /> },
+      { path: "group-classes", element: <GroupClassesPage /> },
+      { path: "calendar", element: <CalendarPage /> },
+      { path: "payments", element: <PaymentsPage /> },
+      { path: "messages", element: <MessagesPage /> },
+      { path: "settings", element: <StudentSettingsPage /> },
     ]
   },
 
