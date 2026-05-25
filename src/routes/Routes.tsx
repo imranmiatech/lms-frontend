@@ -18,6 +18,7 @@ import GroupClassesPage from "@/pages/student/GroupClasses/GroupClasses";
 import CalendarPage from "@/pages/student/Calendar/Calendar";
 import PaymentsPage from "@/pages/student/Payments/Payments";
 import MessagesPage from "@/pages/student/Messages/Messages";
+import StudentSettingsPage from "@/pages/student/Settings/Settings";
 
 const routes = createBrowserRouter([
   {
@@ -76,6 +77,7 @@ const routes = createBrowserRouter([
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments-billing", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
+      { path: "settings", element: <StudentSettingsPage /> },
     ]
   },
 
