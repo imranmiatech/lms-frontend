@@ -14,6 +14,7 @@ import ClientLayout from "@/Layout/ClientLayout";
 import DashboardLayout from "@/Layout/DashboardLayout";
 import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
 import MyLessonPage from "@/pages/student/MyLesson/MyLesson";
+import GroupClassesPage from "@/pages/student/GroupClasses/GroupClasses";
 
 const routes = createBrowserRouter([
   {
@@ -68,6 +69,7 @@ const routes = createBrowserRouter([
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
+      { path: "group-classes", element: <GroupClassesPage /> },
     ]
   },
 
