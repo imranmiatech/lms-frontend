@@ -2,6 +2,12 @@ import React from "react";
 import WelcomeBanner from "./components/WelcomeBanner";
 import StatCards from "./components/StatCards";
 
+import NextLessonCard from "./components/NextLessonCard";
+
+import TodaysSchedule from "./components/TodaysSchedule";
+import LearningProgress from "./components/LearningProgress";
+import RecentActivity from "./components/RecentActivity";
+
 export default function StudentDashboardPage() {
   // Mock data - in a real app, this would come from an API/Redux
   const user = {
@@ -9,7 +15,7 @@ export default function StudentDashboardPage() {
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full pb-5">
       {/* 1. Top Banner */}
       <WelcomeBanner name={user.name} />
 
@@ -17,30 +23,29 @@ export default function StudentDashboardPage() {
       <StatCards />
 
       {/* Grid for Next Lesson, Today's Schedule, and Learning Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-        <div className="flex flex-col gap-8">
-          {/* Next Lesson Section Placeholder */}
-          <div className="h-48 border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-500">
-            Next Lesson Component
-          </div>
+      <div className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <NextLessonCard />
+      </div>
 
-          {/* Today's Schedule Section Placeholder */}
-          <div className="h-64 border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-500">
-            Today's Schedule Component
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div className="flex flex-col gap-8 h-full">
+          {/* Today's Schedule Section */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+            <TodaysSchedule />
           </div>
         </div>
 
-        <div className="flex flex-col gap-8">
-          {/* Learning Progress Section Placeholder */}
-          <div className="h-full border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-500">
-            Learning Progress Component
+        <div className="flex flex-col gap-8 h-full">
+          {/* Learning Progress Section */}
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+            <LearningProgress />
           </div>
         </div>
       </div>
 
-      {/* Recent Activity Section Placeholder */}
-      <div className="h-64 border-2 border-dashed border-gray-300 rounded-2xl flex items-center justify-center text-gray-500 mb-8">
-        Recent Activity Component
+      {/* Recent Activity Section */}
+      <div className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <RecentActivity />
       </div>
     </div>
   );

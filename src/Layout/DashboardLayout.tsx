@@ -10,9 +10,9 @@ import {
   Settings,
   CreditCard,
 } from "lucide-react";
-import Sidebar, { SidebarLink } from "./components/Sidebar";
-import Header from "./components/Header";
-import { Outlet } from "react-router-dom";
+import Sidebar, { SidebarLink } from "../components/DashboardLayout/Sidebar";
+import Header from "../components/DashboardLayout/Header";
+import { Outlet, useLocation } from "react-router-dom";
 
 interface DashboardLayoutProps {
   role: "student" | "teacher";
@@ -103,6 +103,7 @@ const userData = {
 };
 
 export default function DashboardLayout({ role }: DashboardLayoutProps) {
+  const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
   // Modify user role text for demo purposes based on prop
@@ -111,9 +112,23 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
     role: role === "teacher" ? "Programmer" : "Student",
   };
 
+  const getPageTitle = () => {
+    const path = location.pathname;
+    if (path.includes("my-lesson")) return "My Lesson";
+    if (path.includes("group-classes")) return "Group Classes";
+    if (path.includes("calendar")) return "Calendar";
+    if (path.includes("private-lessons")) return "Private Lessons";
+    if (path.includes("students")) return "Students";
+    if (path.includes("message")) return "Messages";
+    if (path.includes("earning")) return "Earning";
+    if (path.includes("billing")) return "Payment & Billing";
+    if (path.includes("settings")) return "Settings";
+    return "Overview";
+  };
+
   return (
     <div
-      className={`flex h-screen bg-[#f8f9fa] overflow-hidden ${role === "teacher" ? "theme-teacher" : "theme-student"}`}
+      className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${role === "teacher" ? "theme-teacher" : "theme-student"}`}
     >
       {/* Sidebar */}
       <Sidebar links={links} user={displayUser} />
@@ -121,10 +136,10 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Header */}
-        <Header user={displayUser} />
+        <Header user={displayUser} title={getPageTitle()} />
 
         {/* Page Content Container */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 border">
+        <main className="flex-1 overflow-y-auto p-6 md:p-8">
           <div className="h-full">
             <Outlet />
           </div>
