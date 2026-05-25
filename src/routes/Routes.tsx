@@ -75,7 +75,7 @@ const routes = createBrowserRouter([
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "group-classes", element: <GroupClassesPage /> },
       { path: "calendar", element: <CalendarPage /> },
-      { path: "payments-billing", element: <PaymentsPage /> },
+      { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
       { path: "settings", element: <StudentSettingsPage /> },
     ]

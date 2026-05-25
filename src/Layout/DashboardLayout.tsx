@@ -80,7 +80,7 @@ const STUDENT_LINKS: SidebarLink[] = [
   },
   {
     label: "Payments & Billing",
-    path: "/student/payments-billing",
+    path: "/student/payments",
     icon: <CreditCard size={20} />,
   },
   {
@@ -121,7 +121,7 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
     if (path.includes("students")) return "Students";
     if (path.includes("message")) return "Messages";
     if (path.includes("earning")) return "Earning";
-    if (path.includes("payments-billing")) return "Payments & Billing";
+    if (path.includes("payments")) return "Payments & Billing";
     if (path.includes("settings")) return "Settings";
     return "Overview";
   };
