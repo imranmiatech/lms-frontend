@@ -22,7 +22,7 @@ export default function Sidebar({ links, user }: SidebarProps) {
   const location = useLocation();
 
   return (
-    <aside className="w-[280px] h-screen bg-white border-r pt-6 border-gray-100 flex flex-col hidden md:flex sticky top-0 shrink-0">
+    <aside className="w-[280px] h-screen bg-white border-r pt-6 border-gray-100 flex-col hidden md:flex sticky top-0 shrink-0">
       {/* Logo Area */}
       <div className="h-[120px] flex items-center justify-center shrink-0">
         <Link to="/" className="flex items-center justify-center">

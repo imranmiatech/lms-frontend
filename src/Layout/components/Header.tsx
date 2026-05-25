@@ -9,7 +9,10 @@ export interface HeaderProps {
   };
 }
 
-export default function Header({ title = "Dashboard Overview", user }: HeaderProps) {
+export default function Header({
+  title = "Dashboard Overview",
+  user,
+}: HeaderProps) {
   return (
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-10">
       <div className="flex items-center">
@@ -27,7 +30,11 @@ export default function Header({ title = "Dashboard Overview", user }: HeaderPro
         <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
           <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 shrink-0">
             {user.image ? (
-              <img src={user.image} alt={user.name} className="w-full h-full object-cover" />
+              <img
+                src={user.image}
+                alt={user.name}
+                className="w-full h-full object-cover"
+              />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500 text-lg font-medium">
                 {user.name.charAt(0)}
@@ -36,7 +43,9 @@ export default function Header({ title = "Dashboard Overview", user }: HeaderPro
           </div>
           <div className="flex flex-col hidden sm:flex">
             <span className="text-sm font-bold text-gray-900">{user.name}</span>
-            <span className="text-xs text-gray-500 capitalize">{user.role}</span>
+            <span className="text-xs text-gray-500 capitalize">
+              {user.role}
+            </span>
           </div>
         </div>
       </div>

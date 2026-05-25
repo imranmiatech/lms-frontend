@@ -12,6 +12,7 @@ import SettingsPage from "@/pages/Admin/SettingsPage";
 import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 import ClientLayout from "@/Layout/ClientLayout";
 import DashboardLayout from "@/Layout/DashboardLayout";
+import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
 
 const routes = createBrowserRouter([
   {
@@ -63,8 +64,8 @@ const routes = createBrowserRouter([
     path: "/student",
     element: <DashboardLayout role="student" />,
     children: [
-      { index: true, element: <div>Student Dashboard Content Placeholder</div> },
-      { path: "dashboard", element: <div>Student Dashboard Content Placeholder</div> },
+      { index: true, element: <StudentDashboardPage /> },
+      { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <div>My Lesson Content</div> },
     ]
   },
