@@ -23,7 +23,7 @@ export default function TeacherDetailsPage() {
 
   if (!teacher) {
     return (
-      <div className="min-h-screen bg-[#f3f4f6] p-6">
+      <div className="min-h-screen bg-[#f3f4f6] p-6 ">
         <div className="max-w-7xl mx-auto text-center">
           <p className="text-gray-600">Teacher not found.</p>
           <Link
@@ -49,7 +49,7 @@ export default function TeacherDetailsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] p-6">
+    <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
       <div className="max-w-7xl mx-auto">
         {/* Back Button */}
         <Link

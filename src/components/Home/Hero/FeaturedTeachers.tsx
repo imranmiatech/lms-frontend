@@ -75,12 +75,12 @@ const FeaturedTeachers = () => {
 
             {/* Buttons */}
             <div className="flex gap-3 mt-6">
-              <Link to={`/teacher/${teacher.id}`} className="flex-1">
+              <Link to={`/teachers/${teacher.id}`} className="flex-1">
                 <button className="w-full bg-green-900 text-white py-2 rounded-full hover:bg-green-800">
                   Book Now
                 </button>
               </Link>
-              <Link to={`/teacher/${teacher.id}`} className="flex-1">
+              <Link to={`/teachers/${teacher.id}`} className="flex-1">
                 <button className="w-full border border-gray-300 py-2 rounded-full hover:bg-gray-100">
                   View Profile
                 </button>

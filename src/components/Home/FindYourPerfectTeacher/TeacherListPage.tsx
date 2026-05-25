@@ -95,7 +95,7 @@ export default function TeacherListPage() {
         </div>
 
         {/* Cards */}
-        <div className="grid lg:grid-cols-2 gap-6 mt-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
           {filteredTeachers.map((teacher) => (
             <TeacherCard
               key={teacher.id.toString()}
