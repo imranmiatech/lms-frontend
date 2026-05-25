@@ -16,13 +16,14 @@ export interface SidebarProps {
     role: string;
     image?: string;
   };
+  className?: string;
 }
 
-export default function Sidebar({ links, user }: SidebarProps) {
+export default function Sidebar({ links, user, className }: SidebarProps) {
   const location = useLocation();
 
   return (
-    <aside className="w-[280px] h-screen bg-white border-r pt-6 border-gray-100 flex-col hidden md:flex sticky top-0 shrink-0">
+    <aside className={clsx("w-[280px] h-screen bg-white border-r pt-6 border-gray-100 flex-col sticky top-0 shrink-0", className)}>
       {/* Logo Area */}
       <div className="h-[120px] flex items-center justify-center shrink-0">
         <Link to="/" className="flex items-center justify-center">
