@@ -95,18 +95,16 @@ const STUDENT_LINKS: SidebarLink[] = [
   },
 ];
 
-// Placeholder User Data (can be fetched from Redux or Context)
 const userData = {
   name: "Istiak Turjo",
-  role: "student", // default
-  image: "https://i.pravatar.cc/150?u=a042581f4e29026704d", // sample avatar
+  role: "student",
+  image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
 };
 
 export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
-  // Modify user role text for demo purposes based on prop
   const displayUser = {
     ...userData,
     role: role === "teacher" ? "Programmer" : "Student",

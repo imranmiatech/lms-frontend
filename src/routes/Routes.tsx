@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "../App";
 import NotFound from "../pages/NotFound";
 import Home from "../pages/Home";
@@ -6,11 +6,12 @@ import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 
 import AdminLayout from "@/Layout/AdminLayout";
-
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
 import SettingsPage from "@/pages/Admin/SettingsPage";
-import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
+
 import ClientLayout from "@/Layout/ClientLayout";
+import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
+
 import DashboardLayout from "@/Layout/DashboardLayout";
 import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
 import MyLessonPage from "@/pages/student/MyLesson/MyLesson";
@@ -22,11 +23,30 @@ import StudentSettingsPage from "@/pages/student/Settings/Settings";
 import TeacherListPage from "@/components/Home/FindYourPerfectTeacher/TeacherListPage";
 import TeacherDetailsPage from "@/components/Home/FindYourPerfectTeacher/TeacherDetailsPage";
 
-const routes = createBrowserRouter([
+import TeacherDashboardPage from "@/pages/teacher/TeacherDashboardPage";
+import PrivateLessonsPage from "../pages/teacher/PrivateLessonsPage";
+import StudentsPage from "../pages/teacher/StudentsPage";
+import MessagePage from "../pages/teacher/MessagePage";
+import EarningPage from "../pages/teacher/EarningPage";
+import TeacherSettingsPage from "../pages/teacher/SettingsPage";
+
+import CreateCourseLayout from "../components/TeacherDashboard/dashboard/createCourse/CreateCourseLayout";
+import BasicInfoPage from "../pages/teacher/CreateCourse/BasicInfoPage";
+import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
+import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
+import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
+import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
+import GroupClassesPages from "../pages/teacher/GroupClassesPages";
+import CalendarPages from "@/pages/teacher/CalendarPages";
+
+const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
+      { index: true, element: <Home /> },
+      { path: "/login", element: <Login /> },
+      { path: "/signup", element: <Signup /> },
       {
         // path: "/",
         index: true,
@@ -80,9 +100,15 @@ const routes = createBrowserRouter([
     children: [
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
+      { path: "my-lesson", element: <div>My Lesson Content</div> },
+      { path: "group-classes", element: <div>Group Classes Content</div> },
+      { path: "calendar", element: <div>Calendar Content</div> },
+      { path: "billing", element: <div>Payment & Billing Content</div> },
+      { path: "messages", element: <div>Messages Content</div> },
+      { path: "settings", element: <div>Settings Content</div> },
       { path: "my-lesson", element: <MyLessonPage /> },
-      { path: "group-classes", element: <GroupClassesPage /> },
-      { path: "calendar", element: <CalendarPage /> },
+      { path: "group-classes", element: <GroupClassesPages /> },
+      { path: "calendar", element: <CalendarPages /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
       { path: "settings", element: <StudentSettingsPage /> },
@@ -94,6 +120,32 @@ const routes = createBrowserRouter([
     path: "/teacher",
     element: <DashboardLayout role="teacher" />,
     children: [
+      { index: true, element: <TeacherDashboardPage /> },
+      { path: "dashboard", element: <TeacherDashboardPage /> },
+      { path: "private-lessons", element: <PrivateLessonsPage /> },
+      { path: "group-classes", element: <GroupClassesPage /> },
+      { path: "calendar", element: <CalendarPage /> },
+      { path: "students", element: <StudentsPage /> },
+      { path: "message", element: <MessagePage /> },
+      { path: "earning", element: <EarningPage /> },
+      { path: "settings", element: <TeacherSettingsPage /> },
+      {
+        path: "create-course",
+        element: <CreateCourseLayout />,
+        children: [
+          {
+            index: true,
+            element: (
+              <Navigate to="/teacher/create-course/basic-info" replace />
+            ),
+          },
+          { path: "basic-info", element: <BasicInfoPage /> },
+          { path: "lessons", element: <LessonsPage /> },
+          { path: "schedule", element: <SchedulePage /> },
+          { path: "pricing-capacity", element: <PricingCapacityPage /> },
+          { path: "publish", element: <PublishPage /> },
+        ],
+      },
       {
         index: true,
         element: <div>Teacher Dashboard Content Placeholder</div>,
@@ -106,10 +158,7 @@ const routes = createBrowserRouter([
     ],
   },
 
-  {
-    path: "*",
-    element: <NotFound />,
-  },
+  { path: "*", element: <NotFound /> },
 ]);
 
-export default routes;
+export default router;
