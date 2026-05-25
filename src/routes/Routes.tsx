@@ -11,6 +11,8 @@ import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
 import SettingsPage from "@/pages/Admin/SettingsPage";
 import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 import ClientLayout from "@/Layout/ClientLayout";
+import DashboardLayout from "@/Layout/DashboardLayout";
+import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
 
 const routes = createBrowserRouter([
   {
@@ -48,16 +50,35 @@ const routes = createBrowserRouter([
   {
     path: "/admin-dashboard",
     element: (
-      // <AdminRoute>
       <AdminLayout />
-      // </AdminRoute>
     ),
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
-
       { path: "settings", element: <SettingsPage /> },
     ],
+  },
+
+  /* LMS Student Dashboard */
+  {
+    path: "/student",
+    element: <DashboardLayout role="student" />,
+    children: [
+      { index: true, element: <StudentDashboardPage /> },
+      { path: "dashboard", element: <StudentDashboardPage /> },
+      { path: "my-lesson", element: <div>My Lesson Content</div> },
+    ]
+  },
+
+  /* LMS Teacher Dashboard */
+  {
+    path: "/teacher",
+    element: <DashboardLayout role="teacher" />,
+    children: [
+      { index: true, element: <div>Teacher Dashboard Content Placeholder</div> },
+      { path: "dashboard", element: <div>Teacher Dashboard Content Placeholder</div> },
+      { path: "private-lessons", element: <div>Private Lessons Content</div> },
+    ]
   },
 
   {
