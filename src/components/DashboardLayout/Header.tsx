@@ -1,4 +1,6 @@
-import { Bell } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import Sidebar, { SidebarLink } from "./Sidebar";
 
 export interface HeaderProps {
   title?: string;
@@ -7,16 +9,35 @@ export interface HeaderProps {
     role: string;
     image?: string;
   };
+  links: SidebarLink[];
+  themeClass?: string;
 }
 
 export default function Header({
   title = "Dashboard Overview",
   user,
+  links,
+  themeClass = "theme-student",
 }: HeaderProps) {
   return (
-    <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-10">
-      <div className="flex items-center">
-        <h1 className="text-xl font-bold text-gray-800">{title}</h1>
+    <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
+      <div className="flex items-center gap-4">
+        {/* Mobile Menu Trigger */}
+        <Sheet>
+          <SheetTrigger asChild>
+            <button className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
+              <Menu size={24} />
+            </button>
+          </SheetTrigger>
+          <SheetContent side="left" className={`p-0 w-[280px] ${themeClass}`}>
+             {/* Accessibility Title for Screen Readers */}
+             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+            <Sidebar links={links} user={user} className="flex border-r-0" />
+          </SheetContent>
+        </Sheet>
+
+        {/* Dynamic Route Name - Hidden on Mobile */}
+        <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">{title}</h1>
       </div>
 
       <div className="flex items-center gap-6">

@@ -10,9 +10,9 @@ import {
   Settings,
   CreditCard,
 } from "lucide-react";
-import Sidebar, { SidebarLink } from "./components/Sidebar";
-
-import { Outlet } from "react-router-dom";
+import Sidebar, { SidebarLink } from "../components/DashboardLayout/Sidebar";
+import Header from "../components/DashboardLayout/Header";
+import { Outlet, useLocation } from "react-router-dom";
 
 interface DashboardLayoutProps {
   role: "student" | "teacher";
@@ -79,8 +79,8 @@ const STUDENT_LINKS: SidebarLink[] = [
     icon: <Calendar size={20} />,
   },
   {
-    label: "Payment & Billing",
-    path: "/student/billing",
+    label: "Payments & Billing",
+    path: "/student/payments",
     icon: <CreditCard size={20} />,
   },
   {
@@ -102,6 +102,7 @@ const userData = {
 };
 
 export default function DashboardLayout({ role }: DashboardLayoutProps) {
+  const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
   const displayUser = {
@@ -109,20 +110,39 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
     role: role === "teacher" ? "Programmer" : "Student",
   };
 
+  const getPageTitle = () => {
+    const path = location.pathname;
+    if (path.includes("my-lesson")) return "My Lesson";
+    if (path.includes("group-classes")) return "Group Classes";
+    if (path.includes("calendar")) return "Calendar";
+    if (path.includes("private-lessons")) return "Private Lessons";
+    if (path.includes("students")) return "Students";
+    if (path.includes("message")) return "Messages";
+    if (path.includes("earning")) return "Earning";
+    if (path.includes("payments")) return "Payments & Billing";
+    if (path.includes("settings")) return "Settings";
+    return "Overview";
+  };
+
+  const themeClass = role === "teacher" ? "theme-teacher" : "theme-student";
+
   return (
     <div
-      className={`flex h-screen bg-[#f8f9fa] overflow-hidden ${
-        role === "teacher" ? "theme-teacher" : "theme-student"
-      }`}
+      className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}
     >
-      {/* Sidebar */}
-      <Sidebar links={links} user={displayUser} />
+      {/* Sidebar - Desktop */}
+      <Sidebar links={links} user={displayUser} className="hidden md:flex" />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Page Content Container — no Header here, each page renders its own header */}
-        <main className="flex-1 overflow-y-auto">
-          <Outlet />
+        {/* Header */}
+        <Header user={displayUser} title={getPageTitle()} links={links} themeClass={themeClass} />
+
+        {/* Page Content Container */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-8">
+          <div className="h-full">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

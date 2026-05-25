@@ -14,11 +14,17 @@ import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 
 import DashboardLayout from "@/Layout/DashboardLayout";
 import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
+import MyLessonPage from "@/pages/student/MyLesson/MyLesson";
+import GroupClassesPage from "@/pages/student/GroupClasses/GroupClasses";
+import CalendarPage from "@/pages/student/Calendar/Calendar";
+import PaymentsPage from "@/pages/student/Payments/Payments";
+import MessagesPage from "@/pages/student/Messages/Messages";
+import StudentSettingsPage from "@/pages/student/Settings/Settings";
+import TeacherListPage from "@/components/Home/FindYourPerfectTeacher/TeacherListPage";
+import TeacherDetailsPage from "@/components/Home/FindYourPerfectTeacher/TeacherDetailsPage";
 
 import TeacherDashboardPage from "@/pages/teacher/TeacherDashboardPage";
 import PrivateLessonsPage from "../pages/teacher/PrivateLessonsPage";
-import GroupClassesPage from "../pages/teacher/GroupClassesPage";
-import CalendarPage from "../pages/teacher/CalendarPage";
 import StudentsPage from "../pages/teacher/StudentsPage";
 import MessagePage from "../pages/teacher/MessagePage";
 import EarningPage from "../pages/teacher/EarningPage";
@@ -30,6 +36,8 @@ import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
 import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
 import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
+import GroupClassesPages from "../pages/teacher/GroupClassesPages";
+import CalendarPages from "@/pages/teacher/CalendarPages";
 
 const router = createBrowserRouter([
   {
@@ -39,6 +47,28 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/signup", element: <Signup /> },
+      {
+        // path: "/",
+        index: true,
+        element: <Home />,
+      },
+
+      {
+        path: "/login",
+        element: <Login />,
+      },
+      {
+        path: "/signup",
+        element: <Signup />,
+      },
+      {
+        path: "/teachers",
+        element: <TeacherListPage />,
+      },
+      {
+        path: "/teachers/:id",
+        element: <TeacherDetailsPage />,
+      },
     ],
   },
 
@@ -76,6 +106,12 @@ const router = createBrowserRouter([
       { path: "billing", element: <div>Payment & Billing Content</div> },
       { path: "messages", element: <div>Messages Content</div> },
       { path: "settings", element: <div>Settings Content</div> },
+      { path: "my-lesson", element: <MyLessonPage /> },
+      { path: "group-classes", element: <GroupClassesPages /> },
+      { path: "calendar", element: <CalendarPages /> },
+      { path: "payments", element: <PaymentsPage /> },
+      { path: "messages", element: <MessagesPage /> },
+      { path: "settings", element: <StudentSettingsPage /> },
     ],
   },
 
@@ -110,6 +146,15 @@ const router = createBrowserRouter([
           { path: "publish", element: <PublishPage /> },
         ],
       },
+      {
+        index: true,
+        element: <div>Teacher Dashboard Content Placeholder</div>,
+      },
+      {
+        path: "dashboard",
+        element: <div>Teacher Dashboard Content Placeholder</div>,
+      },
+      { path: "private-lessons", element: <div>Private Lessons Content</div> },
     ],
   },
 

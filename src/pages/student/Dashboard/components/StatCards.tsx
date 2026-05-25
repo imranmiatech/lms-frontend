@@ -1,4 +1,3 @@
-import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, BookOpen, Clock } from "lucide-react";
 
@@ -30,19 +29,30 @@ export default function StatCards() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
       {stats.map((stat, index) => (
-        <Card key={index} className="shadow-sm border-gray-100 rounded-2xl">
+        <Card
+          key={index}
+          className="shadow-sm border-gray-100 rounded-2xl bg-white"
+        >
           <CardContent className="p-6">
             <div className="flex items-center gap-4 mb-4">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.iconBg}`}>
+              <div
+                className={`w-12 h-12 rounded-xl flex items-center justify-center ${stat.iconBg}`}
+              >
                 {stat.icon}
               </div>
-              <h3 className="font-semibold text-gray-700 text-[16px]">{stat.title}</h3>
+              <h3 className="font-semibold text-gray-700 text-[16px]">
+                {stat.title}
+              </h3>
             </div>
-            
+
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-gray-900">{stat.value}</span>
+              <span className="text-3xl font-bold text-gray-900">
+                {stat.value}
+              </span>
               {stat.subtitle && (
-                <span className="text-sm font-medium text-gray-400">{stat.subtitle}</span>
+                <span className="text-sm font-medium text-gray-400">
+                  {stat.subtitle}
+                </span>
               )}
             </div>
           </CardContent>

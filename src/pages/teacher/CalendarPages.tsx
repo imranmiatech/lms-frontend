@@ -1,5 +1,5 @@
 import CalendarView from "../../components/TeacherDashboard/Calender/CalendarView";
 
-export default function CalendarPage() {
+export default function CalendarPages() {
   return <CalendarView />;
 }
