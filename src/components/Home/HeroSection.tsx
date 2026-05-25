@@ -7,7 +7,7 @@ export default function HeroSection() {
       <div className="max-w-[1200px] mx-auto px-4 md:px-10 xl:px-0 py-16">
         <div className="grid lg:grid-cols-2 items-center gap-12">
           {/* LEFT SIDE */}
-          <div className="space-y-6">
+          <div className="space-y-6 mt-10 lg:mt-32">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
               Learn Live Form <br /> Real Expert
             </h1>
