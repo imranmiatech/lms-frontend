@@ -1,4 +1,3 @@
-import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, BookOpen, Clock } from "lucide-react";
 
@@ -30,7 +29,10 @@ export default function StatCards() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
       {stats.map((stat, index) => (
-        <Card key={index} className="shadow-sm border-gray-100 rounded-2xl bg-white">
+        <Card
+          key={index}
+          className="shadow-sm border-gray-100 rounded-2xl bg-white"
+        >
           <CardContent className="p-6">
             <div className="flex items-center gap-4 mb-4">
               <div

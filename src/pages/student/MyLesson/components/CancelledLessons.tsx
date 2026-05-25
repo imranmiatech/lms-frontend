@@ -1,4 +1,3 @@
-import React from "react";
 import LessonCard from "../../components/LessonCard";
 
 export default function CancelledLessons() {

@@ -1,4 +1,3 @@
-import React from "react";
 import { Calendar, Clock, Download, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -29,10 +28,8 @@ export interface GroupClassData {
 export default function GroupClassCard({ data }: { data: GroupClassData }) {
   return (
     <div className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 w-full mb-6">
-      
       {/* Header Block */}
       <div className="bg-[#F8FAFC] rounded-[20px] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
-        
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
           {/* Thumbnail */}
           <div className="w-full sm:w-[180px] h-[110px] rounded-[16px] overflow-hidden shrink-0">
@@ -42,28 +39,41 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
               className="w-full h-full object-cover"
             />
           </div>
-          
+
           {/* Info */}
           <div className="flex flex-col flex-1">
             <h2 className="text-[22px] font-semibold text-[#111827] mb-1.5 leading-tight">
               {data.title}
             </h2>
             <p className="text-[15px] text-[#4B5563] mb-4">
-              Instructor: <span className="text-[#f97316] font-medium">{data.instructor}</span>
+              Instructor:{" "}
+              <span className="text-[#f97316] font-medium">
+                {data.instructor}
+              </span>
             </p>
-            
+
             <div className="flex flex-wrap items-center gap-5 text-[14px] text-[#4B5563]">
               <div className="flex items-center gap-2">
                 <Users size={18} className="text-[#6B7280]" strokeWidth={2} />
-                <span className="font-medium text-[#374151]">{data.studentsCount} students</span>
+                <span className="font-medium text-[#374151]">
+                  {data.studentsCount} students
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <Calendar size={18} className="text-[#6B7280]" strokeWidth={2} />
-                <span className="font-medium text-[#374151]">{data.nextSessionDate}</span>
+                <Calendar
+                  size={18}
+                  className="text-[#6B7280]"
+                  strokeWidth={2}
+                />
+                <span className="font-medium text-[#374151]">
+                  {data.nextSessionDate}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock size={18} className="text-[#6B7280]" strokeWidth={2} />
-                <span className="font-medium text-[#374151]">{data.nextSessionDuration}</span>
+                <span className="font-medium text-[#374151]">
+                  {data.nextSessionDuration}
+                </span>
               </div>
             </div>
           </div>
@@ -82,17 +92,19 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-2 text-[15px]">
           <span className="font-medium text-[#111827]">Course Progress</span>
-          <span className="font-medium text-[#6B7280]">{data.progressPercent}%</span>
+          <span className="font-medium text-[#6B7280]">
+            {data.progressPercent}%
+          </span>
         </div>
-        
+
         {/* Progress Bar Container */}
         <div className="h-2 w-full bg-[#E5E7EB] rounded-full overflow-hidden mb-2">
-          <div 
-            className="h-full bg-[#0E3128] rounded-full" 
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#0E3128] to-[#185D4B]"
             style={{ width: `${data.progressPercent}%` }}
           />
         </div>
-        
+
         <p className="text-[13px] text-[#6B7280]">
           {data.completedSessions}/{data.totalSessions} Session Completed
         </p>
@@ -100,7 +112,6 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
 
       {/* Body Section (2 Columns) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
         {/* Upcoming Sessions Column */}
         <div className="flex flex-col gap-4">
           <h3 className="text-[16px] font-medium text-[#111827] mb-1">
@@ -108,8 +119,8 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
           </h3>
           <div className="flex flex-col gap-3">
             {data.upcomingSessions.map((session, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className="bg-[#F8FAFC] border border-gray-100 rounded-xl p-4 flex flex-col gap-1.5"
               >
                 <span className="font-semibold text-[#111827] text-[15px]">
@@ -131,15 +142,15 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
           </h3>
           <div className="flex flex-col gap-3">
             {data.resources.map((resource, index) => (
-              <div 
+              <div
                 key={index}
                 className="bg-[#F8FAFC] border border-gray-100 rounded-xl p-4 flex items-center justify-between group"
               >
                 <span className="font-medium text-[#4B5563] text-[15px]">
                   {resource.name}
                 </span>
-                <button 
-                  className="w-[34px] h-[34px] flex items-center justify-center rounded-lg bg-[#E6F4EA] text-[#0E3128] hover:bg-[#d1ebd7] transition-colors"
+                <button
+                  className="w-[34px] h-[34px] flex items-center justify-center rounded-lg bg-[#DDF9EF] text-[#0E3128] hover:bg-[#d1ebd7] transition-colors"
                   onClick={() => console.log(`Downloading ${resource.url}`)}
                 >
                   <Download size={18} strokeWidth={2.5} />
@@ -148,7 +159,6 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
             ))}
           </div>
         </div>
-        
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
-import React from "react";
 import GroupClassCard, { GroupClassData } from "./components/GroupClassCard";
 
 export default function GroupClassesPage() {
   const groupClasses: GroupClassData[] = [
     {
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
       title: "JavaScript Advanced Concepts",
       instructor: "David Chen",
       studentsCount: 12,
@@ -26,7 +26,8 @@ export default function GroupClassesPage() {
       ],
     },
     {
-      image: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=500&h=300&fit=crop",
+      image:
+        "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=500&h=300&fit=crop",
       title: "Jazz Piano Fundamentals",
       instructor: "Michael Brown",
       studentsCount: 6,

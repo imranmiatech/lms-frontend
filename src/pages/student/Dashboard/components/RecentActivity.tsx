@@ -1,4 +1,3 @@
-import React from "react";
 import { Video, Star, Calendar, Users } from "lucide-react";
 
 export default function RecentActivity() {

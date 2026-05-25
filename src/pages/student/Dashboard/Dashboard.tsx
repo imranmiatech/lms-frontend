@@ -1,4 +1,3 @@
-import React from "react";
 import WelcomeBanner from "./components/WelcomeBanner";
 import StatCards from "./components/StatCards";
 
