@@ -8,7 +8,7 @@ import { FaFacebookF, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 
 const navLinks = [
   { label: "Home", path: "/" },
-  { label: "Teacher", path: "/teacher" },
+  { label: "Teacher", path: "/teachers" },
   { label: "Course", path: "/course" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
@@ -21,7 +21,6 @@ const socialLinks = [
 ];
 
 const PRIMARY = "#061A14";
-const HOVER = "#0B2A21";
 
 const NavBar: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);

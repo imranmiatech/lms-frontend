@@ -19,6 +19,8 @@ import CalendarPage from "@/pages/student/Calendar/Calendar";
 import PaymentsPage from "@/pages/student/Payments/Payments";
 import MessagesPage from "@/pages/student/Messages/Messages";
 import StudentSettingsPage from "@/pages/student/Settings/Settings";
+import TeacherListPage from "@/components/Home/FindYourPerfectTeacher/TeacherListPage";
+import TeacherDetailsPage from "@/components/Home/FindYourPerfectTeacher/TeacherDetailsPage";
 
 const routes = createBrowserRouter([
   {
@@ -39,6 +41,14 @@ const routes = createBrowserRouter([
         path: "/signup",
         element: <Signup />,
       },
+      {
+        path: "/teachers",
+        element: <TeacherListPage />,
+      },
+      {
+        path: "/teachers/:id",
+        element: <TeacherDetailsPage />,
+      },
     ],
   },
 
@@ -55,9 +65,7 @@ const routes = createBrowserRouter([
   /* Admin Dashboard */
   {
     path: "/admin-dashboard",
-    element: (
-      <AdminLayout />
-    ),
+    element: <AdminLayout />,
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
@@ -78,7 +86,7 @@ const routes = createBrowserRouter([
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
       { path: "settings", element: <StudentSettingsPage /> },
-    ]
+    ],
   },
 
   /* LMS Teacher Dashboard */
@@ -86,10 +94,16 @@ const routes = createBrowserRouter([
     path: "/teacher",
     element: <DashboardLayout role="teacher" />,
     children: [
-      { index: true, element: <div>Teacher Dashboard Content Placeholder</div> },
-      { path: "dashboard", element: <div>Teacher Dashboard Content Placeholder</div> },
+      {
+        index: true,
+        element: <div>Teacher Dashboard Content Placeholder</div>,
+      },
+      {
+        path: "dashboard",
+        element: <div>Teacher Dashboard Content Placeholder</div>,
+      },
       { path: "private-lessons", element: <div>Private Lessons Content</div> },
-    ]
+    ],
   },
 
   {
