@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Power } from "lucide-react";
 import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
@@ -19,6 +19,7 @@ export interface SidebarProps {
   className?: string;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  onLinkClick?: () => void;
 }
 
 export default function Sidebar({
@@ -26,16 +27,18 @@ export default function Sidebar({
   user,
   className,
   collapsed = false,
+  onLinkClick,
 }: SidebarProps) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <aside
       className={clsx(
-        "h-screen bg-white border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
+        "h-screen bg-white md:border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
         collapsed
           ? "w-[60px] md:w-[68px] lg:w-[72px]"
-          : "w-[180px] md:w-[210px] lg:w-[240px]",
+          : "w-full md:w-[210px] lg:w-[240px]",
         className,
       )}
     >
@@ -47,7 +50,7 @@ export default function Sidebar({
             collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
           )}
         >
-          <Link to="/" className="flex mt-14  items-center justify-center">
+          <Link to="/" className="flex md:mt-14 items-center justify-center">
             <img
               src={brandLogo}
               alt="BRAENS Logo"
@@ -69,6 +72,7 @@ export default function Sidebar({
               key={link.path}
               to={link.path}
               title={collapsed ? link.label : undefined}
+              onClick={onLinkClick}
               className={clsx(
                 "flex items-center gap-2 md:gap-3 px-2 md:px-3 py-2.5 md:py-3 rounded-xl font-medium transition-all duration-200 whitespace-nowrap overflow-hidden",
                 "text-[12px] md:text-[13px] lg:text-[14px]",
@@ -149,7 +153,11 @@ export default function Sidebar({
 
             <div className="flex items-center ml-1.5 md:ml-2 shrink-0">
               <div className="w-[1px] h-7 md:h-8 bg-gray-200 mr-1.5 md:mr-2" />
-              <button className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors">
+              <button 
+                onClick={() => navigate("/")}
+                className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
+                title="Logout"
+              >
                 <Power size={14} strokeWidth={2} className="md:w-4 md:h-4" />
               </button>
             </div>
