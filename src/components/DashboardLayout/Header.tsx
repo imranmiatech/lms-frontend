@@ -82,16 +82,6 @@ export default function Header({
           </SheetContent>
         </Sheet>
 
-        {/* Desktop Sidebar Toggle Button ✅ */}
-        {onMenuClick && (
-          <button
-            onClick={onMenuClick}
-            className="hidden md:flex p-2 -ml-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
-            title="Toggle sidebar"
-          >
-            <Menu size={22} />
-          </button>
-        )}
 
         {/* Dynamic Breadcrumb Title */}
         <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">
