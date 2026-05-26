@@ -1,5 +1,6 @@
 import { Bell, Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import { useState } from "react";
 import {
   Sheet,
   SheetContent,
@@ -61,6 +62,7 @@ export default function Header({
   themeClass = "theme-student",
   onMenuClick, // ✅ destructure করা হয়েছে
 }: HeaderProps) {
+  const [open, setOpen] = useState(false);
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
@@ -68,7 +70,7 @@ export default function Header({
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
       <div className="flex items-center gap-4">
         {/* Mobile Menu Trigger — Sheet */}
-        <Sheet>
+        <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
               <Menu size={24} />
@@ -76,7 +78,7 @@ export default function Header({
           </SheetTrigger>
           <SheetContent side="left" className={`p-0 w-[280px] ${themeClass}`}>
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-            <Sidebar links={links} user={user} className="flex border-r-0" />
+            <Sidebar links={links} user={user} className="flex border-r-0" onLinkClick={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
 

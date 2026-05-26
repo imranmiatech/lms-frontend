@@ -19,6 +19,7 @@ export interface SidebarProps {
   className?: string;
   collapsed?: boolean;
   onToggleCollapse?: () => void;
+  onLinkClick?: () => void;
 }
 
 export default function Sidebar({
@@ -26,6 +27,7 @@ export default function Sidebar({
   user,
   className,
   collapsed = false,
+  onLinkClick,
 }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -33,10 +35,10 @@ export default function Sidebar({
   return (
     <aside
       className={clsx(
-        "h-screen bg-white border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
+        "h-screen bg-white md:border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
         collapsed
           ? "w-[60px] md:w-[68px] lg:w-[72px]"
-          : "w-[180px] md:w-[210px] lg:w-[240px]",
+          : "w-full md:w-[210px] lg:w-[240px]",
         className,
       )}
     >
@@ -48,7 +50,7 @@ export default function Sidebar({
             collapsed ? "w-0 opacity-0" : "w-auto opacity-100",
           )}
         >
-          <Link to="/" className="flex mt-14  items-center justify-center">
+          <Link to="/" className="flex md:mt-14 items-center justify-center">
             <img
               src={brandLogo}
               alt="BRAENS Logo"
@@ -70,6 +72,7 @@ export default function Sidebar({
               key={link.path}
               to={link.path}
               title={collapsed ? link.label : undefined}
+              onClick={onLinkClick}
               className={clsx(
                 "flex items-center gap-2 md:gap-3 px-2 md:px-3 py-2.5 md:py-3 rounded-xl font-medium transition-all duration-200 whitespace-nowrap overflow-hidden",
                 "text-[12px] md:text-[13px] lg:text-[14px]",
