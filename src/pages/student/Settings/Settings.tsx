@@ -1,4 +1,3 @@
-import React from "react";
 import ProfileInformation from "./components/ProfileInformation";
 import Security from "./components/Security";
 import DangerZone from "./components/DangerZone";

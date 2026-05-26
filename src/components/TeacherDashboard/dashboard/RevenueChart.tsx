@@ -4,84 +4,120 @@ interface RevenueChartProps {
   data: RevenuePoint[];
 }
 
+const Y_LABELS = ["$14k", "$11k", "$7k", "$4k", "$0k"];
+const Y_VALUES = [14000, 11000, 7000, 4000, 0];
+
 export default function RevenueChart({ data }: RevenueChartProps) {
-  const maxVal = Math.max(...data.map((d) => d.value));
-  const minVal = 0;
-  const range = maxVal - minVal;
-  const chartHeight = 160;
+  const CHART_HEIGHT = 160;
+  const Y_MAX = 14000;
+  const Y_MIN = 0;
 
   const points = data.map((d, i) => {
-    const x = (i / (data.length - 1)) * 100;
-    const y = chartHeight - ((d.value - minVal) / range) * chartHeight;
-    return { x, y, ...d };
+    // xPct: percentage position left→right (0–100)
+    const xPct = (i / (data.length - 1)) * 100;
+    // yPx: pixel position top→bottom within CHART_HEIGHT
+    const yPx =
+      CHART_HEIGHT - ((d.value - Y_MIN) / (Y_MAX - Y_MIN)) * CHART_HEIGHT;
+    return { xPct, yPx, ...d };
   });
 
-  const polylinePoints = points.map((p) => `${p.x}%,${p.y}`).join(" ");
+  const toCoord = (p: { xPct: number; yPx: number }) => `${p.xPct},${p.yPx}`;
 
-  const yLabels = ["$14k", "$11k", "$7k", "$4k", "$0k"];
+  const linePoints = points.map(toCoord).join(" ");
+  const areaPoints = [
+    `0,${CHART_HEIGHT}`,
+    ...points.map(toCoord),
+    `100,${CHART_HEIGHT}`,
+  ].join(" ");
 
   return (
-    <div className="mt-4">
-      <div className="flex gap-3">
-        {/* Y-axis */}
+    <div className="mt-3 sm:mt-4">
+      <div className="flex gap-2 sm:gap-3">
+        {/* Y-axis labels */}
         <div
-          className="flex flex-col justify-between text-[10px] text-gray-400 text-right w-8 shrink-0"
-          style={{ height: chartHeight }}
+          className="flex flex-col justify-between text-[10px] sm:text-[11px] text-gray-400 text-right shrink-0 w-8 sm:w-9"
+          style={{ height: CHART_HEIGHT }}
         >
-          {yLabels.map((l) => (
-            <span key={l}>{l}</span>
+          {Y_LABELS.map((label) => (
+            <span key={label} className="leading-none">
+              {label}
+            </span>
           ))}
         </div>
 
-        {/* Chart area */}
-        <div className="flex-1 relative" style={{ height: chartHeight }}>
+        {/* Chart area — position:relative so both SVGs stack */}
+        <div className="flex-1 relative" style={{ height: CHART_HEIGHT }}>
           {/* Grid lines */}
-          {[0, 25, 50, 75, 100].map((pct) => (
-            <div
-              key={pct}
-              className="absolute w-full border-t border-gray-100"
-              style={{ top: `${pct}%` }}
-            />
-          ))}
+          {Y_VALUES.map((val) => {
+            const topPct = 100 - ((val - Y_MIN) / (Y_MAX - Y_MIN)) * 100;
+            return (
+              <div
+                key={val}
+                className="absolute w-full border-t border-gray-100"
+                style={{ top: `${topPct}%` }}
+              />
+            );
+          })}
 
-          {/* SVG line */}
+          {/* SVG 1: area fill + line — preserveAspectRatio none so it fills width */}
           <svg
-            className="absolute inset-0 w-full overflow-visible"
-            height={chartHeight}
-            viewBox={`0 0 100 ${chartHeight}`}
+            className="absolute inset-0 w-full"
+            viewBox={`0 0 100 ${CHART_HEIGHT}`}
             preserveAspectRatio="none"
+            style={{ height: CHART_HEIGHT }}
           >
-            {/* Area fill */}
             <defs>
-              <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id="revenueAreaGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#F97316" stopOpacity="0.15" />
                 <stop offset="100%" stopColor="#F97316" stopOpacity="0.01" />
               </linearGradient>
             </defs>
-            <polygon
-              points={`0,${chartHeight} ${polylinePoints} 100,${chartHeight}`}
-              fill="url(#revGrad)"
-            />
+            <polygon points={areaPoints} fill="url(#revenueAreaGrad)" />
             <polyline
-              points={polylinePoints}
+              points={linePoints}
               fill="none"
               stroke="#F97316"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
-            {/* Dots */}
-            {points.map((p, i) => (
-              <circle key={i} cx={`${p.x}%`} cy={p.y} r="4" fill="#1B2E2B" />
-            ))}
           </svg>
+
+          {/*
+            SVG 2: dots only — uses % positions via CSS left/top on absolutely
+            placed tiny divs so they are ALWAYS perfect circles, never stretched.
+          */}
+          {points.map((p, i) => (
+            <div
+              key={i}
+              className="absolute"
+              style={{
+                left: `${p.xPct}%`,
+                top: p.yPx,
+                transform: "translate(-50%, -50%)",
+              }}
+            >
+              <div
+                style={{
+                  width: 4,
+                  height: 4,
+                  borderRadius: "50%",
+                  backgroundColor: "#1C2B28",
+                }}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* X-axis labels */}
-      <div className="flex justify-between mt-2 pl-11">
+      {/* X-axis month labels */}
+      <div className="flex justify-between mt-2 pl-10 sm:pl-12">
         {data.map((d) => (
-          <span key={d.month} className="text-[10px] text-gray-400">
+          <span
+            key={d.month}
+            className="text-[10px] sm:text-[11px] text-gray-400"
+          >
             {d.month}
           </span>
         ))}

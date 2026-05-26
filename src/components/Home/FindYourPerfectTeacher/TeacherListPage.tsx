@@ -3,7 +3,6 @@ import { useState } from "react";
 import TeacherCard from "@/components/Home/FindYourPerfectTeacher/TeacherCard";
 import { teachers } from "@/components/Home/FindYourPerfectTeacher/teachers";
 import { Search } from "lucide-react";
-import { Link } from "react-router-dom";
 
 export default function TeacherListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -34,7 +33,7 @@ export default function TeacherListPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] p-6">
+    <div className="min-h-screen bg-[#f3f4f6] pt-32 pb-12 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between">
           <div>
@@ -43,49 +42,66 @@ export default function TeacherListPage() {
               Browse our community of expert teachers across all subjects
             </p>
           </div>
-          <Link to="/">
+          {/* <Link to="/">
             <button className="text-green-800 hover:text-green-900 font-medium">
               ← Back to Home
             </button>
-          </Link>
+          </Link> */}
         </div>
 
         {/* Search and Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mt-8">
-          <div className="flex items-center bg-white border rounded-xl px-4 py-3 flex-1">
-            <Search size={18} className="text-gray-400" />
+        <div className="bg-white border border-[#E2E8F0] rounded-[16px] p-4 flex flex-col md:flex-row items-center gap-4 mt-8 shadow-sm">
+          {/* Search Input */}
+          <div className="flex items-center border border-[#E2E8F0] rounded-[8px] px-4 py-3 flex-1 w-full bg-white transition-colors focus-within:border-gray-400">
+            <Search size={20} className="text-[#133E2B]" />
             <input
               type="text"
               placeholder="Search by name or subject..."
-              className="w-full outline-none px-3"
+              className="w-full outline-none px-3 text-[15px] text-gray-700 placeholder:text-gray-500"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
-          <select
-            className="bg-white border rounded-xl px-5 py-3 outline-none"
-            value={selectedSubject}
-            onChange={(e) => setSelectedSubject(e.target.value)}
-          >
-            {subjects.map((subject) => (
-              <option key={subject} value={subject}>
-                {subject}
-              </option>
-            ))}
-          </select>
+          {/* Subjects Dropdown */}
+          <div className="w-full md:w-auto relative">
+            <select
+              className="w-full md:w-[220px] bg-white border border-[#E2E8F0] rounded-[8px] px-4 py-3 text-[15px] text-[#4B5563] outline-none appearance-none cursor-pointer focus:border-gray-400"
+              value={selectedSubject}
+              onChange={(e) => setSelectedSubject(e.target.value)}
+            >
+              {subjects.map((subject) => (
+                <option key={subject} value={subject}>
+                  {subject}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
 
-          <select
-            className="bg-white border rounded-xl px-5 py-3 outline-none"
-            value={priceRange}
-            onChange={(e) => setPriceRange(e.target.value)}
-          >
-            {priceRanges.map((range) => (
-              <option key={range} value={range}>
-                {range}
-              </option>
-            ))}
-          </select>
+          {/* Price Dropdown */}
+          <div className="w-full md:w-auto relative">
+            <select
+              className="w-full md:w-[160px] bg-white border border-[#E2E8F0] rounded-[8px] px-4 py-3 text-[15px] text-[#4B5563] outline-none appearance-none cursor-pointer focus:border-gray-400"
+              value={priceRange}
+              onChange={(e) => setPriceRange(e.target.value)}
+            >
+              {priceRanges.map((range) => (
+                <option key={range} value={range}>
+                  {range === "All Prices" ? "All Price" : range}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
         </div>
 
         {/* Results Count */}

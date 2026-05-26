@@ -9,100 +9,153 @@ import smater3 from "@/assets/daanklerk/photo/smatter3.svg";
 
 export default function LiveLearningFeatures() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-green-50 to-green-100 px-6 py-16 relative overflow-hidden">
-      {/* Header */}
-      <div className="max-w-7xl mx-auto text-center mb-16">
-        <h1 className="text-5xl font-bold text-gray-900 mb-4">
-          Live Learning Features
-        </h1>
-        <p className="text-lg text-gray-600">
-          Get started in four simple steps
-        </p>
-      </div>
-
-      {/* Features Grid */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        {/* Private Lessons */}
-        <div className="bg-[#E4F0EA] rounded-3xl p-8 shadow-lg hover:shadow-xl transition">
-          <h3 className="text-2xl font-bold mb-2">Private Lessons</h3>
-          <p className="text-gray-700 mb-6">
-            One-on-one personalized instruction
+    <div className="bg-white px-6 py-20 relative overflow-hidden">
+      <div className="max-w-[1200px] mx-auto">
+        {/* Header (Kept for context, but layout below is exact to UI) */}
+        <div className="text-center mb-16">
+          <h2 className="text-[36px] md:text-[42px] font-bold text-[#061A14] tracking-wide mb-3">
+            Live Learning Features
+          </h2>
+          <p className="text-gray-500 text-[16px]">
+            Get started in four simple steps
           </p>
-          <img
-            src={privateLession}
-            alt="Private Lesson"
-            className="w-full h-64 object-contain"
-          />
         </div>
 
-        {/* Group Classes */}
-        <div className="bg-[#E4F0EA] rounded-3xl p-8 shadow-lg hover:shadow-xl transition">
-          <h3 className="text-2xl font-bold mb-2">Group Classes</h3>
-          <p className="text-gray-700 mb-6">Learn together in small cohorts</p>
-          <img
-            src={groupClass}
-            alt="Group Class"
-            className="w-full h-64 object-contain"
-          />
-        </div>
+        {/* Features Layout - Asymmetric Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* Left Block (Takes 2 columns) */}
+          <div className="lg:col-span-2 flex flex-col gap-6">
+            
+            {/* Top Row of Left Block */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
+              {/* Private Lessons */}
+              <div className="bg-[#EAF0EB] rounded-[32px] p-8 pb-4 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
+                <div>
+                  <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
+                    Private Lessons
+                  </h3>
+                  <p className="text-[#6D7772] text-[15px] mb-8">
+                    One-on-one personalized instruction
+                  </p>
+                </div>
+                <div className="mt-auto rounded-[20px] overflow-hidden">
+                  <img
+                    src={privateLession}
+                    alt="Private Lesson"
+                    className="w-full h-auto object-cover"
+                  />
+                </div>
+              </div>
 
-        {/* Flexible Scheduling */}
-        <div
-          className="bg-[#E4F0EA] rounded-3xl p-8 shadow-lg hover:shadow-xl transition bg-cover bg-center"
-          style={{ backgroundImage: `url(${flexibleScheduleBackground})` }}
-        >
-          <h3 className="text-2xl font-bold mb-2">Flexible Scheduling</h3>
-          <p className="text-gray-700 mb-6">Book lessons at your convenience</p>
-          <img src={calander} alt="Schedule" className="w-full mt-6" />
-        </div>
-      </div>
-
-      {/* Bottom Section */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Smarter Education */}
-        <div className="lg:col-span-2 bg-gradient-to-br from-green-50 to-green-100 rounded-3xl p-10 shadow-lg flex items-center justify-between">
-          <div className="w-1/2">
-            <h3 className="text-3xl font-bold mb-3">
-              Smarter Education With Messaging
-            </h3>
-            <p className="text-gray-700 mb-6">
-              Providing easy message that helps to build real skills fast and
-              smart.
-            </p>
-
-            <div className="flex gap-4">
-              <button className="bg-gray-900 text-white px-6 py-3 rounded-full">
-                Start Learning
-              </button>
-              <button className="border px-6 py-3 rounded-full">
-                Course Plans
-              </button>
+              {/* Group Classes */}
+              <div className="bg-[#EAF0EB] rounded-[32px] p-8 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
+                <div>
+                  <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
+                    Group Classes
+                  </h3>
+                  <p className="text-[#6D7772] text-[15px] mb-8">
+                    Learn together in small cohorts
+                  </p>
+                </div>
+                <div className="flex-1 flex items-center justify-center -mt-6">
+                  <img
+                    src={groupClass}
+                    alt="Group Class"
+                    className="w-full h-auto object-contain scale-[1.1]"
+                  />
+                </div>
+              </div>
             </div>
+
+            {/* Bottom Row of Left Block - Smarter Education */}
+            <div className="bg-[#DEE9E0] rounded-[32px] p-8 lg:p-10 shadow-sm flex flex-col md:flex-row items-center justify-between overflow-hidden relative h-[320px]">
+              <div className="w-full md:w-1/2 relative z-10 flex flex-col h-full justify-center">
+                <h3 className="text-[26px] lg:text-[28px] font-semibold text-[#0B2117] leading-tight mb-3 lg:max-w-xs">
+                  Smarter Education With Messaging
+                </h3>
+                <p className="text-[#6D7772] text-[15px] mb-8 lg:max-w-sm">
+                  Get in contact with your teacher easily
+                </p>
+
+                <div className="flex flex-wrap gap-4 mt-auto">
+                  <button className="bg-[#0B2117] hover:bg-[#0A261D] transition-colors text-white px-6 py-3 rounded-[12px] font-medium text-sm">
+                    Start Learning
+                  </button>
+                  <button className="border border-[#0B2117] hover:bg-[#061A14]/5 transition-colors text-[#0B2117] px-6 py-3 rounded-[12px] font-medium text-sm">
+                    Course Plans
+                  </button>
+                </div>
+              </div>
+
+              {/* Images collage */}
+              <div className="w-full md:w-1/2 flex justify-end items-center absolute right-0 top-0 bottom-0 h-full">
+                <div className="flex items-center justify-end -space-x-12 w-full pr-2 h-full pt-8">
+                  <img src={smater1} alt="student 1" className="w-[150px] md:w-[170px] h-auto object-contain transform -rotate-[12deg] translate-y-6 z-10 drop-shadow-xl" />
+                  <img src={smater2} alt="student 2" className="w-[150px] md:w-[170px] h-auto object-contain transform -translate-y-4 z-20 drop-shadow-xl" />
+                  <img src={smater3} alt="student 3" className="w-[150px] md:w-[170px] h-auto object-contain transform rotate-[12deg] translate-y-12 z-30 drop-shadow-xl" />
+                </div>
+              </div>
+            </div>
+
           </div>
 
-          {/* Images collage */}
-          <div className="w-1/2 flex justify-center items-end mt-16 -gap-10">
-            <img src={smater1} className="w-36 h-36 " />
-            <img src={smater2} className="w-36 h-36" />
-            <img src={smater3} className="w-36 h-36" />
-          </div>
-        </div>
+          {/* Right Block (Takes 1 column) */}
+          <div className="flex flex-col gap-6">
+            
+            {/* Flexible Scheduling (Tall Card) */}
+            <div className="bg-[#EAF0EB] rounded-[32px] relative flex flex-col shadow-sm overflow-hidden flex-1 min-h-[480px]">
+              {/* Full Blurry Background Image */}
+              <img
+                src={flexibleScheduleBackground}
+                alt="Background Wave"
+                className="absolute inset-0 w-full h-full object-cover blur-[2px] opacity-90 scale-105"
+              />
+              
+              {/* Gradient Overlay: Deep at top, light/transparent at bottom */}
+              <div className="absolute inset-0 bg-gradient-to-b from-[#EAF0EB] via-[#EAF0EB]/70 to-[#EAF0EB]/5"></div>
+              
+              <div className="relative z-10 p-8 pb-0 flex flex-col h-full">
+                <div>
+                  <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
+                    Flexible Scheduling
+                  </h3>
+                  <p className="text-[#6D7772] text-[15px] mb-8">
+                    Book lessons at your convenience
+                  </p>
+                </div>
+                <div className="mt-auto flex justify-center pb-8 px-2 relative">
+                  <img 
+                    src={calander} 
+                    alt="Schedule" 
+                    className="w-full h-auto object-contain relative z-10 drop-shadow-xl" 
+                  />
+                </div>
+              </div>
+            </div>
 
-        {/* Quality Verified */}
-        {/* Quality Verified */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-green-50 to-green-100 rounded-3xl p-10 shadow-lg min-h-[220px]">
-          {/* Text Content (Top Center) */}
-          <div className="text-center">
-            <h3 className="text-2xl font-bold mb-2">Quality Verified</h3>
-            <p className="text-gray-700">All teachers are vetted experts</p>
+            {/* Quality Verified (Short Card) */}
+            <div className="bg-[#EAF0EB] rounded-[32px] p-8 shadow-sm relative overflow-hidden flex flex-col justify-between h-[220px]">
+              <div className="relative z-10">
+                <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
+                  Quality Verified
+                </h3>
+                <p className="text-[#6D7772] text-[14px] leading-relaxed max-w-[90%]">
+                  Teachers are selected based on their knowledge and skill instead of all teachers are vetted experts
+                </p>
+              </div>
+
+              <div className="absolute bottom-6 right-6 z-10">
+                <img
+                  src={qualityVerification}
+                  alt="Certified Badge"
+                  className="w-[160px] h-auto object-contain drop-shadow-md"
+                />
+              </div>
+            </div>
+
           </div>
 
-          {/* Badge Icon (Bottom Right) */}
-          <img
-            src={qualityVerification}
-            alt="badge"
-            className="w-40 h-40 object-contain absolute bottom-3 right-3 opacity-90"
-          />
         </div>
       </div>
     </div>

@@ -1,173 +1,218 @@
-import signupphoto from "@/assets/photo/signup.svg";
 import { useState } from "react";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import { Link } from "react-router-dom";
+import brandLogo from "@/assets/brand_logo.png";
+import createAccountImg from "@/assets/auth/registration/createAccountImg.png";
+import { GraduationCap, Presentation, EyeOff, Eye } from "lucide-react";
 
 const Signup = () => {
-  const [password, setPassword] = useState("");
-  const [retypePassword, setRetypePassword] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
+  const [selectedRole, setSelectedRole] = useState<"student" | "teacher" | null>(null);
+  
+  // Step 2 state
   const [showPassword, setShowPassword] = useState(false);
-  const [showRetypePassword, setShowRetypePassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  const handleContinue = () => {
+    if (selectedRole) {
+      setStep(2);
+    }
+  };
+
+  if (step === 1) {
+    return (
+      <div className="min-h-screen bg-white flex flex-col relative font-sans">
+        {/* Top Right Logo */}
+        <div className="absolute top-6 right-8">
+          <img src={brandLogo} alt="Braens Logo" className="w-24 sm:w-28 h-auto" />
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 flex flex-col items-center justify-center px-4 py-20">
+          <div className="w-full max-w-[550px] flex flex-col items-center">
+            
+            <h1 className="text-[32px] sm:text-[36px] font-semibold text-[#111111] mb-3">
+              Create Account
+            </h1>
+            <p className="text-[#6B7280] text-[15.5px] text-center mb-10 max-w-[440px] leading-relaxed">
+              To begin this journey, tell us what type of account you'd be opening.
+            </p>
+
+            <div className="w-full space-y-5">
+              {/* Student Card */}
+              <div 
+                onClick={() => setSelectedRole("student")}
+                className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
+                  selectedRole === "student" 
+                    ? "bg-[#EAF0EC] border-[#A1C6A9]" 
+                    : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
+                }`}
+              >
+                <div className="shrink-0 mt-0.5">
+                  <GraduationCap 
+                    size={28} 
+                    className={selectedRole === "student" ? "text-[#0B2117]" : "text-[#4B5563]"} 
+                    strokeWidth={1.8}
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "student" ? "text-[#0B2117]" : "text-[#111111]"}`}>
+                    Join as a Student
+                  </h3>
+                  <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
+                    Connect with qualified teachers, schedule sessions, & achieve your academic goals through personalized learning support.
+                  </p>
+                </div>
+              </div>
+
+              {/* Teacher Card */}
+              <div 
+                onClick={() => setSelectedRole("teacher")}
+                className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
+                  selectedRole === "teacher" 
+                    ? "bg-[#EAF0EC] border-[#A1C6A9]" 
+                    : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
+                }`}
+              >
+                <div className="shrink-0 mt-0.5">
+                  <Presentation 
+                    size={28} 
+                    className={selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#4B5563]"} 
+                    strokeWidth={1.8}
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#111111]"}`}>
+                    Join as a Teacher
+                  </h3>
+                  <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
+                    Share your knowledge, teach students online, manage your classes, and earn by providing educational services.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <button 
+              onClick={handleContinue}
+              disabled={!selectedRole}
+              className={`mt-10 px-10 py-3 rounded-[8px] text-[15px] font-medium transition-colors ${
+                selectedRole 
+                  ? "bg-[#0B2117] hover:bg-[#0A1A12] text-white cursor-pointer shadow-sm" 
+                  : "bg-[#0B2117] opacity-60 text-white cursor-not-allowed"
+              }`}
+            >
+              Continue
+            </button>
+
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Step 2
   return (
-    <div className="min-h-screen flex items-center justify-center  text-white">
-      <div className="max-w-5xl w-full   flex overflow-hidden">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans">
+      <div className="max-w-[1000px] w-full grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+        
         {/* Left Side - Image */}
-        <div className="hidden md:flex w-1/2  items-center justify-center">
-          <img
-            src={signupphoto}
-            className="h-full w-full object-cover rounded-l-xl rounded-r-xl"
+        <div className="hidden md:block w-full h-[700px]">
+          <img 
+            src={createAccountImg} 
+            alt="Create Account" 
+            className="w-full h-full object-cover rounded-[16px]"
           />
         </div>
 
         {/* Right Side - Form */}
-        <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-sans mb-2">
-            CREATE YOUR ACCOUNT
+        <div className="w-full bg-[#FAFAFA] border border-gray-200 rounded-[16px] p-8 lg:p-10 flex flex-col justify-center">
+          <h2 className="text-[28px] lg:text-[32px] font-semibold text-[#111111] mb-8">
+            Create account
           </h2>
-          <p className="text-gray-400 mb-6 text-sm">
-            Sign up to get started and access your dashboard and features.
-          </p>
 
-          <form className="space-y-4">
-            {/* Full Name */}
-
-            <div className="flex flex-col mb-4">
-              <label htmlFor="name" className="text-white font-sans mb-2">
-                Full Name
+          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+            
+            <div className="space-y-2">
+              <label className="text-[15px] text-[#111111]">
+                Full Name *
               </label>
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
+              <input 
+                type="text" 
+                placeholder="Istiak Turjo"
+                className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
             </div>
 
-            {/* Phone */}
-
-            <div className="flex flex-col mb-4">
-              <label htmlFor="number" className="text-white font-sans mb-2">
-                Phone Number
+            <div className="space-y-2">
+              <label className="text-[15px] text-[#111111]">
+                E-mail
               </label>
-
-              <div className="flex items-center space-x-2">
-                <input
-                  type="tel"
-                  placeholder="Phone Number"
-                  className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Email */}
-            <div className="flex flex-col mb-4">
-              <label htmlFor="email" className="text-white font-sans mb-2">
-                Email
-              </label>
-
-              <input
-                type="email"
-                placeholder="Email"
-                className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
+              <input 
+                type="email" 
+                placeholder="ia.turjo18@gmial.com"
+                className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
             </div>
-            {/* Password */}
 
-            <div className="flex flex-col mb-4">
-              <label htmlFor="password" className="text-white font-sans mb-2">
+            <div className="space-y-2 relative">
+              <label className="text-[15px] text-[#111111]">
                 Password
               </label>
-
-              <div className="relative w-full">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 rounded-[20px] bg-[#0F2B2E] text-white placeholder-gray-400 
-                       focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none 
-                       transition-all duration-300 shadow-sm hover:shadow-md"
+              <div className="relative">
+                <input 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="********"
+                  className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
-
-                {/* Show eye only if password is not empty */}
-                {password && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 
-                         hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer"
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                  >
-                    {showPassword ? (
-                      <AiOutlineEyeInvisible size={22} />
-                    ) : (
-                      <AiOutlineEye size={22} />
-                    )}
-                  </button>
-                )}
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <Eye size={20} strokeWidth={1.5} /> : <EyeOff size={20} strokeWidth={1.5} />}
+                </button>
               </div>
             </div>
 
-            {/* Re-type Password */}
-            <div className="flex flex-col mb-4">
-              <label
-                htmlFor="retypePassword"
-                className="text-white font-sans mb-2"
-              >
-                Re-type Password
+            <div className="space-y-2 relative">
+              <label className="text-[15px] text-[#111111]">
+                Confirm Password
               </label>
-              <div className="relative w-full">
-                <input
-                  id="retypePassword"
-                  type={showRetypePassword ? "text" : "password"}
-                  placeholder="Re-enter your password"
-                  value={retypePassword}
-                  onChange={(e) => setRetypePassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 rounded-[20px] bg-[#0F2B2E] text-white placeholder-gray-400 
-                       focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none 
-                       transition-all duration-300 shadow-sm hover:shadow-md"
+              <div className="relative">
+                <input 
+                  type={showConfirmPassword ? "text" : "password"} 
+                  placeholder="********"
+                  className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
-
-                {/* Show eye only if retype password is not empty */}
-                {retypePassword && (
-                  <button
-                    type="button"
-                    onClick={() => setShowRetypePassword(!showRetypePassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 
-                         hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer"
-                    aria-label={
-                      showRetypePassword
-                        ? "Hide retype password"
-                        : "Show retype password"
-                    }
-                  >
-                    {showRetypePassword ? (
-                      <AiOutlineEyeInvisible size={22} />
-                    ) : (
-                      <AiOutlineEye size={22} />
-                    )}
-                  </button>
-                )}
+                <button 
+                  type="button" 
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showConfirmPassword ? <Eye size={20} strokeWidth={1.5} /> : <EyeOff size={20} strokeWidth={1.5} />}
+                </button>
               </div>
             </div>
-            {/* Register Button */}
-            <button
-              type="submit"
-              className="w-full bg-[#346778] text-white hover:bg-[#114050] font-sans py-3 rounded-[20px] transition cursor-pointer"
-            >
-              Register
+
+            <div className="flex items-center gap-3 pt-2">
+              <input 
+                type="checkbox" 
+                id="privacy"
+                className="w-4 h-4 rounded-[4px] border-gray-300 text-[#0B2117] focus:ring-[#0B2117]"
+              />
+              <label htmlFor="privacy" className="text-[14px] text-[#6B7280]">
+                I agree & I accept the <span className="font-semibold text-[#111111]">privacy policy.</span>
+              </label>
+            </div>
+
+            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2">
+              Create account
             </button>
           </form>
 
-          {/* Login Redirect */}
-          <p className="text-sm text-gray-400 mt-4 text-center">
-            Already have an account?
-            <a href="/login" className="text-blue-400 hover:text-sky-300 ml-1">
-              Log In
-            </a>
-          </p>
+          <div className="mt-8 text-center text-[14.5px] text-[#6B7280]">
+            Already have an account? <Link to="/login" className="text-[#E68A45] font-medium hover:underline">Log in</Link>
+          </div>
+
         </div>
       </div>
     </div>

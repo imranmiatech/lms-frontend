@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 export default function NotificationPreferences() {
   const [preferences, setPreferences] = useState([
@@ -37,8 +37,8 @@ export default function NotificationPreferences() {
   const togglePreference = (id: string) => {
     setPreferences((prev) =>
       prev.map((pref) =>
-        pref.id === id ? { ...pref, enabled: !pref.enabled } : pref
-      )
+        pref.id === id ? { ...pref, enabled: !pref.enabled } : pref,
+      ),
     );
   };
 
@@ -53,7 +53,9 @@ export default function NotificationPreferences() {
           <div
             key={pref.id}
             className={`flex items-center justify-between gap-4 ${
-              index !== preferences.length - 1 ? "pb-6 border-b border-gray-100" : ""
+              index !== preferences.length - 1
+                ? "pb-6 border-b border-gray-100"
+                : ""
             }`}
           >
             <div className="flex flex-col gap-1">

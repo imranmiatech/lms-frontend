@@ -1,5 +1,6 @@
 import { CloudDownload } from "lucide-react";
 import Pagination from "./Pagination";
+import { downloadDummyPDF } from "@/utils/dummyDownload";
 
 export default function PaymentHistoryTable() {
   const tableData = [
@@ -55,7 +56,19 @@ export default function PaymentHistoryTable() {
           <h2 className="text-[16px] sm:text-[18px] font-semibold text-[#374151]">
             Payment History
           </h2>
-          <button className="px-3 py-1.5 sm:px-4 sm:py-2 border border-gray-300 rounded-lg text-[13px] sm:text-[14px] text-[#374151] font-medium hover:bg-gray-50 transition-colors">
+          <button 
+            onClick={() => downloadDummyPDF(
+              "All_Invoices_Summary.pdf",
+              "Braens Live Learning - Invoices Summary",
+              `Downloaded on ${new Date().toLocaleDateString()}`,
+              {
+                "Total Transactions": `${tableData.length}`,
+                "Total Amount Paid": `$${tableData.reduce((acc, row) => acc + parseFloat(row.amount.replace("$", "")), 0).toFixed(2)}`,
+                "Status": "All Transactions Successful"
+              }
+            )}
+            className="px-3 py-1.5 sm:px-4 sm:py-2 border border-gray-300 rounded-lg text-[13px] sm:text-[14px] text-[#374151] font-medium hover:bg-gray-50 transition-colors"
+          >
             Download All
           </button>
         </div>
@@ -114,7 +127,22 @@ export default function PaymentHistoryTable() {
                   <div className="text-[14px] text-[#6B7280]">{row.date}</div>
 
                   <div className="flex items-center justify-end">
-                    <button className="text-[#F97316] hover:bg-[#FFF7ED] p-2 rounded-lg transition-colors">
+                    <button 
+                      onClick={() => downloadDummyPDF(
+                        `${row.invoice}.pdf`,
+                        "Braens Live Learning - Invoice",
+                        `Invoice ID: ${row.invoice}`,
+                        {
+                          "Teacher": row.teacher,
+                          "Amount Paid": row.amount,
+                          "Payment Date": row.date,
+                          "Method": `${row.method.type.toUpperCase()} (${row.method.card})`,
+                          "Status": "Paid"
+                        }
+                      )}
+                      className="text-[#F97316] hover:bg-[#FFF7ED] p-2 rounded-lg transition-colors"
+                      title="Download Invoice"
+                    >
                       <CloudDownload size={20} strokeWidth={2} />
                     </button>
                   </div>
