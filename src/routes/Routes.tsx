@@ -38,6 +38,10 @@ import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPa
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
 import GroupClassesPages from "../pages/teacher/GroupClassesPages";
 import CalendarPages from "@/pages/teacher/CalendarPages";
+import CoursesPage from "@/pages/CoursesPage"
+import BootcampPage from "@/pages/BootcampPage/BootcampPage";
+import AboutPage from "@/pages/AboutPage/AboutPage";
+import ContactPage from "@/pages/ContactPage/ContactPage";
 
 const router = createBrowserRouter([
   {
@@ -69,6 +73,22 @@ const router = createBrowserRouter([
         path: "/teachers/:id",
         element: <TeacherDetailsPage />,
       },
+      {
+        path: "/courses",
+        element: <CoursesPage />,
+      },
+      {
+        path: "/bootcamp",
+        element: <BootcampPage />,
+      },
+      {
+        path: "/about",
+        element: <AboutPage />,
+      },
+      {
+        path: "/contact",
+        element: <ContactPage />,
+      }
     ],
   },
 
