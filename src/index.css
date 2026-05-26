@@ -30,17 +30,41 @@
   body {
     @apply font-sans;
   }
-  
-  .theme-teacher {
-    --brand-primary: #EC8936;
-    --brand-primary-light: #fdf0e9;
-    --brand-text: #EC8936;
+
+  /* Student table scrollbar */
+  .student-table-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db #f9fafb;
   }
-  
+
+  .student-table-scroll::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .student-table-scroll::-webkit-scrollbar-track {
+    background: #f9fafb;
+  }
+
+  .student-table-scroll::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 3px;
+  }
+
+  .student-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+  }
+
+  .theme-teacher {
+    --brand-primary: #ec8936;
+    --brand-primary-light: #fdf0e9;
+    --brand-text: #ec8936;
+  }
+
   .theme-student {
-    --brand-primary: #0E3128;
+    --brand-primary: #0e3128;
     --brand-primary-light: #e7edef;
-    --brand-text: #0E3128;
+    --brand-text: #0e3128;
   }
 }
 

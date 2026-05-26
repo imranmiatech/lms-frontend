@@ -133,7 +133,6 @@ export default function GroupClassesList() {
 
       {/* Search + Filter */}
       <div className="flex items-center gap-2 sm:gap-3 mb-5 sm:mb-6">
-        {/* Search input with border */}
         <div className="flex-1 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5">
           <Search size={16} className="text-gray-400 shrink-0" />
           <input
@@ -144,14 +143,13 @@ export default function GroupClassesList() {
             className="flex-1 text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
           />
         </div>
-        {/* All Status dropdown */}
         <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 whitespace-nowrap">
           All Status <ChevronDown size={14} className="text-gray-500" />
         </div>
       </div>
 
-      {/* Cards Grid — 3 col xl, 2 col md, 1 col below */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+      {/* Cards — lg: 3col, md: 2col, below md: 1col */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {filtered.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}
