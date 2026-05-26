@@ -1,5 +1,6 @@
 import { Calendar, Clock, Download, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { downloadDummyPDF } from "@/utils/dummyDownload";
 
 export interface SessionInfo {
   title: string;
@@ -151,7 +152,16 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
                 </span>
                 <button
                   className="w-[34px] h-[34px] flex items-center justify-center rounded-lg bg-[#DDF9EF] text-[#0E3128] hover:bg-[#d1ebd7] transition-colors"
-                  onClick={() => console.log(`Downloading ${resource.url}`)}
+                  onClick={() => downloadDummyPDF(
+                    resource.name,
+                    "Course Resource - Braens Live Learning",
+                    `Material: ${resource.name}`,
+                    {
+                      "Instructor": data.instructor,
+                      "Subject": data.title,
+                      "Downloaded On": new Date().toLocaleDateString()
+                    }
+                  )}
                 >
                   <Download size={18} strokeWidth={2.5} />
                 </button>

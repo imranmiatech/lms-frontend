@@ -17,7 +17,7 @@ export interface HeaderProps {
   };
   links: SidebarLink[];
   themeClass?: string;
-  onMenuClick?: () => void; // ✅ যোগ করা হয়েছে
+  onMenuClick?: () => void;
 }
 
 function toReadableLabel(segment: string): string {

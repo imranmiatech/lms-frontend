@@ -1,5 +1,6 @@
 import { Paperclip, Image as ImageIcon, Send, ArrowLeft } from "lucide-react";
 import type { Contact } from "./ChatSidebar";
+import { useRef } from "react";
 
 interface Message {
   id: string;
@@ -19,6 +20,15 @@ export default function ChatArea({
   onBack,
   className = "",
 }: ChatAreaProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: "file" | "image") => {
+    const file = e.target.files?.[0];
+    if (file) {
+      alert(`Dummy ${type} upload: Selected "${file.name}" (${(file.size / 1024).toFixed(1)} KB)`);
+    }
+  };
   // Mock messages
   const messages: Message[] = [
     {
@@ -108,12 +118,33 @@ export default function ChatArea({
       <div className="p-4 sm:p-6 shrink-0 bg-white">
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Attach Button */}
-          <button className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border border-[#8C7A6C] rounded-xl hover:bg-gray-50 transition-colors shrink-0 text-[#8C7A6C]">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            onChange={(e) => handleFileChange(e, "file")} 
+            className="hidden" 
+          />
+          <button 
+            onClick={() => fileInputRef.current?.click()}
+            className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border border-[#8C7A6C] rounded-xl hover:bg-gray-50 transition-colors shrink-0 text-[#8C7A6C]"
+            title="Attach file"
+          >
             <Paperclip size={20} strokeWidth={2} />
           </button>
 
           {/* Image Button */}
-          <button className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border border-[#8C7A6C] rounded-xl hover:bg-gray-50 transition-colors shrink-0 text-[#8C7A6C]">
+          <input 
+            type="file" 
+            accept="image/*"
+            ref={imageInputRef} 
+            onChange={(e) => handleFileChange(e, "image")} 
+            className="hidden" 
+          />
+          <button 
+            onClick={() => imageInputRef.current?.click()}
+            className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center border border-[#8C7A6C] rounded-xl hover:bg-gray-50 transition-colors shrink-0 text-[#8C7A6C]"
+            title="Upload image"
+          >
             <ImageIcon size={20} strokeWidth={2} />
           </button>
 

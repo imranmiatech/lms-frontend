@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Power } from "lucide-react";
 import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
@@ -28,6 +28,7 @@ export default function Sidebar({
   collapsed = false,
 }: SidebarProps) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   return (
     <aside
@@ -149,7 +150,11 @@ export default function Sidebar({
 
             <div className="flex items-center ml-1.5 md:ml-2 shrink-0">
               <div className="w-[1px] h-7 md:h-8 bg-gray-200 mr-1.5 md:mr-2" />
-              <button className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors">
+              <button 
+                onClick={() => navigate("/")}
+                className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
+                title="Logout"
+              >
                 <Power size={14} strokeWidth={2} className="md:w-4 md:h-4" />
               </button>
             </div>
