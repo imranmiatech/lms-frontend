@@ -1,98 +1,86 @@
-import loginphoto from "@/assets/photo/signup.svg";
 import { useState } from "react";
-
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { Link } from "react-router-dom";
+import loginImg from "@/assets/auth/login/loginimg.png";
+import { EyeOff, Eye } from "lucide-react";
 
 const Login = () => {
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="min-h-screen flex items-center justify-center  text-white">
-      <div className="max-w-5xl w-full  flex overflow-hidden">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans">
+      <div className="max-w-[1000px] w-full grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+        
         {/* Left Side - Image */}
-        <div className="hidden md:flex w-1/2  items-center justify-center">
-          <img
-            src={loginphoto}
-            alt="artist"
-            className="h-full w-full object-cover rounded-l-xl"
+        <div className="hidden md:block w-full h-[650px]">
+          <img 
+            src={loginImg} 
+            alt="Log in" 
+            className="w-full h-full object-cover rounded-[16px]"
           />
         </div>
 
         {/* Right Side - Form */}
-        <div className="w-full md:w-1/2 p-10 flex flex-col justify-center">
-          <h2 className="text-center text-2xl md:text-3xl lg:text-4xl font-sans mb-2">
-            LOG IN
+        <div className="w-full bg-[#FAFAFA] border border-gray-200 rounded-[16px] p-8 lg:p-10 flex flex-col justify-center">
+          <h2 className="text-[28px] lg:text-[32px] font-semibold text-[#111111] mb-8">
+            Log in your account
           </h2>
 
-          <form className="space-y-4">
+          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+            
             {/* Email */}
-            <div className="flex flex-col mb-4">
-              <label htmlFor="email" className="text-white font-sans mb-2">
-                Email
+            <div className="space-y-2">
+              <label className="text-[15px] text-[#111111]">
+                E-mail
               </label>
-              <input
-                id="email"
-                type="email"
-                placeholder="Email"
-                className="w-full px-4 py-3 rounded-[20px] bg-[#0F2B2E] text-white focus:ring-2 focus:ring-sky-300 outline-none"
+              <input 
+                type="email" 
+                placeholder="ia.turjo18@gmial.com"
+                className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
             </div>
 
-            <div className="flex flex-col mb-4">
-              <label htmlFor="password" className="text-white font-sans mb-2">
+            {/* Password */}
+            <div className="space-y-2 relative">
+              <label className="text-[15px] text-[#111111]">
                 Password
               </label>
-
-              <div className="relative w-full">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 rounded-[20px] bg-[#0F2B2E] text-white placeholder-gray-400 focus:ring-2 focus:ring-sky-300 focus:border-sky-300 outline-none transition-all duration-300 shadow-sm hover:shadow-md"
+              <div className="relative">
+                <input 
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="********"
+                  className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
-
-                {/* Show eye only if password is not empty */}
-                {password && (
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-white transition-colors duration-200 focus:outline-none cursor-pointer"
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                  >
-                    {showPassword ? (
-                      <AiOutlineEyeInvisible size={22} />
-                    ) : (
-                      <AiOutlineEye size={22} />
-                    )}
-                  </button>
-                )}
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <Eye size={20} strokeWidth={1.5} /> : <EyeOff size={20} strokeWidth={1.5} />}
+                </button>
               </div>
             </div>
-            {/* Login Button */}
-            <Link to="/admin-dashboard">
-              <button
-                type="submit"
-                className="w-full bg-[#346778] text-white hover:bg-[#114050] font-sans py-3 rounded-[20px] transition cursor-pointer"
+
+            {/* Forgot Password Link */}
+            <div className="flex justify-end pt-1">
+              <Link 
+                to="/forgot-password" 
+                className="text-[14.5px] font-semibold text-[#3B4C46] hover:text-[#0B2117] underline decoration-gray-400 hover:decoration-[#0B2117] transition-colors"
               >
-                Login
-              </button>
-            </Link>
+                Forgot password
+              </Link>
+            </div>
+
+            {/* Submit Button */}
+            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-6">
+              Log in
+            </button>
           </form>
 
-          <p className="text-sm text-[#01D449] mt-4 text-center">
-            Forget Password
-          </p>
-          <p className="text-sm text-gray-400 mt-4 text-center ">
-            Don’t have an account?
-            <a href="/signup" className="text-blue-400 hover:text-sky-300 ml-1">
-              Register
-            </a>
-          </p>
+          {/* Sign Up Link */}
+          <div className="mt-8 text-center text-[14.5px] text-[#6B7280]">
+            Don't have an account? <Link to="/signup" className="text-[#E68A45] font-medium hover:underline">Create account</Link>
+          </div>
+
         </div>
       </div>
     </div>
