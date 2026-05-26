@@ -1,89 +1,150 @@
-import heroImage from "@/assets/photo/music.png";
+import bannerImg from "@/assets/landingPage/heroSection/bannerimg.png";
+import heroBg from "@/assets/landingPage/heroSection/herobg.png";
 import { Link } from "react-router-dom";
+import { Users, Star, MonitorPlay } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <div className="bg-[#061A14] text-white">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-10 xl:px-0 py-16">
-        <div className="grid lg:grid-cols-2 items-center gap-12">
+    <div 
+      className="text-white pt-32 lg:pt-40 pb-20 bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${heroBg})` }}
+    >
+      <div className="max-w-[1200px] mx-auto px-6 md:px-10 xl:px-0">
+        <div className="grid lg:grid-cols-2 items-center gap-16 lg:gap-20">
+          
           {/* LEFT SIDE */}
-          <div className="space-y-6 mt-10 lg:mt-32">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-              Learn Live Form <br /> Real Expert
+          <div className="space-y-8">
+            <h1 className="text-4xl md:text-[56px] font-bold leading-[1.1] text-white tracking-tight">
+              Learn Live From <br /> Real Experts
             </h1>
 
-            <p className="text-white/80 text-lg max-w-md">
-              Safe, fast, and reliable deliveries—our platform connects you with
-              the fastest routes and top-tier couriers.
+            <p className="text-white/80 text-[17px] leading-relaxed max-w-[460px]">
+              Book private lessons or join live group classes from experienced
+              teachers worldwide.
             </p>
 
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-4 pt-2">
               <Link
-                to="/signup"
-                className="bg-[#A3FF12] text-black px-6 py-3 rounded-md font-semibold hover:opacity-90 transition"
+                to="/teachers"
+                className="bg-[#CCFF00] text-black px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-[#bce600] transition-colors"
               >
-                Get Started
+                Find Teacher
               </Link>
 
-              <button className="border border-white/40 px-6 py-3 rounded-md hover:bg-white/10 transition">
-                Become a Courier
-              </button>
+              <Link
+                to="/signup"
+                className="border border-white/30 text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-white/10 transition-colors"
+              >
+                Become a teacher
+              </Link>
             </div>
 
             {/* small stats */}
-            <div className="flex items-center gap-6 pt-4 text-sm text-white/70">
-              <div className="flex items-center gap-3">
-                {/* Avatar Stack */}
+            <div className="flex flex-col gap-6 pt-10">
+              
+              {/* Avatars & Users */}
+              <div className="flex items-center gap-4">
                 <div className="flex -space-x-3">
                   <img
-                    src="https://i.pravatar.cc/40?img=1"
+                    src="https://i.pravatar.cc/48?img=1"
                     alt="user1"
-                    className="w-8 h-8 rounded-full border-2 border-[#061A14]"
+                    className="w-[48px] h-[48px] rounded-full object-cover"
                   />
                   <img
-                    src="https://i.pravatar.cc/40?img=2"
+                    src="https://i.pravatar.cc/48?img=2"
                     alt="user2"
-                    className="w-8 h-8 rounded-full border-2 border-[#061A14]"
+                    className="w-[48px] h-[48px] rounded-full object-cover"
                   />
                   <img
-                    src="https://i.pravatar.cc/40?img=3"
+                    src="https://i.pravatar.cc/48?img=3"
                     alt="user3"
-                    className="w-8 h-8 rounded-full border-2 border-[#061A14]"
+                    className="w-[48px] h-[48px] rounded-full object-cover"
                   />
                 </div>
-
-                {/* Text */}
-                <span className="text-white/70 text-sm">20k+ Users</span>
+                <div className="flex flex-col">
+                  <span className="text-white font-semibold text-2xl leading-tight">
+                    20k+
+                  </span>
+                  <span className="text-white/80 text-[14px] mt-0.5">
+                    Satisfied Learners
+                  </span>
+                </div>
               </div>
-              <div>⭐ 4.9 Rating</div>
+
+              {/* Ratings */}
+              <div className="flex items-center gap-3">
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="bg-[#174435] w-[28px] h-[28px] rounded flex items-center justify-center"
+                    >
+                      <Star size={16} fill="#CCFF00" color="#CCFF00" />
+                    </div>
+                  ))}
+                </div>
+                <span className="text-[#CCFF00] font-medium text-[15px] ml-1">
+                  4.9 (15,008) Excellent
+                </span>
+              </div>
+
             </div>
           </div>
 
           {/* RIGHT SIDE */}
-          <div className="relative flex justify-center">
-            {/* Main Image */}
-            <img
-              src={heroImage}
-              alt="hero"
-              className="rounded-2xl w-[420px] object-cover"
-            />
+          <div className="relative flex justify-center lg:justify-end mt-16 lg:mt-0">
+            <div className="relative inline-block">
+              {/* Main Image */}
+              <img
+                src={bannerImg}
+                alt="Expert Teacher"
+                className="rounded-[40px] w-[500px] lg:w-[540px] xl:w-[600px] h-[500px] lg:h-[580px] object-cover"
+              />
 
-            {/* Floating Card 1 */}
-            <div className="absolute top-6 right-0 bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/20 flex items-center gap-3">
-              <div className="w-3 h-3 bg-[#A3FF12] rounded-full" />
-              <div className="text-xs">
-                <p className="font-semibold">100+ Expert Couriers</p>
+              {/* Floating Card 1: 100+ Expert Teachers */}
+              <div className="absolute top-[10%] -right-4 lg:-right-20 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+                <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
+                  <Users size={20} className="text-[#CCFF00]" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-white font-semibold text-[15px] leading-tight">
+                    100+
+                  </span>
+                  <span className="text-white/80 text-[13px] mt-0.5">
+                    Expert Teachers
+                  </span>
+                </div>
               </div>
-            </div>
 
-            {/* Floating Card 2 */}
-            <div className="absolute bottom-10 left-0 bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/20">
-              <p className="text-xs font-semibold">98% Success Rate</p>
-            </div>
+              {/* Floating Card 2: 98% Success Rate */}
+              <div className="absolute top-[60%] -left-6 lg:-left-24 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+                <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
+                  <Star size={20} className="text-[#CCFF00]" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-white font-semibold text-[15px] leading-tight">
+                    98%
+                  </span>
+                  <span className="text-white/80 text-[13px] mt-0.5">
+                    Success Rate
+                  </span>
+                </div>
+              </div>
 
-            {/* Floating Card 3 */}
-            <div className="absolute bottom-0 right-6 bg-white/10 backdrop-blur-md px-4 py-3 rounded-xl border border-white/20">
-              <p className="text-xs font-semibold">12+ Active Deliveries</p>
+              {/* Floating Card 3: 12+ Active live class */}
+              <div className="absolute bottom-8 right-2 lg:right-[-20px] bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+                <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
+                  <MonitorPlay size={20} className="text-[#CCFF00]" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-white font-semibold text-[15px] leading-tight">
+                    12+
+                  </span>
+                  <span className="text-white/80 text-[13px] mt-0.5">
+                    Active live class
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

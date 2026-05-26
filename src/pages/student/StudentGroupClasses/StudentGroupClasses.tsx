@@ -1,6 +1,6 @@
 import GroupClassCard, { GroupClassData } from "./components/GroupClassCard";
 
-export default function GroupClassesPage() {
+export default function StudentGroupClasses() {
   const groupClasses: GroupClassData[] = [
     {
       image:
