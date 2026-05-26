@@ -5,14 +5,15 @@ import { teachers } from "@/components/Home/FindYourPerfectTeacher/teachers";
 import {
   Star,
   Play,
-  MessageCircle,
   CheckCircle,
   X,
   BadgeCheck,
   GraduationCap,
   MapPin,
   BookOpen,
-  Languages
+  Languages,
+  ArrowLeft,
+  Calendar
 } from "lucide-react";
 
 export default function TeacherDetailsPage() {
@@ -57,9 +58,10 @@ export default function TeacherDetailsPage() {
         {/* Back Button */}
         <Link
           to="/teachers"
-          className="inline-flex items-center gap-2 text-green-800 mb-6 hover:underline"
+          className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] mb-8 hover:bg-gray-50 transition shadow-sm"
         >
-          ← Back to all teachers
+          <ArrowLeft size={18} />
+          Back to all teachers
         </Link>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -352,28 +354,38 @@ export default function TeacherDetailsPage() {
                 )}
 
                 {activeTab === "availability" && (
-                  <div>
-                    <h2 className="text-2xl font-bold">Available Time Slots</h2>
-                    <p className="text-gray-500 mt-2">
-                      Select a time that works for you (All times shown in your
-                      local timezone)
-                    </p>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                      {[
-                        "Mon 10:00 AM",
-                        "Mon 2:00 PM",
-                        "Tue 11:00 AM",
-                        "Wed 1:00 PM",
-                        "Thu 9:00 AM",
-                        "Fri 3:00 PM",
-                      ].map((slot) => (
-                        <button
-                          key={slot}
-                          className="border rounded-lg py-2 text-sm hover:bg-green-50 hover:border-green-400 transition"
-                        >
-                          {slot}
-                        </button>
-                      ))}
+                  <div className="pt-2">
+                    {/* Next Available Banner */}
+                    <div className="bg-[#F4FAEC] rounded-[16px] p-6 mb-8">
+                      <div className="flex items-center gap-2 text-[#0B2117] font-medium text-[15.5px]">
+                        <Calendar size={18} />
+                        Next Available
+                      </div>
+                      <div className="text-[#F59E0B] text-[20px] font-medium mt-1">
+                        Today at 3:00 PM
+                      </div>
+                    </div>
+
+                    {/* Typical Availability */}
+                    <h2 className="text-[20px] font-semibold text-[#111111] mb-5">
+                      Typical Availability
+                    </h2>
+                    
+                    <div className="space-y-4">
+                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                        <div className="text-[#111111] font-medium text-[15.5px]">Timezone</div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">PST (UTC-8)</div>
+                      </div>
+                      
+                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                        <div className="text-[#111111] font-medium text-[15.5px]">Monday - Friday</div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">9:00 AM - 9:00 PM</div>
+                      </div>
+                      
+                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                        <div className="text-[#111111] font-medium text-[15.5px]">Saturday - Sunday</div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">10:00 AM - 6:00 PM</div>
+                      </div>
                     </div>
                   </div>
                 )}
