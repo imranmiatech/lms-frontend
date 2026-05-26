@@ -9,7 +9,7 @@ import { FaFacebookF, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 const navLinks = [
   { label: "Home", path: "/" },
   { label: "Teacher", path: "/teachers" },
-  { label: "Course", path: "/course" },
+  { label: "Course", path: "/courses" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];

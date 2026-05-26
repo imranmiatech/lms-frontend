@@ -38,6 +38,11 @@ import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
 import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
 import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
+// import CalendarPages from "@/pages/teacher/CalendarPages";
+import CoursesPage from "@/pages/CoursesPage"
+import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
+import AboutPage from "@/pages/AboutPage/AboutPage";
+import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
 import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
 
@@ -83,6 +88,22 @@ const router = createBrowserRouter([
         path: "/teachers/:id",
         element: <TeacherDetailsPage />,
       },
+      {
+        path: "/courses",
+        element: <CoursesPage />,
+      },
+      {
+        path: "/course-details",
+        element: <CourseDetailsPage />,
+      },
+      {
+        path: "/about",
+        element: <AboutPage />,
+      },
+      {
+        path: "/contact",
+        element: <ContactPage />,
+      }
     ],
   },
 
