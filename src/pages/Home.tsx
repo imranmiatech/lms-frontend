@@ -4,6 +4,7 @@ import LiveLearningFeatures from "@/components/Home/Hero/LiveLearningFeatures";
 import TestimonialSection from "@/components/Home/Hero/TestimonialSection";
 import HeroSection from "@/components/Home/HeroSection";
 import CTASection from "@/components/Home/Hero/CTASection";
+import IntroductionVideo from "@/components/Home/Hero/IntroductionVideo";
 
 const Home = () => {
   return (
@@ -12,6 +13,7 @@ const Home = () => {
       <FeaturedTeachers />
       <HowItWorks />
       <LiveLearningFeatures />
+      <IntroductionVideo />
       <TestimonialSection />
       <CTASection />
     </div>
