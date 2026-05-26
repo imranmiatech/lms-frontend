@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   LayoutDashboard,
   BookOpen,
@@ -96,7 +97,6 @@ const STUDENT_LINKS: SidebarLink[] = [
 
 const userData = {
   name: "Istiak Turjo",
-  role: "student",
   image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
 };
 
@@ -104,43 +104,55 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
+  // ── Sidebar collapse state ──
+  const [collapsed, setCollapsed] = useState(false);
+
   const displayUser = {
     ...userData,
-    role: role === "teacher" ? "Programmer" : "Student",
+    role: role === "teacher" ? "Teacher" : "Student",
   };
 
-  const getPageTitle = () => {
+  const getPageTitle = (): string => {
     const path = location.pathname;
-    if (path.includes("my-lesson")) return "My Lesson";
-    if (path.includes("group-classes")) return "Group Classes";
-    if (path.includes("calendar")) return "Calendar";
-    if (path.includes("private-lessons")) return "Private Lessons";
-    if (path.includes("students")) return "Students";
-    if (path.includes("message")) return "Messages";
-    if (path.includes("earning")) return "Earning";
-    if (path.includes("payments")) return "Payments & Billing";
-    if (path.includes("settings")) return "Settings";
-    return "Overview";
+    const activeLink = links.find(
+      (link) => path === link.path || path.startsWith(link.path + "/"),
+    );
+    const parentLabel = activeLink ? activeLink.label : "Dashboard";
+    const isRootOfLink = activeLink && path === activeLink.path;
+    if (isRootOfLink || !activeLink) return `${parentLabel} Overview`;
+    return `${parentLabel} Overview`;
   };
 
   const themeClass = role === "teacher" ? "theme-teacher" : "theme-student";
 
   return (
     <div className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}>
-      {/* Sidebar - Desktop */}
-      <Sidebar links={links} user={displayUser} className="hidden md:flex" />
+      {/* Sidebar — Desktop only, width transitions smoothly */}
+      <div
+        className="hidden md:flex flex-shrink-0 transition-all duration-300 ease-in-out"
+        style={{ width: collapsed ? "72px" : "240px" }}
+      >
+        <Sidebar
+          links={links}
+          user={displayUser}
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((prev) => !prev)}
+          className="w-full"
+        />
+      </div>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      {/* Main Content Area — flex-1 so it fills remaining space */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
         {/* Header */}
         <Header
           user={displayUser}
           title={getPageTitle()}
           links={links}
           themeClass={themeClass}
+          onMenuClick={() => setCollapsed((prev) => !prev)}
         />
 
-        {/* Page Content Container */}
+        {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           <div className="h-full">
             <Outlet />

@@ -1,5 +1,11 @@
 import { Bell, Menu } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
+import { useLocation } from "react-router-dom";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import Sidebar, { SidebarLink } from "./Sidebar";
 
 export interface HeaderProps {
@@ -11,18 +17,57 @@ export interface HeaderProps {
   };
   links: SidebarLink[];
   themeClass?: string;
+  onMenuClick?: () => void; // ✅ যোগ করা হয়েছে
+}
+
+function toReadableLabel(segment: string): string {
+  return segment
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function useBreadcrumb(links: SidebarLink[]): string {
+  const location = useLocation();
+  const pathname = location.pathname;
+
+  const activeLink = links.find(
+    (link) => pathname === link.path || pathname.startsWith(link.path + "/"),
+  );
+
+  if (!activeLink) {
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length === 0) return "Dashboard";
+    if (segments.length === 1) return toReadableLabel(segments[0]);
+    return `${toReadableLabel(segments[0])} / ${toReadableLabel(segments[segments.length - 1])}`;
+  }
+
+  const parentLabel = activeLink.label;
+  const remainingPath = pathname.slice(activeLink.path.length);
+  const childSegments = remainingPath.split("/").filter(Boolean);
+
+  if (childSegments.length === 0) {
+    return `${parentLabel} / Overview`;
+  }
+
+  const childLabel = toReadableLabel(childSegments[childSegments.length - 1]);
+  return `${parentLabel} / ${childLabel}`;
 }
 
 export default function Header({
-  title = "Dashboard Overview",
+  title,
   user,
   links,
   themeClass = "theme-student",
+  onMenuClick, // ✅ destructure করা হয়েছে
 }: HeaderProps) {
+  const breadcrumb = useBreadcrumb(links);
+  const displayTitle = title ?? breadcrumb;
+
   return (
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
       <div className="flex items-center gap-4">
-        {/* Mobile Menu Trigger */}
+        {/* Mobile Menu Trigger — Sheet */}
         <Sheet>
           <SheetTrigger asChild>
             <button className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
@@ -30,14 +75,26 @@ export default function Header({
             </button>
           </SheetTrigger>
           <SheetContent side="left" className={`p-0 w-[280px] ${themeClass}`}>
-             {/* Accessibility Title for Screen Readers */}
-             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
+            <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <Sidebar links={links} user={user} className="flex border-r-0" />
           </SheetContent>
         </Sheet>
 
-        {/* Dynamic Route Name - Hidden on Mobile */}
-        <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">{title}</h1>
+        {/* Desktop Sidebar Toggle Button ✅ */}
+        {onMenuClick && (
+          <button
+            onClick={onMenuClick}
+            className="hidden md:flex p-2 -ml-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+            title="Toggle sidebar"
+          >
+            <Menu size={22} />
+          </button>
+        )}
+
+        {/* Dynamic Breadcrumb Title */}
+        <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">
+          {displayTitle}
+        </h1>
       </div>
 
       <div className="flex items-center gap-6">
@@ -62,7 +119,7 @@ export default function Header({
               </div>
             )}
           </div>
-          <div className="flex flex-col hidden sm:flex">
+          <div className="hidden sm:flex flex-col">
             <span className="text-sm font-bold text-gray-900">{user.name}</span>
             <span className="text-xs text-gray-500 capitalize">
               {user.role}
