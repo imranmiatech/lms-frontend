@@ -6,7 +6,7 @@ const Layout: React.FC = () => {
   const location = useLocation();
 
   // Routes where NavBar & Footer should be hidden
-  const hideLayoutRoutes = ["/login", "/signup"];
+  const hideLayoutRoutes = ["/login", "/signup", "/forgot-password", "/reset-password"];
 
   const shouldHideLayout = hideLayoutRoutes.includes(location.pathname);
 

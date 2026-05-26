@@ -66,9 +66,9 @@ const NavBar: React.FC = () => {
                 </Button>
               </Link>
 
-              <Link to="/course">
+              <Link to="/signup">
                 <Button className="h-11 rounded-xl px-6 text-sm font-semibold text-white bg-[#061A14] shadow-[0_10px_25px_rgba(6,26,20,0.25)] hover:bg-[#0B2A21] hover:shadow-[0_14px_35px_rgba(6,26,20,0.35)]">
-                  Find Course
+                  Get Started
                 </Button>
               </Link>
             </div>
@@ -142,9 +142,9 @@ const NavBar: React.FC = () => {
               </Button>
             </Link>
 
-            <Link to="/course">
+            <Link to="/signup">
               <Button className="w-full h-12 rounded-xl bg-[#061A14] text-white hover:bg-[#0B2A21]">
-                Find Course
+                Get Started
               </Button>
             </Link>
           </div>

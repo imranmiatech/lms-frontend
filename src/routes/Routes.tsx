@@ -4,6 +4,8 @@ import NotFound from "../pages/NotFound";
 import Home from "../pages/Home";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 
 import AdminLayout from "@/Layout/AdminLayout";
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
@@ -64,6 +66,14 @@ const router = createBrowserRouter([
       {
         path: "/signup",
         element: <Signup />,
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/reset-password",
+        element: <ResetPassword />,
       },
       {
         path: "/teachers",
