@@ -51,17 +51,17 @@ const COURSES: Course[] = [
 function CourseCard({ course }: { course: Course }) {
   const pct = Math.round((course.enrolled / course.total) * 100);
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-4">
-      <h3 className="text-[16px] font-semibold text-gray-900">
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 flex flex-col gap-3 sm:gap-4">
+      <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
         {course.title}
       </h3>
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="flex items-center gap-2 text-[13px] text-gray-500">
-            <Users size={14} /> Enrolled
+          <span className="flex items-center gap-2 text-[11px] sm:text-[12px] md:text-[13px] text-gray-500">
+            <Users size={13} /> Enrolled
           </span>
-          <span className="text-[13px] font-semibold text-gray-800">
+          <span className="text-[11px] sm:text-[12px] md:text-[13px] font-semibold text-gray-800">
             {course.enrolled}/{course.total} students
           </span>
         </div>
@@ -73,18 +73,18 @@ function CourseCard({ course }: { course: Course }) {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-[13px]">
+      <div className="space-y-1.5 sm:space-y-2">
+        <div className="flex items-center justify-between text-[11px] sm:text-[12px] md:text-[13px]">
           <span className="flex items-center gap-2 text-gray-500">
-            <Calendar size={14} /> Starts
+            <Calendar size={13} /> Starts
           </span>
           <span className="font-semibold text-gray-800">
             {course.startDate}
           </span>
         </div>
-        <div className="flex items-center justify-between text-[13px]">
+        <div className="flex items-center justify-between text-[11px] sm:text-[12px] md:text-[13px]">
           <span className="flex items-center gap-2 text-gray-500">
-            <Clock size={14} /> Duration
+            <Clock size={13} /> Duration
           </span>
           <span className="font-semibold text-gray-800">{course.duration}</span>
         </div>
@@ -92,12 +92,14 @@ function CourseCard({ course }: { course: Course }) {
 
       <div className="flex items-center justify-between mt-1">
         <div>
-          <div className="text-[22px] font-bold text-gray-900">
+          <div className="text-[18px] sm:text-[20px] md:text-[22px] font-bold text-gray-900">
             ${course.price}
           </div>
-          <div className="text-[11px] text-gray-500">Total course fee</div>
+          <div className="text-[10px] sm:text-[11px] text-gray-500">
+            Total course fee
+          </div>
         </div>
-        <button className="border border-gray-900 text-gray-900 px-6 py-2 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors">
+        <button className="border border-gray-900 text-gray-900 px-4 sm:px-6 py-1.5 sm:py-2 rounded-xl text-[12px] sm:text-[13px] md:text-[14px] font-semibold hover:bg-gray-50 transition-colors">
           Enroll
         </button>
       </div>
@@ -113,37 +115,43 @@ export default function GroupClassesList() {
   );
 
   return (
-    <div className="p-8 bg-[#F9FAFB] min-h-full">
+    <div className="p-4 sm:p-6 md:p-8 bg-[#F9FAFB] min-h-full">
       {/* Page Header */}
-      <div className="flex items-start justify-between mb-6">
+      <div className="flex items-start justify-between mb-5 sm:mb-6 gap-3">
         <div>
-          <h1 className="text-[28px] font-bold text-gray-900">Group Classes</h1>
-          <p className="text-[14px] text-gray-500 mt-1">
+          <h1 className="text-[20px] sm:text-[24px] md:text-[28px] font-bold text-gray-900">
+            Group Classes
+          </h1>
+          <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
             Manage your courses and cohort sessions
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-[#1A3C34] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-colors">
-          Create Course <Plus size={16} />
+        <button className="flex items-center gap-2 bg-[#1A3C34] text-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-[12px] sm:text-[13px] md:text-[14px] font-semibold hover:bg-[#14302a] transition-colors whitespace-nowrap">
+          Create Course <Plus size={15} />
         </button>
       </div>
 
       {/* Search + Filter */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3 mb-6">
-        <Search size={18} className="text-gray-400 shrink-0" />
-        <input
-          type="text"
-          placeholder="Search by name or subject..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 text-[14px] text-gray-700 outline-none placeholder-gray-400"
-        />
-        <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-4 py-2 cursor-pointer text-[14px] text-gray-700 whitespace-nowrap">
-          All Status <ChevronDown size={16} className="text-gray-500" />
+      <div className="flex items-center gap-2 sm:gap-3 mb-5 sm:mb-6">
+        {/* Search input with border */}
+        <div className="flex-1 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5">
+          <Search size={16} className="text-gray-400 shrink-0" />
+          <input
+            type="text"
+            placeholder="Search by name or subject..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="flex-1 text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
+          />
+        </div>
+        {/* All Status dropdown */}
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 whitespace-nowrap">
+          All Status <ChevronDown size={14} className="text-gray-500" />
         </div>
       </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {/* Cards Grid — 3 col xl, 2 col md, 1 col below */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
         {filtered.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}
