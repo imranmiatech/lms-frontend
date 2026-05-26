@@ -1,4 +1,3 @@
-import React from "react";
 import greetingBg from "@/assets/StudentDashboard/greetingBg_student.jpg";
 
 interface WelcomeBannerProps {
@@ -18,7 +17,7 @@ export default function WelcomeBanner({ name }: WelcomeBannerProps) {
     >
       {/* Dark overlay to ensure text is readable over the background image */}
       <div className="absolute inset-0 bg-black/10"></div>
-      
+
       {/* Content */}
       <div className="relative z-10">
         <h2 className="text-2xl md:text-3xl font-semibold text-white mb-1.5 tracking-tight">

@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function DangerZone() {
   return (
     <div className="bg-white rounded-[20px] border border-gray-100 p-6 sm:p-8">

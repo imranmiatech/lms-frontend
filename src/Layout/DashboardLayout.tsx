@@ -1,4 +1,3 @@
-import React from "react";
 import {
   LayoutDashboard,
   BookOpen,
@@ -127,16 +126,19 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const themeClass = role === "teacher" ? "theme-teacher" : "theme-student";
 
   return (
-    <div
-      className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}
-    >
+    <div className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}>
       {/* Sidebar - Desktop */}
       <Sidebar links={links} user={displayUser} className="hidden md:flex" />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Header */}
-        <Header user={displayUser} title={getPageTitle()} links={links} themeClass={themeClass} />
+        <Header
+          user={displayUser}
+          title={getPageTitle()}
+          links={links}
+          themeClass={themeClass}
+        />
 
         {/* Page Content Container */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
