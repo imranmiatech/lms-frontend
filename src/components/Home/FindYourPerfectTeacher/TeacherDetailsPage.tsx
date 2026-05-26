@@ -240,33 +240,114 @@ export default function TeacherDetailsPage() {
                 )}
 
                 {activeTab === "reviews" && (
-                  <div>
-                    <h2 className="text-2xl font-bold">Student Reviews</h2>
-                    <div className="mt-6 space-y-6">
-                      {[1, 2, 3].map((review) => (
-                        <div key={review} className="border-b pb-6">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
-                            <div>
-                              <p className="font-semibold">Student {review}</p>
-                              <div className="flex items-center gap-1">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    size={14}
-                                    className="fill-yellow-400 text-yellow-400"
-                                  />
-                                ))}
+                  <div className="pt-2">
+                    {/* Rating Summary Block */}
+                    <div className="bg-[#EAF1EC] rounded-[16px] px-10 py-8 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-10">
+                      <div className="flex flex-col items-center">
+                        <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">5</span>
+                        <div className="flex items-center gap-1 mb-2">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} size={22} className="fill-[#F59E0B] text-[#F59E0B]" />
+                          ))}
+                        </div>
+                        <span className="text-[#4B5563] text-[15.5px]">850 reviews</span>
+                      </div>
+
+                      <div className="flex-1 w-full max-w-[500px] flex flex-col gap-2.5 mt-2">
+                        {[
+                          { star: 5, count: 820, percent: 95 },
+                          { star: 4, count: 25, percent: 10 },
+                          { star: 3, count: 5, percent: 2 },
+                          { star: 2, count: 0, percent: 0 },
+                          { star: 1, count: 0, percent: 0 },
+                        ].map((row) => (
+                          <div key={row.star} className="flex items-center gap-4 w-full">
+                            <div className="flex items-center gap-1.5 w-[36px] justify-end">
+                              <span className="text-[#4B5563] text-[15px] font-medium">{row.star}</span>
+                              <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+                            </div>
+                            <div className="flex-1 h-[6px] bg-[#E2E8F0] rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-[#F59E0B] rounded-full"
+                                style={{ width: `${row.percent}%` }}
+                              ></div>
+                            </div>
+                            <span className="text-[#4B5563] text-[15px] w-[36px] text-right">
+                              {row.count}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Reviews List */}
+                    <div className="mt-10 space-y-8">
+                      {[
+                        {
+                          name: "Sarah Johnson",
+                          img: "https://i.pravatar.cc/100?img=1",
+                          lessons: "24 lessons completed",
+                          date: "May 10, 2026",
+                          text: "David is an exceptional teacher! He breaks down complex concepts into easy-to-understand pieces. My coding skills have improved dramatically in just 2 months.",
+                        },
+                        {
+                          name: "Michael Torres",
+                          img: "https://i.pravatar.cc/100?img=11",
+                          lessons: "18 lessons completed",
+                          date: "May 5, 2026",
+                          text: "Best programming teacher on the platform. Very patient and knowledgeable. He helped me land my first developer job!",
+                        },
+                        {
+                          name: "Emily Chen",
+                          img: "https://i.pravatar.cc/100?img=5",
+                          lessons: "12 lessons completed",
+                          date: "April 28, 2026",
+                          text: "David explains everything clearly and provides great real-world examples. Highly recommend for anyone learning web development.",
+                        },
+                        {
+                          name: "James Wilson",
+                          img: "https://i.pravatar.cc/100?img=12",
+                          lessons: "30 lessons completed",
+                          date: "April 22, 2026",
+                          text: "Excellent teacher with deep knowledge of JavaScript and React. His project-based approach really helps concepts stick.",
+                        },
+                        {
+                          name: "Anna Martinez",
+                          img: "https://i.pravatar.cc/100?img=9",
+                          lessons: "8 lessons completed",
+                          date: "April 15, 2026",
+                          text: "Great teacher! Very professional and well-prepared for each lesson. The only minor issue is sometimes lessons run a bit over time.",
+                        },
+                      ].map((review, index) => (
+                        <div key={index} className="border-b border-gray-100 pb-8 last:border-0">
+                          <div className="flex items-start justify-between">
+                            <div className="flex gap-4">
+                              <img src={review.img} alt={review.name} className="w-[52px] h-[52px] rounded-lg object-cover" />
+                              <div>
+                                <h3 className="font-semibold text-[#111111] text-[16px]">{review.name}</h3>
+                                <p className="text-[#6B7280] text-[13.5px] mt-0.5">{review.lessons}</p>
                               </div>
                             </div>
+                            <div className="flex flex-col items-end">
+                              <div className="flex gap-0.5">
+                                {[...Array(5)].map((_, i) => (
+                                  <Star key={i} size={15} className="fill-[#F59E0B] text-[#F59E0B]" />
+                                ))}
+                              </div>
+                              <p className="text-[#6B7280] text-[13px] mt-1">{review.date}</p>
+                            </div>
                           </div>
-                          <p className="text-gray-600 mt-2">
-                            Excellent teacher! Very knowledgeable and patient.
-                            Would definitely recommend.
+                          <p className="text-[#6B7280] text-[15.5px] leading-[1.6] mt-4 max-w-[750px]">
+                            {review.text}
                           </p>
                         </div>
                       ))}
                     </div>
+
+                    {/* Load More */}
+                    <button className="w-full mt-2 py-3.5 border border-gray-300 rounded-[12px] font-medium text-[#111111] hover:bg-gray-50 transition">
+                      Load more
+                    </button>
                   </div>
                 )}
 
