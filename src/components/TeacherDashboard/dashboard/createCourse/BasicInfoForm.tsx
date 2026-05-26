@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, CheckCircle2 } from "lucide-react";
 import StepNavButtons from "./StepNavButtons";
 
@@ -10,18 +10,49 @@ const DEFAULT_BENEFITS = [
 
 const DEFAULT_TOPICS = ["HTML", "CSS", "JavaScript", "React", "Node.js"];
 
+const BULLET_HINTS = [
+  "A clear, foundational overview of what Adult Family Homes are",
+  "who they serve, and why they exist in Washington State",
+  "who they serve, and why they exist in Washington State",
+];
+
+const DESCRIPTION_TEXT =
+  "A clear, foundational overview of what Adult Family Homes are, who they serve, and why they exist in Washington State. A clear, foundational overview of what Adult Family Homes are, who they serve, and why they exist in Washington State.";
+
 const BasicInfoForm: React.FC = () => {
   const [lessonTitle, setLessonTitle] = useState("Advanced Python Programming");
   const [category, setCategory] = useState("Programming");
-  const [description, setDescription] = useState(
-    "A clear, foundational overview of what Adult Family Homes are, who they serve, and why they exist in Washington State. A clear, foundational overview of what Adult Family Homes are, who they serve, and why they exist in Washington State.",
-  );
   const [benefits, setBenefits] = useState<string[]>(DEFAULT_BENEFITS);
   const [benefitInput, setBenefitInput] = useState("");
   const [topics, setTopics] = useState<string[]>(DEFAULT_TOPICS);
   const [topicInput, setTopicInput] = useState("");
   const [requirement, setRequirement] = useState("");
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (editorRef.current && !editorRef.current.innerHTML.trim()) {
+      const bulletsHtml = BULLET_HINTS.map(
+        (b) =>
+          `<li style="color:#6B7280;font-size:0.8125rem;line-height:1.7;">${b}</li>`,
+      ).join("");
+      editorRef.current.innerHTML = `
+        <p style="color:#374151;font-size:0.8125rem;line-height:1.7;margin-bottom:14px;">${DESCRIPTION_TEXT}</p>
+        <ul style="list-style:disc;padding-left:1.25rem;margin-top:0;">${bulletsHtml}</ul>
+      `;
+    }
+  }, []);
+
+  const execCmd = (command: string, value?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(command, false, value);
+  };
+
+  const applyHeading = (tag: "h1" | "h2" | "h3") => {
+    editorRef.current?.focus();
+    document.execCommand("formatBlock", false, tag);
+  };
 
   const addBenefit = () => {
     if (!benefitInput.trim()) return;
@@ -37,15 +68,15 @@ const BasicInfoForm: React.FC = () => {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-6">
+      <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 lg:p-8">
+        <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-5 sm:mb-6">
           Basic Information
         </h2>
 
-        {/* ── Lesson Title + Category ────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        {/* ── Lesson Title + Category — stacked on sm/md, side-by-side on lg+ ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-5 mb-5 sm:mb-6">
+          <div className="min-w-0">
+            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
               Lesson Title <span className="text-red-500">*</span>
             </label>
             <input
@@ -53,16 +84,23 @@ const BasicInfoForm: React.FC = () => {
               value={lessonTitle}
               onChange={(e) => setLessonTitle(e.target.value)}
               placeholder="Advanced Python Programming"
-              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full min-w-0 border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 transition"
             />
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-xs sm:text-sm font-medium text-gray-700">
                 Add Category
               </label>
-              <button className="text-sm font-medium text-orange-500 hover:text-orange-600">
+              <button
+                className="text-xs sm:text-sm font-medium transition-colors duration-200"
+                style={{ color: "#4881FF" }}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.color = "#0151FFD6")
+                }
+                onMouseLeave={(e) => (e.currentTarget.style.color = "#4881FF")}
+              >
                 Add new
               </button>
             </div>
@@ -70,150 +108,214 @@ const BasicInfoForm: React.FC = () => {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+                className="w-full min-w-0 appearance-none border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 transition"
               >
                 {["Programming", "Design", "Marketing", "Business"].map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-400 pointer-events-none" />
             </div>
           </div>
         </div>
 
-        {/* ── Course Description ────────────────────────────────── */}
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+        {/* ── Course Description ── */}
+        <div className="mb-5 sm:mb-6">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
             Course Description
           </label>
+
           {/* Toolbar */}
-          <div className="flex items-center gap-1 border border-gray-200 border-b-0 rounded-t-xl px-3 py-2 bg-white">
-            {["H₁", "H₂", "H₃"].map((h) => (
-              <button
-                key={h}
-                className="text-xs font-bold text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded"
-              >
-                {h}
-              </button>
-            ))}
-            <div className="w-px h-4 bg-gray-200 mx-1" />
-            <button className="text-sm font-bold   text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded">
+          <div
+            className="flex items-center gap-0.5 border border-gray-200 border-b-0 rounded-t-xl px-2 sm:px-3 py-1.5 sm:py-2 flex-wrap"
+            style={{ backgroundColor: "#EDEEF0" }}
+          >
+            <button
+              onClick={() => applyHeading("h1")}
+              className="text-[10px] sm:text-[11px] font-bold text-gray-600 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:opacity-75"
+              style={{ backgroundColor: "#C6CAD1" }}
+              title="Heading 1"
+            >
+              H<sub>1</sub>
+            </button>
+            <button
+              onClick={() => applyHeading("h2")}
+              className="text-[10px] sm:text-[11px] font-bold text-gray-600 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:opacity-75 ml-0.5"
+              style={{ backgroundColor: "#C6CAD1" }}
+              title="Heading 2"
+            >
+              H<sub>2</sub>
+            </button>
+            <button
+              onClick={() => applyHeading("h3")}
+              className="text-[10px] sm:text-[11px] font-bold text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300 ml-0.5"
+              title="Heading 3"
+            >
+              H<sub>3</sub>
+            </button>
+
+            <div className="w-px h-4 bg-gray-300 mx-1 sm:mx-1.5" />
+
+            <button
+              onClick={() => execCmd("bold")}
+              className="text-xs sm:text-sm font-bold text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300"
+              title="Bold"
+            >
               B
             </button>
-            <button className="text-sm italic       text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded">
+            <button
+              onClick={() => execCmd("italic")}
+              className="text-xs sm:text-sm italic text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300"
+              title="Italic"
+            >
               I
             </button>
-            <button className="text-sm underline    text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded">
+            <button
+              onClick={() => execCmd("underline")}
+              className="text-xs sm:text-sm underline text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300"
+              title="Underline"
+            >
               U
             </button>
-            <div className="w-px h-4 bg-gray-200 mx-1" />
-            <button className="text-sm text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded">
+
+            <div className="w-px h-4 bg-gray-300 mx-1 sm:mx-1.5" />
+
+            <button
+              onClick={() => execCmd("insertUnorderedList")}
+              className="text-xs sm:text-sm text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300"
+              title="Bullet list"
+            >
               ≡
             </button>
-            <button className="text-sm text-gray-500 hover:text-gray-800 px-1.5 py-1 rounded">
+            <button
+              onClick={() => execCmd("insertOrderedList")}
+              className="text-xs sm:text-sm text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300"
+              title="Numbered list"
+            >
               ≣
             </button>
           </div>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={6}
-            className="w-full border border-gray-200 rounded-b-xl px-4 py-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"
+
+          {/* Editable content area */}
+          <div
+            ref={editorRef}
+            contentEditable
+            suppressContentEditableWarning
+            className="
+              w-full border border-gray-200 rounded-b-xl
+              px-3 sm:px-4 py-3
+              text-xs sm:text-sm text-gray-700
+              focus:outline-none focus:ring-2 focus:ring-orange-400
+              min-h-[150px] sm:min-h-[180px]
+              transition
+            "
+            style={{ lineHeight: "1.7" }}
           />
         </div>
 
-        {/* ── What will get ─────────────────────────────────────── */}
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-3">
+        {/* ── What will get ── */}
+        <div className="mb-5 sm:mb-6">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2.5 sm:mb-3">
             What will get
           </label>
-          <div className="flex flex-col gap-2 mb-3">
+          <div className="border border-gray-200 rounded-xl px-3 sm:px-4 py-3 space-y-2.5">
             {benefits.map((item, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-orange-500 shrink-0" />
-                <span className="text-sm text-gray-700">{item}</span>
+              <div key={i} className="flex items-center gap-2 sm:gap-2.5">
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+                <span className="text-xs sm:text-sm text-gray-700">{item}</span>
               </div>
             ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={benefitInput}
-              onChange={(e) => setBenefitInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addBenefit()}
-              placeholder="Type and submit from here"
-              className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
-            />
-            <button
-              onClick={addBenefit}
-              className="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
-            >
-              Add +
-            </button>
+            <div className="border-t border-gray-100 pt-2.5">
+              <div className="flex items-stretch border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-orange-400 transition max-w-xs sm:max-w-sm">
+                <input
+                  type="text"
+                  value={benefitInput}
+                  onChange={(e) => setBenefitInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addBenefit()}
+                  placeholder="Type and submit from here"
+                  className="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-white min-w-0"
+                />
+                <button
+                  onClick={addBenefit}
+                  className="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0 whitespace-nowrap"
+                  style={{ backgroundColor: "#C6CAD1" }}
+                >
+                  Add{" "}
+                  <span className="text-sm sm:text-base leading-none">+</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* ── Topic Covered ─────────────────────────────────────── */}
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-3">
+        {/* ── Topic Covered ── */}
+        <div className="mb-5 sm:mb-6">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2.5 sm:mb-3">
             Topic Covered
           </label>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {topics.map((tag, i) => (
-              <span
-                key={i}
-                className="px-3 py-1.5 rounded-full border border-gray-200 text-sm text-gray-700"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={topicInput}
-              onChange={(e) => setTopicInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addTopic()}
-              placeholder="Type takeaways"
-              className="w-40 border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400"
-            />
-            <button
-              onClick={addTopic}
-              className="px-4 py-2.5 rounded-xl bg-orange-500 text-sm font-medium text-white hover:bg-orange-600 transition"
-            >
-              Add +
-            </button>
+          <div className="border border-gray-200 rounded-xl px-3 sm:px-4 py-3 space-y-3">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              {topics.map((tag, i) => (
+                <span
+                  key={i}
+                  className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm text-gray-700 hover:brightness-95 transition-all duration-200 cursor-default"
+                  style={{ backgroundColor: "#E9ECEF" }}
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <div className="border-t border-gray-100 pt-2.5">
+              <div className="flex items-stretch border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-orange-400 transition w-fit">
+                <input
+                  type="text"
+                  value={topicInput}
+                  onChange={(e) => setTopicInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && addTopic()}
+                  placeholder="Type takeaways"
+                  className="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-700 placeholder-gray-400 focus:outline-none bg-white w-28 sm:w-36"
+                />
+                <button
+                  onClick={addTopic}
+                  className="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0"
+                  style={{ backgroundColor: "#C6CAD1" }}
+                >
+                  Add{" "}
+                  <span className="text-sm sm:text-base leading-none">+</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* ── Requirement ───────────────────────────────────────── */}
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700 mb-3">
+        {/* ── Requirement ── */}
+        <div className="mb-5 sm:mb-6">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2.5 sm:mb-3">
             Requirement
           </label>
-          <ul className="list-disc list-inside">
-            <li>
+          <div className="border border-gray-200 rounded-xl px-3 sm:px-4 py-3 focus-within:ring-2 focus-within:ring-orange-400 transition">
+            <div className="flex items-start gap-2">
+              <span className="mt-[6px] w-1.5 h-1.5 rounded-full bg-gray-500 shrink-0" />
               <input
                 type="text"
                 value={requirement}
                 onChange={(e) => setRequirement(e.target.value)}
                 placeholder="Type here......"
-                className="inline-block bg-transparent border-none outline-none text-sm text-gray-700 placeholder-gray-400 w-64"
+                className="flex-1 bg-transparent border-none outline-none text-xs sm:text-sm text-gray-700 placeholder-gray-400"
               />
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
 
-        {/* ── Thumbnail ─────────────────────────────────────────── */}
+        {/* ── Thumbnail ── */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-3">
+          <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2.5 sm:mb-3">
             Thumbnail
           </label>
-          <div className="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5">
-            <div className="flex items-center gap-3">
-              {/* Image icon */}
-              <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <div className="flex items-center justify-between border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 hover:border-gray-300 transition">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                   <rect
                     x="3"
                     y="3"
@@ -232,23 +334,26 @@ const BasicInfoForm: React.FC = () => {
                   />
                 </svg>
               </div>
-              <span className="text-sm text-gray-400">
-                {thumbnailFile ? thumbnailFile.name : "No file choosen"}
+              <span className="text-xs sm:text-sm text-gray-400 truncate">
+                {thumbnailFile ? thumbnailFile.name : "No file chosen"}
               </span>
             </div>
-            <label className="cursor-pointer">
+            <label className="cursor-pointer shrink-0 ml-2 sm:ml-3">
               <input
                 type="file"
                 accept=".jpg,.jpeg,.png"
                 className="hidden"
                 onChange={(e) => setThumbnailFile(e.target.files?.[0] ?? null)}
               />
-              <span className="px-4 py-1.5 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition">
+              <span
+                className="px-3 sm:px-4 py-1 sm:py-1.5 rounded-lg text-xs sm:text-sm text-gray-700 font-medium border border-gray-200 hover:brightness-95 transition whitespace-nowrap"
+                style={{ backgroundColor: "#E9F0FC" }}
+              >
                 Choose file
               </span>
             </label>
           </div>
-          <p className="text-xs text-gray-400 mt-1.5">
+          <p className="text-[10px] sm:text-xs text-gray-400 mt-1.5">
             Recommended: 800×600px | JPG/PNG
           </p>
         </div>

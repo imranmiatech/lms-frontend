@@ -15,6 +15,7 @@ import ClientDashboardPage from "@/pages/Client/ClientDashboardPage";
 import DashboardLayout from "@/Layout/DashboardLayout";
 import StudentDashboardPage from "@/pages/student/Dashboard/Dashboard";
 import MyLessonPage from "@/pages/student/MyLesson/MyLesson";
+
 import CalendarPage from "@/pages/student/Calendar/Calendar";
 import PaymentsPage from "@/pages/student/Payments/Payments";
 import MessagesPage from "@/pages/student/Messages/Messages";
@@ -37,6 +38,10 @@ import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPa
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
 import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
+
+// ✅ NEW IMPORTS
+import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
+import ManageCoursePage from "../pages/teacher/ManageCoursePage";
 
 const router = createBrowserRouter([
   {
@@ -123,6 +128,16 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <TeacherDashboardPage /> },
       { path: "private-lessons", element: <PrivateLessonsPage /> },
       { path: "group-classes", element: <GroupClassesPages /> },
+
+      // ✅ CHANGED: group-classes now has nested route for manage course
+      {
+        path: "group-classes",
+        children: [
+          { index: true, element: <TeacherGroupClassesPage /> },
+          { path: ":courseId", element: <ManageCoursePage /> },
+        ],
+      },
+
       { path: "calendar", element: <CalendarPage /> },
       { path: "students", element: <StudentsPage /> },
       { path: "message", element: <MessagePage /> },
