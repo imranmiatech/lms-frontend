@@ -1,6 +1,12 @@
-// components/FeaturedTeachers.jsx
 import { Link } from "react-router-dom";
 import { teachers } from "@/components/Home/FindYourPerfectTeacher/teachers";
+import {
+  GraduationCap,
+  Languages,
+  FileText,
+  Star,
+  BadgeCheck,
+} from "lucide-react";
 
 const FeaturedTeachers = () => {
   // Show only first 3 teachers as featured
@@ -15,73 +21,112 @@ const FeaturedTeachers = () => {
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+      <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8 max-w-7xl mx-auto">
         {featuredTeachers.map((teacher) => (
           <div
             key={teacher.id}
-            className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-6"
+            className="bg-white rounded-[32px] p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300"
           >
-            {/* Top Section */}
-            <div className="flex items-center gap-4">
+            {/* Top Section: Image and Name/Desc */}
+            <div className="flex gap-5">
               <img
                 src={teacher.image}
                 alt={teacher.name}
-                className="w-16 h-16 rounded-full object-cover"
+                className="w-[124px] h-[124px] rounded-2xl object-cover shrink-0"
               />
-
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-lg">{teacher.name}</h3>
-                  <span className="text-blue-500 text-sm">✔</span>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1.5 mt-1">
+                  <h3 className="font-bold text-[24px] text-[#061A14] leading-tight">
+                    {teacher.name}
+                  </h3>
+                  <BadgeCheck
+                    className="w-[20px] h-[20px] text-[#1D9BF0] fill-[#1D9BF0]"
+                    stroke="white"
+                    strokeWidth={2}
+                  />
                 </div>
-                <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">
-                  {teacher.subject}
-                </span>
-              </div>
 
-              <div className="text-right">
-                <p className="text-sm text-gray-500">From</p>
-                <p className="font-bold text-green-600">${teacher.price}/hr</p>
+                <div className="mt-2 mb-3">
+                  <span className="inline-block bg-[#FDF0E1] text-[#705D4A] text-[13px] font-medium px-3 py-1 rounded-full">
+                    {teacher.subject}
+                  </span>
+                </div>
+
+                <p className="text-xs text-gray-600 leading-snug">
+                  {teacher.description.slice(0, 85)}...
+                </p>
               </div>
             </div>
 
-            {/* Description */}
-            <p className="text-sm text-gray-600 mt-4">
-              {teacher.description.slice(0, 80)}...
-            </p>
-
-            {/* Info */}
-            <div className="mt-4 space-y-2 text-sm text-gray-600">
-              <p>📌 {teacher.experience} experience</p>
-              <p>🌍 {teacher.language.join(", ")}</p>
-            </div>
-
-            {/* Stats */}
-            <div className="flex justify-between items-center mt-5 bg-gray-50 p-3 rounded-xl">
-              <div>
-                <p className="font-semibold">{teacher.lessons} Lessons</p>
-                <p className="text-xs text-gray-500">Completed</p>
+            {/* Middle Section: Details and Price */}
+            <div className="flex justify-between items-end mt-7 px-1">
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-3 text-[#E68A45]">
+                  <GraduationCap className="w-5 h-5" strokeWidth={2} />
+                  <span className="text-xs text-gray-600">
+                    {teacher.experience} experience
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 text-[#E68A45]">
+                  <Languages className="w-5 h-5" strokeWidth={2} />
+                  <span className="text-xs text-gray-600">
+                    {teacher.language.slice(0, 3).join(", ")}
+                  </span>
+                </div>
               </div>
 
               <div className="text-right">
-                <p className="font-semibold text-orange-500">
-                  ⭐ {teacher.rating}
+                <p className="text-xs text-gray-600 mb-1">From</p>
+                <p className="text-2xl font-bold text-[#0E3128] leading-none">
+                  ${teacher.price}/hr
                 </p>
-                <p className="text-xs text-gray-500">
-                  {teacher.reviews || 120} reviews
-                </p>
+              </div>
+            </div>
+
+            {/* Stats Box */}
+            <div className="flex items-center mt-6 bg-[#F3F5F4] rounded-2xl p-4 px-5">
+              <div className="flex flex-1 items-center gap-3.5">
+                <FileText
+                  className="w-6 h-6 text-[#061A14]"
+                  strokeWidth={1.8}
+                />
+                <div className="flex flex-col">
+                  <span className="font-bold text-[17px] text-[#061A14] leading-tight">
+                    {teacher.lessons} Lessons
+                  </span>
+                  <span className="text-[14px] text-gray-500 mt-0.5">
+                    Completed
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-px h-10 bg-gray-200 mx-2"></div>
+
+              <div className="flex flex-1 items-center gap-3.5 justify-center pl-2">
+                <Star
+                  className="w-7 h-7 text-[#F28C28] fill-[#F28C28]"
+                  strokeWidth={1}
+                />
+                <div className="flex flex-col">
+                  <span className="font-bold text-[17px] text-[#F28C28] leading-tight">
+                    {teacher.rating}
+                  </span>
+                  <span className="text-sm text-gray-500 mt-0.5">
+                    {teacher.reviews || 120} reviews
+                  </span>
+                </div>
               </div>
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-4 mt-7">
               <Link to={`/teachers/${teacher.id}`} className="flex-1">
-                <button className="w-full bg-green-900 text-white py-2 rounded-full hover:bg-green-800">
+                <button className="w-full bg-[#0B251C] text-white py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-[#071411] transition-colors shadow-sm">
                   Book Now
                 </button>
               </Link>
               <Link to={`/teachers/${teacher.id}`} className="flex-1">
-                <button className="w-full border border-gray-300 py-2 rounded-full hover:bg-gray-100">
+                <button className="w-full border border-gray-900 text-[#0B251C] py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition-colors">
                   View Profile
                 </button>
               </Link>
@@ -93,7 +138,7 @@ const FeaturedTeachers = () => {
       {/* View All Teachers Button */}
       <div className="text-center mt-12">
         <Link to="/teachers">
-          <button className="bg-green-900 text-white px-8 py-3 rounded-full hover:bg-green-800 transition">
+          <button className="bg-[#0C211D] text-white px-8 py-3 rounded-[12px] hover:bg-[#071411] font-semibold transition">
             View All Teachers
           </button>
         </Link>

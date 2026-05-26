@@ -1,5 +1,11 @@
-// components/TeacherCard.jsx
 import { Link } from "react-router-dom";
+import {
+  GraduationCap,
+  Languages,
+  FileText,
+  Star,
+  BadgeCheck,
+} from "lucide-react";
 
 type Teacher = {
   id: string;
@@ -21,61 +27,104 @@ type TeacherCardProps = {
 
 const TeacherCard = ({ teacher }: TeacherCardProps) => {
   return (
-    <div className="bg-white rounded-2xl shadow-md hover:shadow-xl transition p-6">
-      <div className="flex items-center gap-4">
+    <div className="bg-white rounded-[32px] p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+      {/* Top Section: Image and Name/Desc */}
+      <div className="flex gap-5">
         <img
           src={teacher.image}
           alt={teacher.name}
-          className="w-16 h-16 rounded-full object-cover"
+          className="w-[124px] h-[124px] rounded-2xl object-cover shrink-0"
         />
-
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-lg">{teacher.name}</h3>
-            <span className="text-blue-500 text-sm">✔</span>
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1.5 mt-1">
+            <h3 className="font-bold text-[24px] text-[#061A14] leading-tight">
+              {teacher.name}
+            </h3>
+            <BadgeCheck
+              className="w-[20px] h-[20px] text-[#1D9BF0] fill-[#1D9BF0]"
+              stroke="white"
+              strokeWidth={2}
+            />
           </div>
-          <span className="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded-full">
-            {teacher.subject}
-          </span>
-        </div>
 
-        <div className="text-right">
-          <p className="text-sm text-gray-500">From</p>
-          <p className="font-bold text-green-600">${teacher.price}/hr</p>
-        </div>
-      </div>
+          <div className="mt-2 mb-3">
+            <span className="inline-block bg-[#FDF0E1] text-[#705D4A] text-[13px] font-medium px-3 py-1 rounded-full">
+              {teacher.subject}
+            </span>
+          </div>
 
-      <p className="text-sm text-gray-600 mt-4">
-        {teacher.description.slice(0, 80)}...
-      </p>
-
-      <div className="mt-4 space-y-2 text-sm text-gray-600">
-        <p>📌 {teacher.experience} experience</p>
-        <p>🌍 {teacher.language.join(", ")}</p>
-      </div>
-
-      <div className="flex justify-between items-center mt-5 bg-gray-50 p-3 rounded-xl">
-        <div>
-          <p className="font-semibold">{teacher.lessons} Lessons</p>
-          <p className="text-xs text-gray-500">Completed</p>
-        </div>
-
-        <div className="text-right">
-          <p className="font-semibold text-orange-500">⭐ {teacher.rating}</p>
-          <p className="text-xs text-gray-500">
-            {teacher.reviews || 120} reviews
+          <p className="text-xs text-gray-600 leading-snug">
+            {teacher.description.slice(0, 85)}...
           </p>
         </div>
       </div>
 
-      <div className="flex gap-3 mt-6">
+      <div className="flex-grow"></div>
+
+      {/* Middle Section: Details and Price */}
+      <div className="flex justify-between items-end mt-7 px-1">
+        <div className="space-y-3.5">
+          <div className="flex items-center gap-3 text-[#E68A45]">
+            <GraduationCap className="w-5 h-5" strokeWidth={2} />
+            <span className="text-xs text-gray-600">
+              {teacher.experience} experience
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[#E68A45]">
+            <Languages className="w-5 h-5" strokeWidth={2} />
+            <span className="text-xs text-gray-600">
+              {teacher.language.slice(0, 3).join(", ")}
+            </span>
+          </div>
+        </div>
+
+        <div className="text-right">
+          <p className="text-xs text-gray-600 mb-1">From</p>
+          <p className="text-2xl font-bold text-[#0E3128] leading-none">
+            ${teacher.price}/hr
+          </p>
+        </div>
+      </div>
+
+      {/* Stats Box */}
+      <div className="flex items-center mt-6 bg-[#F3F5F4] rounded-2xl p-4 px-5">
+        <div className="flex flex-1 items-center gap-3.5">
+          <FileText
+            className="w-6 h-6 text-[#061A14]"
+            strokeWidth={1.8}
+          />
+          <div className="flex flex-col">
+            <span className="font-bold text-[17px] text-[#061A14] leading-tight">
+              {teacher.lessons} Lessons
+            </span>
+            <span className="text-[14px] text-gray-500 mt-0.5">
+              Completed
+            </span>
+          </div>
+        </div>
+        <div className="w-[1px] h-10 bg-gray-300 mx-4"></div>
+        <div className="flex flex-col items-end pr-1">
+          <div className="flex items-center gap-1.5">
+            <Star className="w-[18px] h-[18px] fill-[#F59E0B] text-[#F59E0B]" />
+            <span className="font-bold text-[17px] text-[#F59E0B] leading-tight">
+              {teacher.rating}
+            </span>
+          </div>
+          <span className="text-[14px] text-gray-500 mt-0.5">
+            ({teacher.reviews || 120} reviews)
+          </span>
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex gap-4 mt-6">
         <Link to={`/teachers/${teacher.id}`} className="flex-1">
-          <button className="w-full bg-green-900 text-white py-2 rounded-full hover:bg-green-800">
+          <button className="w-full bg-[#0E3128] text-white py-3.5 rounded-full font-medium hover:bg-[#0a231d] transition-colors">
             Book Now
           </button>
         </Link>
         <Link to={`/teachers/${teacher.id}`} className="flex-1">
-          <button className="w-full border border-gray-300 py-2 rounded-full hover:bg-gray-100">
+          <button className="w-full bg-[#F3F5F4] text-[#0E3128] py-3.5 rounded-full font-medium hover:bg-[#e8ebea] transition-colors">
             View Profile
           </button>
         </Link>

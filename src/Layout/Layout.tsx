@@ -13,7 +13,7 @@ const Layout: React.FC = () => {
   return (
     <div>
       {!shouldHideLayout && <NavBar />}
-      <main className="bg-gradient-to-r from-[#29424C] via-[#0b2521] to-[#052c1e]">
+      <main className="bg-[#0C211D] min-h-screen">
         <Outlet />
       </main>
       {!shouldHideLayout && <Footer />}
