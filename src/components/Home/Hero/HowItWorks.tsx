@@ -1,4 +1,3 @@
-import React from "react";
 import img1 from "@/assets/landingPage/howitworks/img1.png";
 import img2 from "@/assets/landingPage/howitworks/img2.png";
 import searchLogo from "@/assets/landingPage/howitworks/logo/search.png";

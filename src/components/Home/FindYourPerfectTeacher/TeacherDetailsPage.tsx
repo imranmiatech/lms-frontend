@@ -1,5 +1,5 @@
 // pages/TeacherDetailsPage.jsx
-import React, { useState } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { teachers } from "@/components/Home/FindYourPerfectTeacher/teachers";
 import {
@@ -13,7 +13,7 @@ import {
   BookOpen,
   Languages,
   ArrowLeft,
-  Calendar
+  Calendar,
 } from "lucide-react";
 
 export default function TeacherDetailsPage() {
@@ -80,7 +80,7 @@ export default function TeacherDetailsPage() {
               <p className="text-[#4B5563] text-center text-[15px] mt-1.5 px-4 leading-snug">
                 Senior Software Engineer & Programming Instructor
               </p>
-              
+
               <div className="flex items-center text-[#4B5563] text-[14px] mt-3 gap-1.5">
                 <MapPin size={16} />
                 <span>San Francisco, CA, USA</span>
@@ -88,26 +88,38 @@ export default function TeacherDetailsPage() {
 
               <div className="flex items-center gap-1.5 mt-4">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={18} className="fill-[#F59E0B] text-[#F59E0B]" />
+                  <Star
+                    key={i}
+                    size={18}
+                    className="fill-[#F59E0B] text-[#F59E0B]"
+                  />
                 ))}
-                <span className="text-[#F59E0B] font-medium text-[16px] ml-1">4.8</span>
+                <span className="text-[#F59E0B] font-medium text-[16px] ml-1">
+                  4.8
+                </span>
                 <span className="text-[#4B5563] ml-1 text-[15px]">
                   (112 reviews)
                 </span>
               </div>
-              
+
               <div className="w-full space-y-4 mt-8">
                 <div className="flex items-center gap-3">
                   <GraduationCap size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">8 Years of experience</span>
+                  <span className="text-[#4B5563] text-[15px]">
+                    8 Years of experience
+                  </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <BookOpen size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">200+ Lessons completed</span>
+                  <span className="text-[#4B5563] text-[15px]">
+                    200+ Lessons completed
+                  </span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Languages size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">English, Hindi, Arabic</span>
+                  <span className="text-[#4B5563] text-[15px]">
+                    English, Hindi, Arabic
+                  </span>
                 </div>
               </div>
 
@@ -116,7 +128,7 @@ export default function TeacherDetailsPage() {
                 <h2 className="text-[32px] font-bold text-[#0B2117] leading-none mt-1">
                   $29<span className="text-[20px] font-medium">/hr</span>
                 </h2>
-                
+
                 <button
                   onClick={() => setShowBookingModal(true)}
                   className="w-full bg-[#0B2117] text-white py-3.5 rounded-[12px] mt-6 font-medium text-[15.5px] hover:bg-[#0A1A12] transition"
@@ -172,18 +184,33 @@ export default function TeacherDetailsPage() {
               <div className="mt-8">
                 {activeTab === "about" && (
                   <div className="pt-2">
-                    <h2 className="text-[22px] font-semibold text-[#111111]">About Me</h2>
+                    <h2 className="text-[22px] font-semibold text-[#111111]">
+                      About Me
+                    </h2>
                     <p className="text-[#6B7280] text-[15.5px] leading-[1.8] mt-4">
-                      Hi! I'm David, a full-stack developer with over 10 years of experience in the tech industry. I've worked at companies like Google and Microsoft, and I'm passionate about teaching others to code. I specialize in JavaScript, React, Node.js, and Python. My teaching style is hands-on and project-based - we'll build real applications together while learning fundamental concepts. Whether you're a complete beginner or looking to level up your skills, I'll create a personalized learning plan tailored to your goals and pace.
+                      Hi! I'm David, a full-stack developer with over 10 years
+                      of experience in the tech industry. I've worked at
+                      companies like Google and Microsoft, and I'm passionate
+                      about teaching others to code. I specialize in JavaScript,
+                      React, Node.js, and Python. My teaching style is hands-on
+                      and project-based - we'll build real applications together
+                      while learning fundamental concepts. Whether you're a
+                      complete beginner or looking to level up your skills, I'll
+                      create a personalized learning plan tailored to your goals
+                      and pace.
                     </p>
                     <ul className="space-y-4 mt-6 text-[#6B7280] text-[15.5px]">
                       <li className="flex items-start gap-3">
                         <span className="text-gray-400 mt-1.5 text-xs">●</span>
-                        <span>Project-based learning with real-world applications</span>
+                        <span>
+                          Project-based learning with real-world applications
+                        </span>
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="text-gray-400 mt-1.5 text-xs">●</span>
-                        <span>Step-by-step explanations with visual diagrams</span>
+                        <span>
+                          Step-by-step explanations with visual diagrams
+                        </span>
                       </li>
                       <li className="flex items-start gap-3">
                         <span className="text-gray-400 mt-1.5 text-xs">●</span>
@@ -211,7 +238,11 @@ export default function TeacherDetailsPage() {
                             key={index}
                             className="bg-[#E9F0EC] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
                           >
-                            <BadgeCheck size={20} strokeWidth={1.5} className="text-[#F59E0B]" />
+                            <BadgeCheck
+                              size={20}
+                              strokeWidth={1.5}
+                              className="text-[#F59E0B]"
+                            />
                             {skill}
                           </div>
                         ))}
@@ -232,7 +263,11 @@ export default function TeacherDetailsPage() {
                             key={index}
                             className="bg-[#EEF1F5] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
                           >
-                            <GraduationCap size={20} strokeWidth={1.5} className="text-[#0B2117]" />
+                            <GraduationCap
+                              size={20}
+                              strokeWidth={1.5}
+                              className="text-[#0B2117]"
+                            />
                             {cred}
                           </div>
                         ))}
@@ -246,13 +281,21 @@ export default function TeacherDetailsPage() {
                     {/* Rating Summary Block */}
                     <div className="bg-[#EAF1EC] rounded-[16px] px-10 py-8 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-10">
                       <div className="flex flex-col items-center">
-                        <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">5</span>
+                        <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">
+                          5
+                        </span>
                         <div className="flex items-center gap-1 mb-2">
                           {[...Array(5)].map((_, i) => (
-                            <Star key={i} size={22} className="fill-[#F59E0B] text-[#F59E0B]" />
+                            <Star
+                              key={i}
+                              size={22}
+                              className="fill-[#F59E0B] text-[#F59E0B]"
+                            />
                           ))}
                         </div>
-                        <span className="text-[#4B5563] text-[15.5px]">850 reviews</span>
+                        <span className="text-[#4B5563] text-[15.5px]">
+                          850 reviews
+                        </span>
                       </div>
 
                       <div className="flex-1 w-full max-w-[500px] flex flex-col gap-2.5 mt-2">
@@ -263,10 +306,18 @@ export default function TeacherDetailsPage() {
                           { star: 2, count: 0, percent: 0 },
                           { star: 1, count: 0, percent: 0 },
                         ].map((row) => (
-                          <div key={row.star} className="flex items-center gap-4 w-full">
+                          <div
+                            key={row.star}
+                            className="flex items-center gap-4 w-full"
+                          >
                             <div className="flex items-center gap-1.5 w-[36px] justify-end">
-                              <span className="text-[#4B5563] text-[15px] font-medium">{row.star}</span>
-                              <Star size={14} className="fill-[#F59E0B] text-[#F59E0B]" />
+                              <span className="text-[#4B5563] text-[15px] font-medium">
+                                {row.star}
+                              </span>
+                              <Star
+                                size={14}
+                                className="fill-[#F59E0B] text-[#F59E0B]"
+                              />
                             </div>
                             <div className="flex-1 h-[6px] bg-[#E2E8F0] rounded-full overflow-hidden">
                               <div
@@ -321,22 +372,39 @@ export default function TeacherDetailsPage() {
                           text: "Great teacher! Very professional and well-prepared for each lesson. The only minor issue is sometimes lessons run a bit over time.",
                         },
                       ].map((review, index) => (
-                        <div key={index} className="border-b border-gray-100 pb-8 last:border-0">
+                        <div
+                          key={index}
+                          className="border-b border-gray-100 pb-8 last:border-0"
+                        >
                           <div className="flex items-start justify-between">
                             <div className="flex gap-4">
-                              <img src={review.img} alt={review.name} className="w-[52px] h-[52px] rounded-lg object-cover" />
+                              <img
+                                src={review.img}
+                                alt={review.name}
+                                className="w-[52px] h-[52px] rounded-lg object-cover"
+                              />
                               <div>
-                                <h3 className="font-semibold text-[#111111] text-[16px]">{review.name}</h3>
-                                <p className="text-[#6B7280] text-[13.5px] mt-0.5">{review.lessons}</p>
+                                <h3 className="font-semibold text-[#111111] text-[16px]">
+                                  {review.name}
+                                </h3>
+                                <p className="text-[#6B7280] text-[13.5px] mt-0.5">
+                                  {review.lessons}
+                                </p>
                               </div>
                             </div>
                             <div className="flex flex-col items-end">
                               <div className="flex gap-0.5">
                                 {[...Array(5)].map((_, i) => (
-                                  <Star key={i} size={15} className="fill-[#F59E0B] text-[#F59E0B]" />
+                                  <Star
+                                    key={i}
+                                    size={15}
+                                    className="fill-[#F59E0B] text-[#F59E0B]"
+                                  />
                                 ))}
                               </div>
-                              <p className="text-[#6B7280] text-[13px] mt-1">{review.date}</p>
+                              <p className="text-[#6B7280] text-[13px] mt-1">
+                                {review.date}
+                              </p>
                             </div>
                           </div>
                           <p className="text-[#6B7280] text-[15.5px] leading-[1.6] mt-4 max-w-[750px]">
@@ -370,21 +438,33 @@ export default function TeacherDetailsPage() {
                     <h2 className="text-[20px] font-semibold text-[#111111] mb-5">
                       Typical Availability
                     </h2>
-                    
+
                     <div className="space-y-4">
                       <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">Timezone</div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">PST (UTC-8)</div>
+                        <div className="text-[#111111] font-medium text-[15.5px]">
+                          Timezone
+                        </div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">
+                          PST (UTC-8)
+                        </div>
                       </div>
-                      
+
                       <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">Monday - Friday</div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">9:00 AM - 9:00 PM</div>
+                        <div className="text-[#111111] font-medium text-[15.5px]">
+                          Monday - Friday
+                        </div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">
+                          9:00 AM - 9:00 PM
+                        </div>
                       </div>
-                      
+
                       <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">Saturday - Sunday</div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">10:00 AM - 6:00 PM</div>
+                        <div className="text-[#111111] font-medium text-[15.5px]">
+                          Saturday - Sunday
+                        </div>
+                        <div className="text-[#6B7280] text-[15px] mt-1">
+                          10:00 AM - 6:00 PM
+                        </div>
                       </div>
                     </div>
                   </div>

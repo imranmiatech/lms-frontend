@@ -1,9 +1,5 @@
-import React, { useState } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { BadgeCheck, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -37,8 +33,10 @@ export default function ReviewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[560px] p-0 rounded-[20px] bg-white border border-gray-200 shadow-xl overflow-hidden" showCloseButton={false}>
-        
+      <DialogContent
+        className="sm:max-w-[560px] p-0 rounded-[20px] bg-white border border-gray-200 shadow-xl overflow-hidden"
+        showCloseButton={false}
+      >
         {/* Header Section */}
         <div className="flex items-start justify-between p-6 pb-4">
           <div>
@@ -79,7 +77,8 @@ export default function ReviewModal({
                 <BadgeCheck size={20} className="text-white fill-[#2563EB]" />
               </div>
               <p className="text-[14px] text-[#4B5563] leading-relaxed">
-                Passionate about making complex concepts simple. 8 years of teaching experience.
+                Passionate about making complex concepts simple. 8 years of
+                teaching experience.
               </p>
             </div>
           </div>
