@@ -60,7 +60,7 @@ export default function Header({
   user,
   links,
   themeClass = "theme-student",
-  onMenuClick, // ✅ destructure করা হয়েছে
+  onMenuClick, 
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const breadcrumb = useBreadcrumb(links);
