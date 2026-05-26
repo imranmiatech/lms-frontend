@@ -59,6 +59,63 @@ const INITIAL_COURSES: Course[] = [
     capacity: 15,
     price: 69,
   },
+  {
+    id: "course-4",
+    title: "Data Structures & Algorithms Interview Prep",
+    category: "Programming",
+    instructor: "Sarah Mitchell",
+    rating: 4.8,
+    starts: "June 5, 2026",
+    startDate: "2026-06-05",
+    duration: "5 weeks",
+    durationWeeks: 5,
+    enrolled: 10,
+    capacity: 18,
+    price: 149,
+    timeSlot: "Mon & Wed, 7:00 pm",
+    durationMin: "75 min",
+    schedule: "Mon & Wed • 7:00 PM – 8:15 PM (EDT)",
+    language: "English",
+    features: ["Mock interview sessions", "LeetCode problem roadmap"],
+  },
+  {
+    id: "course-5",
+    title: "Linear Algebra for AI & Machine Learning",
+    category: "Mathematics",
+    instructor: "Dr. Elena Park",
+    rating: 4.9,
+    starts: "June 10, 2026",
+    startDate: "2026-06-10",
+    duration: "7 weeks",
+    durationWeeks: 7,
+    enrolled: 7,
+    capacity: 16,
+    price: 189,
+    timeSlot: "Tue & Thu, 5:30 pm",
+    durationMin: "90 min",
+    schedule: "Tue & Thu • 5:30 PM – 7:00 PM (EDT)",
+    language: "English",
+    features: ["Practical ML-focused exercises", "Weekly live Q&A"],
+  },
+  {
+    id: "course-6",
+    title: "Python for Automation in Real Projects",
+    category: "Programming",
+    instructor: "Michael Torres",
+    rating: 4.7,
+    starts: "June 15, 2026",
+    startDate: "2026-06-15",
+    duration: "4 weeks",
+    durationWeeks: 4,
+    enrolled: 5,
+    capacity: 14,
+    price: 129,
+    timeSlot: "Sat, 11:00 am",
+    durationMin: "120 min",
+    schedule: "Saturday • 11:00 AM – 1:00 PM (EDT)",
+    language: "English",
+    features: ["Automation templates", "Capstone mini project"],
+  },
 ];
 
 export default function ClassesCoursesPage() {
@@ -161,7 +218,7 @@ export default function ClassesCoursesPage() {
       <div className="min-h-[400px]">
         <AnimatePresence mode="popLayout">
           {processedCourses.length > 0 ? (
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 pb-[100px]">
               {processedCourses.map((course) => (
                 <CourseCard
                   key={course.id}
@@ -196,8 +253,8 @@ export default function ClassesCoursesPage() {
               </button>
             </motion.div>
           )}
-          <div className="pt-6 sm:pt-10">
-                <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-[#2e7a40] via-[#1c662e] to-[#0e4f1f] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8">
+          <div className="py-[40px] px-[48px] ">
+                <div className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2e7a40] via-[#1c662e] to-[#0e4f1f] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8 | bg-[url('/src/assets/fa2dbce137bf82ba7e694bdef70d4441ef409789.jpg')] bg-no-repeat bg-[length:-100%_-169.75%]  bg-[color:lightgray]">
                   
                   {/* Inner Content Block */}
                   <div className="relative z-10 max-w-2xl mx-auto space-y-3">

@@ -9,7 +9,7 @@ import sample_profile_photo from "../../assets/sample_profile_photo.png";
 //   isEnrolled?: boolean;
 // }
 
-export default function BootcampPage(): React.JSX.Element {
+export default function CourseDetailsPage(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<"overview" | "curriculum">("overview");
 
   // Feature specifications list

@@ -40,7 +40,7 @@ import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPa
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
 // import CalendarPages from "@/pages/teacher/CalendarPages";
 import CoursesPage from "@/pages/CoursesPage"
-import BootcampPage from "@/pages/BootcampPage/BootcampPage";
+import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
@@ -93,8 +93,8 @@ const router = createBrowserRouter([
         element: <CoursesPage />,
       },
       {
-        path: "/bootcamp",
-        element: <BootcampPage />,
+        path: "/course-details",
+        element: <CourseDetailsPage />,
       },
       {
         path: "/about",

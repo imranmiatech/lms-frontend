@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Mail, Phone, MapPin,  CheckCircle2 } from "lucide-react";
+import StartLearningCTA from "@/components/Home/StartLearningCTA";
 
 export default function ContactPage(): React.JSX.Element {
   const [formData, setFormData] = useState({
@@ -280,6 +281,8 @@ export default function ContactPage(): React.JSX.Element {
         </div>
 
       </div>
+
+      <StartLearningCTA/>
 
     </div>
   );

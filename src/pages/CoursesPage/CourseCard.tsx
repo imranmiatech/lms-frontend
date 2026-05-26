@@ -2,6 +2,7 @@ import React from "react";
 import { Course } from "./types";
 import { Users, Calendar, Clock, Star, Check } from "lucide-react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 interface CourseCardProps {
   course: Course;
@@ -13,7 +14,7 @@ interface CourseCardProps {
 
 export default function CourseCard({
   course,
-  isActive,
+  // isActive,
   isEnrolled,
   onSelect,
   onEnroll,
@@ -24,14 +25,17 @@ export default function CourseCard({
   // Render the category pill with exact same colors from image
   const categoryStyles =
     course.category === "Programming"
-      ? "bg-[#FFF0F6] text-[#D73379]"
-      : "bg-[#EAF5FC] text-[#2F80ED]";
+      ? "bg-[#FBF1F7] text-[#D95DA3]"
+      : course.category === "Mathematics"
+        ? "bg-[#E9F0FC] text-[#1C73E0]" 
+        : "bg-[#E9F0FC] text-[#1C73E0]" 
 
   // Soft amber/orange theme for instructor and rating pills
-  const badgeStyles = "bg-[#FFF4EC] text-[#E06D1E] font-medium rounded-sm px-2 py-0.5 text-xs flex items-center gap-1";
+  const badgeFontStyles = "text-[#EC8936] text-[14px] font-normal leading-[20px] tracking-[0.224px] px-2 py-0.5 text-xs flex items-center gap-1";
 
   return (
-    <motion.div
+    <Link to={`/course-details`}>
+       <motion.div
       id={`course-card-${course.id}`}
       layout
       initial={{ opacity: 0, y: 15 }}
@@ -39,16 +43,12 @@ export default function CourseCard({
       exit={{ opacity: 0, scale: 0.95 }}
       whileHover={{ y: -4 }}
       onClick={onSelect}
-      className={`relative flex flex-col justify-between bg-white rounded-[24px] p-6 cursor-pointer select-none transition-all duration-300 ${
-        isActive
-          ? "border-2 border-neutral-900 shadow-xl ring-1 ring-neutral-900/10"
-          : "border border-neutral-150 shadow-md shadow-neutral-100/40 hover:border-neutral-300 hover:shadow-lg hover:shadow-neutral-200/20"
-      }`}
+      className={`rounded-[20px] border border-[#E7EAE9] bg-white  | relative flex flex-col justify-between bg-white rounded-[24px] p-6 cursor-pointer select-none transition-all duration-300 hover:border hover:border-[#0E3128] hover:bg-white hover:shadow-[6px_8px_32px_0_rgba(14,49,40,0.26)] hover:ring-1 hover:ring-[#0E3128] `}
     >
       <div>
         {/* Category Pill */}
         <div className="flex justify-between items-center mb-4">
-          <span className={`text-xs font-semibold px-2.5 py-1 rounded ${categoryStyles}`}>
+          <span className={`text-[12px] font-normal leading-normal px-3 py-1 rounded-full ${categoryStyles}`}>
             {course.category}
           </span>
         </div>
@@ -61,8 +61,8 @@ export default function CourseCard({
         {/* Instructor & Rating Info */}
         <div className="flex flex-wrap items-center gap-2 mb-6 text-sm text-neutral-500">
           <span>with</span>
-          <span className={badgeStyles}>{course.instructor}</span>
-          <span className={badgeStyles}>
+          <span className={badgeFontStyles}>{course.instructor}</span>
+          <span className={`${badgeFontStyles} rounded-full border border-[rgba(240,165,53,0.3)] bg-[rgba(240,165,53,0.2)]`}>
             <Star className="w-3.5 h-3.5 fill-[#E06D1E] text-[#E06D1E]" />
             {course.rating}
           </span>
@@ -72,10 +72,10 @@ export default function CourseCard({
         <div className="space-y-2 mb-6">
           <div className="flex justify-between items-center text-sm">
             <div className="flex items-center gap-1.5 font-semibold text-neutral-800">
-              <Users className="w-4 h-4 text-neutral-500" />
+              <Users className="w-4 h-4 text-[#2F343A] text-[12px] font-normal leading-normal" />
               <span>Enrolled</span>
             </div>
-            <div className="font-semibold text-neutral-800">
+            <div className="text-[#2F343A] text-[14px] font-medium leading-[20px] tracking-[0.224px]">
               {currentStudents}/{course.capacity} students
             </div>
           </div>
@@ -131,11 +131,11 @@ export default function CourseCard({
             e.stopPropagation();
             onEnroll(e);
           }}
-          className={`px-6 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 cursor-pointer ${
+          className={`rounded-[12px] border border-[#121417] text-[#121417] text-center text-[16px] font-medium leading-[150%] tracking-[0.08px] |  w-full max-w-[160px] px-6 py-2 text-center   border transition-all duration-200 cursor-pointer ${
             isEnrolled
               ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100/50"
               : "bg-white text-neutral-800 border-neutral-300 hover:bg-neutral-50 hover:border-neutral-400"
-          } flex items-center gap-1.5`}
+          } flex items-center justify-center gap-1.5`}
         >
           {isEnrolled ? (
             <>
@@ -148,5 +148,8 @@ export default function CourseCard({
         </button>
       </div>
     </motion.div>
+
+    </Link>
+   
   );
 }
