@@ -1,10 +1,24 @@
-import { useState } from "react";
-import { Plus, Search, ChevronDown } from "lucide-react";
+import { useState, useEffect } from "react";
+import {
+  Plus,
+  Search,
+  ChevronDown,
+  X,
+  BookOpen,
+  DollarSign,
+  AlignLeft,
+} from "lucide-react";
 import CourseCard, {
   type Course,
 } from "../../components/TeacherDashboard/groupClasses/CourseCard";
 
-const COURSES: Course[] = [
+type CourseStatus = "Active" | "Completed" | "Draft" | "Pending" | "Archived";
+
+interface GroupCourse extends Omit<Course, "status"> {
+  status: CourseStatus;
+}
+
+const COURSES: GroupCourse[] = [
   {
     id: 1,
     title: "Data Science Bootcamp",
@@ -17,7 +31,7 @@ const COURSES: Course[] = [
     image:
       "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400&h=220&fit=crop",
     description:
-      "A comprehensive, project-driven bootcamp covering the full web development stack. You'll build real-world applications from scratch — from HTML/CSS foundations to React and Node.js backends.",
+      "A comprehensive bootcamp covering foundations to advanced React and Node.js backends.",
     totalEarning: 2630,
     nextLesson: "3 pm",
   },
@@ -33,7 +47,7 @@ const COURSES: Course[] = [
     image:
       "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=220&fit=crop",
     description:
-      "A comprehensive, project-driven bootcamp covering the full web development stack. You'll build real-world applications from scratch — from HTML/CSS foundations to React and Node.js backends.",
+      "A comprehensive bootcamp covering foundations to advanced React and Node.js backends.",
     totalEarning: 2630,
     nextLesson: "3 pm",
   },
@@ -48,8 +62,7 @@ const COURSES: Course[] = [
     status: "Completed",
     image:
       "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=400&h=220&fit=crop",
-    description:
-      "A comprehensive, project-driven bootcamp covering the full web development stack. You'll build real-world applications from scratch — from HTML/CSS foundations to React and Node.js backends.",
+    description: "Master modern Python features and best practices.",
     totalEarning: 2630,
     nextLesson: "3 pm",
   },
@@ -57,20 +70,23 @@ const COURSES: Course[] = [
 
 export default function GroupClassesPage() {
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All Status");
+  const [statusFilter, setStatusFilter] = useState<CourseStatus | "All Status">(
+    "All Status",
+  );
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Status options
-  const statusOptions = [
-    "All Status",
-    "Active",
-    "Completed",
-    "Draft",
-    "Pending",
-    "Archived",
-  ];
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Filtered courses based on both search and status
+  // Modal ওপেন থাকলে স্ক্রল বন্ধ করার জন্য
+  useEffect(() => {
+    if (isModalOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+  }, [isModalOpen]);
+
   const filtered = COURSES.filter((c) => {
     const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase());
     const matchesStatus =
@@ -78,77 +94,70 @@ export default function GroupClassesPage() {
     return matchesSearch && matchesStatus;
   });
 
-  // Handle status selection
-  const handleStatusSelect = (status: string) => {
+  const handleStatusSelect = (status: CourseStatus | "All Status") => {
     setStatusFilter(status);
     setIsDropdownOpen(false);
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-[#F9FAFB] min-h-full">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 sm:mb-6 gap-3">
+    <div className="p-4 sm:p-6 lg:p-8 bg-[#F9FAFB] min-h-full max-w-[1600px] mx-auto">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-[20px] sm:text-[24px] md:text-[28px] font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold text-gray-900 leading-tight">
             Group Classes
           </h1>
-          <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
-            Manage your courses and cohort sessions
+          <p className="text-[12px] sm:text-[14px] text-gray-500 mt-1">
+            Manage your courses and sessions
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-[#1A3C34] text-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-[12px] sm:text-[13px] md:text-[14px] font-semibold hover:bg-[#14302a] transition-colors whitespace-nowrap">
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="flex items-center justify-center gap-2 bg-[#1A3C34] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto shadow-sm"
+        >
           Create New <Plus size={16} />
         </button>
       </div>
 
-      {/* Search Bar & Filter */}
-      <div className="relative flex flex-col lg:flex-row items-stretch lg:items-center gap-2 sm:gap-3 mb-5 sm:mb-6">
-        {/* Search Input */}
-        <div className="flex-1 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5">
-          <Search size={16} className="text-gray-400 shrink-0" />
+      {/* Search & Filter Section */}
+      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 mb-8">
+        <div className="flex-1 flex items-center gap-3 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-[#1A3C34]/10 transition-all">
+          <Search size={18} className="text-gray-400 shrink-0" />
           <input
             type="text"
-            placeholder="Search by name or subject..."
+            placeholder="Search by name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
+            className="flex-1 text-[14px] outline-none bg-transparent text-gray-700 w-full"
           />
         </div>
 
-        {/* All Status Button with Dropdown */}
         <div className="relative">
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 justify-center lg:justify-start min-w-[130px]"
+            className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 min-w-[140px] justify-between shadow-sm hover:bg-gray-50 transition-colors"
           >
-            {statusFilter}{" "}
+            {statusFilter}
             <ChevronDown
-              size={14}
-              className={`text-gray-500 transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+              size={16}
+              className={`text-gray-400 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
             />
           </button>
 
-          {/* Dropdown Menu */}
           {isDropdownOpen && (
             <>
-              {/* Backdrop */}
               <div
                 className="fixed inset-0 z-10"
                 onClick={() => setIsDropdownOpen(false)}
               />
-              {/* Dropdown Options */}
-              <div className="absolute top-full left-0 mt-1 w-full min-w-[150px] bg-white border border-gray-200 rounded-xl shadow-lg z-20 overflow-hidden">
-                {statusOptions.map((option) => (
+              <div className="absolute top-full right-0 lg:left-0 mt-2 w-full lg:w-[180px] bg-white border border-gray-200 rounded-xl shadow-xl z-20 py-1.5 overflow-hidden border-t-0">
+                {statusOptions.map((opt) => (
                   <button
-                    key={option}
-                    onClick={() => handleStatusSelect(option)}
-                    className={`w-full text-left px-4 py-2 text-[13px] sm:text-[14px] hover:bg-gray-50 transition-colors ${
-                      statusFilter === option
-                        ? "bg-orange-50 text-orange-600 font-medium"
-                        : "text-gray-700"
-                    }`}
+                    key={opt}
+                    onClick={() => handleStatusSelect(opt)}
+                    className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors ${statusFilter === opt ? "bg-orange-50 text-orange-600 font-bold" : "text-gray-700 hover:bg-gray-50"}`}
                   >
-                    {option}
+                    {opt}
                   </button>
                 ))}
               </div>
@@ -157,21 +166,136 @@ export default function GroupClassesPage() {
         </div>
       </div>
 
-      {/* Course Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 min-[1400px]:grid-cols-3 gap-4 sm:gap-5">
+      {/* Grid Layout */}
+      <div className="grid grid-cols-1 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-3 gap-5 sm:gap-6">
         {filtered.map((course) => (
-          <CourseCard key={course.id} course={course} />
+          <div key={course.id} className="w-full flex justify-center">
+            <div className="w-full max-w-[500px] min-[900px]:max-w-full">
+              <CourseCard course={course as Course} />
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* No results message */}
+      {/* --- CREATE NEW COURSE MODAL --- */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300"
+            onClick={() => setIsModalOpen(false)}
+          />
+
+          {/* Modal Card */}
+          <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h2 className="text-xl font-bold text-gray-900">
+                Create New Course
+              </h2>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Modal Body / Form */}
+            <form
+              className="p-6 space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setIsModalOpen(false);
+              }}
+            >
+              {/* Course Title */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <BookOpen size={16} className="text-gray-400" /> Course Title
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Master React in 30 Days"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/5 transition-all text-sm"
+                  required
+                />
+              </div>
+
+              {/* Price & Capacity */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <DollarSign size={16} className="text-gray-400" /> Price ($)
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="199"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/5 transition-all text-sm"
+                    required
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                    <Plus size={16} className="text-gray-400" /> Total Seats
+                  </label>
+                  <input
+                    type="number"
+                    placeholder="20"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/5 transition-all text-sm"
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                  <AlignLeft size={16} className="text-gray-400" /> Description
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="Tell students what they will learn..."
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/5 transition-all text-sm resize-none"
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-colors text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-3 rounded-xl bg-[#1A3C34] text-white font-semibold hover:bg-[#14302a] shadow-lg shadow-[#1A3C34]/20 transition-all active:scale-[0.98] text-sm"
+                >
+                  Create Course
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Empty State */}
       {filtered.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500 text-[14px]">
-            No courses found matching your criteria.
-          </p>
+        <div className="text-center py-20 text-gray-500 text-sm italic">
+          No courses found matching your criteria.
         </div>
       )}
     </div>
   );
 }
+
+const statusOptions: (CourseStatus | "All Status")[] = [
+  "All Status",
+  "Active",
+  "Completed",
+  "Draft",
+  "Pending",
+  "Archived",
+];

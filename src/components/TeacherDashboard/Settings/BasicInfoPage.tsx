@@ -72,9 +72,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
 
   const execFormat = (cmd: string, value?: string) => {
     document.execCommand(cmd, false, value);
-    if (aboutRef.current) {
-      set("aboutYou", aboutRef.current.innerHTML);
-    }
+    if (aboutRef.current) set("aboutYou", aboutRef.current.innerHTML);
   };
 
   const handleNext = () => {
@@ -87,32 +85,32 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-3xl">
-      <h2 className="text-[22px] font-bold text-gray-900 mb-6">
+      <h2 className="text-[18px] md:text-[22px] font-bold text-gray-900 mb-6">
         Basic Information
       </h2>
 
       {/* Name + Email */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
             Name
           </label>
           <input
             type="text"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
           />
         </div>
         <div>
-          <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
             Email
           </label>
           <input
             type="email"
             value={form.email}
             onChange={(e) => set("email", e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
           />
         </div>
       </div>
@@ -120,25 +118,25 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
       {/* Teaching Category + Years */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
             Teaching category
           </label>
           <input
             type="text"
             value={form.teachingCategory}
             onChange={(e) => set("teachingCategory", e.target.value)}
-            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
           />
         </div>
         <div>
-          <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
             Years of experience
           </label>
           <div className="relative">
             <select
               value={form.yearsOfExperience}
               onChange={(e) => set("yearsOfExperience", e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white transition-colors"
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white transition-colors cursor-pointer"
             >
               {YEARS.map((y) => (
                 <option key={y} value={y}>
@@ -155,7 +153,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
 
       {/* Bio */}
       <div className="mb-5">
-        <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Bio{" "}
           <span className="text-gray-400 font-normal">(max 30 character)</span>
         </label>
@@ -164,13 +162,13 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
           value={form.bio}
           maxLength={80}
           onChange={(e) => set("bio", e.target.value)}
-          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
         />
       </div>
 
       {/* Language Expert */}
       <div className="mb-5">
-        <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Language Expert
         </label>
         <div className="border border-gray-200 rounded-xl p-4">
@@ -178,12 +176,12 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
             {form.languages.map((lang) => (
               <span
                 key={lang}
-                className="flex items-center gap-1.5 bg-gray-100 rounded-lg px-3 py-1.5 text-[13px] text-gray-700"
+                className="flex items-center gap-1.5 bg-gray-100 rounded-lg px-3 py-1.5 text-[12px] md:text-[13px] text-gray-700"
               >
                 {lang}
                 <button
                   onClick={() => removeLanguage(lang)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                  className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
                 >
                   ✕
                 </button>
@@ -195,7 +193,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
               <select
                 value={selectedLang}
                 onChange={(e) => setSelectedLang(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white transition-colors"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white transition-colors cursor-pointer"
               >
                 <option value="">Select language</option>
                 {LANG_OPTIONS.filter((l) => !form.languages.includes(l)).map(
@@ -212,7 +210,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
             </div>
             <button
               onClick={addLanguage}
-              className="bg-gray-700 hover:bg-gray-600 text-white px-5 py-2.5 rounded-xl text-[14px] font-medium transition-colors flex items-center gap-1"
+              className="bg-gray-700 hover:bg-gray-600 text-white px-5 py-2.5 rounded-xl text-[13px] md:text-[14px] font-medium transition-colors flex items-center gap-1 cursor-pointer"
             >
               Add <span>+</span>
             </button>
@@ -222,11 +220,10 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
 
       {/* About You */}
       <div className="mb-5">
-        <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           About You
         </label>
         <div className="border border-gray-200 rounded-xl overflow-hidden">
-          {/* Toolbar */}
           <div className="flex items-center gap-1 px-3 py-2 border-b border-gray-100 bg-gray-50">
             {[
               ["H1", () => execFormat("formatBlock", "h1")],
@@ -239,7 +236,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
                   e.preventDefault();
                   (fn as () => void)();
                 }}
-                className="px-2.5 py-1 text-[13px] font-bold text-gray-600 hover:bg-gray-200 rounded transition-colors"
+                className="px-2.5 py-1 text-[12px] md:text-[13px] font-bold text-gray-600 hover:bg-gray-200 rounded transition-colors cursor-pointer"
               >
                 {label as string}
               </button>
@@ -256,7 +253,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
                   e.preventDefault();
                   execFormat(cmd as string);
                 }}
-                className={`px-2.5 py-1 text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors ${cls}`}
+                className={`px-2.5 py-1 text-[12px] md:text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors cursor-pointer ${cls}`}
               >
                 {label as string}
               </button>
@@ -267,7 +264,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
                 e.preventDefault();
                 execFormat("insertUnorderedList");
               }}
-              className="px-2.5 py-1 text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors"
+              className="px-2.5 py-1 text-[12px] md:text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors cursor-pointer"
             >
               ≡
             </button>
@@ -276,7 +273,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
                 e.preventDefault();
                 execFormat("insertOrderedList");
               }}
-              className="px-2.5 py-1 text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors"
+              className="px-2.5 py-1 text-[12px] md:text-[13px] text-gray-600 hover:bg-gray-200 rounded transition-colors cursor-pointer"
             >
               1≡
             </button>
@@ -288,7 +285,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
             onInput={() => {
               if (aboutRef.current) set("aboutYou", aboutRef.current.innerHTML);
             }}
-            className="min-h-[200px] px-4 py-3 text-[14px] text-gray-700 outline-none leading-relaxed"
+            className="min-h-[200px] px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none leading-relaxed"
             dangerouslySetInnerHTML={{ __html: form.aboutYou }}
           />
         </div>
@@ -296,7 +293,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
 
       {/* Teaching Skill */}
       <div className="mb-8">
-        <label className="block text-[14px] font-medium text-gray-700 mb-1.5">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Teaching Skill
         </label>
         <div className="border border-gray-200 rounded-xl p-4">
@@ -304,13 +301,13 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
             {form.skills.map((skill) => (
               <span
                 key={skill}
-                className="flex items-center gap-1.5 bg-green-50 border border-green-100 rounded-lg px-3 py-1.5 text-[13px] text-gray-700"
+                className="flex items-center gap-1.5 bg-green-50 border border-green-100 rounded-lg px-3 py-1.5 text-[12px] md:text-[13px] text-gray-700"
               >
                 <span className="text-green-500">✓</span>
                 {skill}
                 <button
                   onClick={() => removeSkill(skill)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors ml-1"
+                  className="text-gray-400 hover:text-gray-600 transition-colors ml-1 cursor-pointer"
                 >
                   ✕
                 </button>
@@ -324,11 +321,11 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
               onChange={(e) => setNewSkill(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addSkill()}
               placeholder="Type and submit from here"
-              className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+              className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
             />
             <button
               onClick={addSkill}
-              className="bg-gray-700 hover:bg-gray-600 text-white px-5 py-2.5 rounded-xl text-[14px] font-medium transition-colors flex items-center gap-1"
+              className="bg-gray-700 hover:bg-gray-600 text-white px-5 py-2.5 rounded-xl text-[13px] md:text-[14px] font-medium transition-colors flex items-center gap-1 cursor-pointer"
             >
               Add <span>+</span>
             </button>
@@ -340,7 +337,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
       <div className="flex justify-end">
         <button
           onClick={handleNext}
-          className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[14px] font-semibold transition-colors flex items-center gap-2"
+          className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[13px] md:text-[14px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
         >
           Next →
         </button>

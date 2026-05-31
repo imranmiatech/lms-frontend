@@ -133,7 +133,6 @@ const BasicInfoForm: React.FC = () => {
             <button
               onClick={() => applyHeading("h1")}
               className="text-[10px] sm:text-[11px] font-bold text-gray-600 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:opacity-75"
-              style={{ backgroundColor: "#C6CAD1" }}
               title="Heading 1"
             >
               H<sub>1</sub>
@@ -141,14 +140,13 @@ const BasicInfoForm: React.FC = () => {
             <button
               onClick={() => applyHeading("h2")}
               className="text-[10px] sm:text-[11px] font-bold text-gray-600 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:opacity-75 ml-0.5"
-              style={{ backgroundColor: "#C6CAD1" }}
               title="Heading 2"
             >
               H<sub>2</sub>
             </button>
             <button
               onClick={() => applyHeading("h3")}
-              className="text-[10px] sm:text-[11px] font-bold text-gray-500 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300 ml-0.5"
+              className="text-[10px] sm:text-[11px] font-bold text-gray-600 hover:text-gray-800 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded transition hover:bg-gray-300 ml-0.5"
               title="Heading 3"
             >
               H<sub>3</sub>

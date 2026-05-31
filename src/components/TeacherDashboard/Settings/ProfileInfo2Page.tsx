@@ -10,7 +10,6 @@ interface Education {
   passingYear: string;
 }
 
-// ✅ Matches ProfileInfoData in SettingsPage exactly
 interface ProfileInfoData {
   photoUrl: string;
   introVideoFile: File | null;
@@ -40,15 +39,15 @@ export default function ProfileInfo2Page({
 }: ProfileInfo2PageProps) {
   const navigate = useNavigate();
   const [form, setForm] = useState<ProfileInfoData>(data);
-  const [showEduForm, setShowEduForm] = useState(false);
   const [editEduId, setEditEduId] = useState<string | null>(null);
   const [eduForm, setEduForm] = useState({
-    school: "Nation University of USA",
+    school: "",
     country: "USA",
-    city: "Log angels",
-    degree: "Bachelor of philosophy",
-    passingYear: "2022",
+    city: "",
+    degree: "",
+    passingYear: "",
   });
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
 
   const saveEducation = () => {
     if (!eduForm.school || !eduForm.degree) return;
@@ -76,7 +75,6 @@ export default function ProfileInfo2Page({
       degree: "",
       passingYear: "",
     });
-    setShowEduForm(false);
   };
 
   const deleteEducation = (id: string) => {
@@ -95,17 +93,60 @@ export default function ProfileInfo2Page({
       passingYear: edu.passingYear,
     });
     setEditEduId(edu.id);
-    setShowEduForm(true);
+  };
+
+  const handleCancel = () => {
+    setEditEduId(null);
+    setEduForm({
+      school: "",
+      country: "USA",
+      city: "",
+      degree: "",
+      passingYear: "",
+    });
   };
 
   const handleSave = () => {
     onSave(form);
-    navigate("/teacher/settings");
+    setShowSuccessPopup(true);
+    setTimeout(() => {
+      setShowSuccessPopup(false);
+      navigate("/teacher/settings");
+    }, 2000);
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-8 max-w-3xl">
-      <h2 className="text-[22px] font-bold text-gray-900 mb-6">
+    <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 max-w-3xl">
+      {/* Success Popup */}
+      {showSuccessPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20">
+          <div className="bg-white rounded-2xl shadow-xl px-8 py-7 flex flex-col items-center gap-3 min-w-[240px]">
+            <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center">
+              <svg
+                className="w-7 h-7 text-green-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+            <p className="text-[16px] font-bold text-gray-900">
+              Saved Successfully!
+            </p>
+            <p className="text-[13px] text-gray-400 text-center">
+              Your profile has been updated.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <h2 className="text-[18px] md:text-[22px] font-bold text-gray-900 mb-6">
         Profile Information
       </h2>
 
@@ -117,10 +158,10 @@ export default function ProfileInfo2Page({
           className="w-20 h-20 rounded-xl object-cover"
         />
         <div>
-          <button className="px-4 py-2 rounded-lg bg-gray-600 text-white text-[13px] font-medium hover:bg-gray-500 transition-colors">
+          <button className="px-4 py-2 rounded-lg bg-gray-600 text-white text-[12px] md:text-[13px] font-medium hover:bg-gray-500 transition-colors cursor-pointer">
             Change Photo
           </button>
-          <p className="text-[12px] text-gray-400 mt-1.5">
+          <p className="text-[11px] md:text-[12px] text-gray-400 mt-1.5">
             JPG, PNG or GIF. Max size 2MB.
           </p>
         </div>
@@ -130,180 +171,169 @@ export default function ProfileInfo2Page({
 
       {/* Upload Intro Video */}
       <div className="mb-6">
-        <label className="block text-[14px] font-medium text-gray-700 mb-2">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-2">
           Upload intro video
         </label>
         <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
           <div className="flex items-center gap-3 flex-1 px-4 py-3">
             <span className="text-gray-400 text-[18px]">⬆</span>
-            <span className="text-[14px] text-gray-400">
+            <span className="text-[12px] md:text-[14px] text-gray-400">
               {form.introVideoFile
                 ? form.introVideoFile.name
                 : "No file chosen"}
             </span>
           </div>
-          <label className="cursor-pointer px-4 py-3 bg-gray-100 hover:bg-gray-200 text-[13px] font-medium text-gray-700 transition-colors border-l border-gray-200">
+          <label className="cursor-pointer px-4 py-3 bg-gray-100 hover:bg-gray-200 text-[12px] md:text-[13px] font-medium text-gray-700 transition-colors border-l border-gray-200">
             Choose file
             <input type="file" accept="video/mp4" className="hidden" />
           </label>
         </div>
-        <p className="text-[12px] text-gray-400 mt-1.5">
+        <p className="text-[11px] md:text-[12px] text-gray-400 mt-1.5">
           Recommended: MP4 file, max size: 250 mb
         </p>
       </div>
 
-      {/* Education List */}
+      {/* Education */}
       <div className="mb-6">
-        <label className="block text-[14px] font-medium text-gray-700 mb-2">
+        <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-2">
           Education
         </label>
-        <div className="border border-gray-200 rounded-xl overflow-hidden">
-          <div className="divide-y divide-gray-100">
-            {form.education.map((edu) => (
-              <div key={edu.id} className="flex items-center gap-3 px-4 py-3">
-                <span className="text-gray-300 cursor-grab select-none">⠿</span>
-                <div className="flex-1 bg-white border border-gray-100 rounded-xl px-4 py-3">
-                  <p className="text-[14px] font-semibold text-gray-800">
-                    {edu.school}
-                  </p>
-                  <p className="text-[13px] text-gray-500">{edu.degree}</p>
+
+        {/* Education List */}
+        {form.education.length > 0 && (
+          <div className="border border-gray-200 rounded-xl overflow-hidden mb-3">
+            <div className="divide-y divide-gray-100">
+              {form.education.map((edu) => (
+                <div key={edu.id} className="flex items-center gap-3 px-4 py-3">
+                  <span className="text-gray-300 cursor-grab select-none">
+                    ⠿
+                  </span>
+                  <div className="flex-1 bg-white border border-gray-100 rounded-xl px-4 py-3">
+                    <p className="text-[13px] md:text-[14px] font-semibold text-gray-800">
+                      {edu.school}
+                    </p>
+                    <p className="text-[12px] md:text-[13px] text-gray-500">
+                      {edu.degree}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => editEducation(edu)}
+                    className="text-blue-400 hover:text-blue-600 transition-colors text-[16px] cursor-pointer"
+                  >
+                    ✏
+                  </button>
+                  <button
+                    onClick={() => deleteEducation(edu.id)}
+                    className="text-red-400 hover:text-red-600 transition-colors text-[16px] cursor-pointer"
+                  >
+                    🗑
+                  </button>
                 </div>
-                <button
-                  onClick={() => editEducation(edu)}
-                  className="text-blue-400 hover:text-blue-600 transition-colors text-[16px]"
-                >
-                  ✏
-                </button>
-                <button
-                  onClick={() => deleteEducation(edu.id)}
-                  className="text-red-400 hover:text-red-600 transition-colors text-[16px]"
-                >
-                  🗑
-                </button>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Add/Edit Education Form */}
+        <div className="border border-gray-200 rounded-xl p-5 bg-white">
+          <div className="mb-4">
+            <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
+              School or university
+            </label>
+            <input
+              type="text"
+              value={eduForm.school}
+              onChange={(e) =>
+                setEduForm((p) => ({ ...p, school: e.target.value }))
+              }
+              placeholder="Enter school or university name"
+              className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white transition-colors"
+            />
           </div>
 
-          {/* Inline Add Education Form */}
-          {showEduForm && (
-            <div className="border-t border-gray-100 p-5 bg-gray-50/50">
-              <div className="mb-4">
-                <label className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                  School or university
-                </label>
-                <input
-                  type="text"
-                  value={eduForm.school}
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
+                Location (country)
+              </label>
+              <div className="relative">
+                <select
+                  value={eduForm.country}
                   onChange={(e) =>
-                    setEduForm((p) => ({ ...p, school: e.target.value }))
+                    setEduForm((p) => ({ ...p, country: e.target.value }))
                   }
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                  <label className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                    Location (country)
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={eduForm.country}
-                      onChange={(e) =>
-                        setEduForm((p) => ({ ...p, country: e.target.value }))
-                      }
-                      className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white"
-                    >
-                      {COUNTRIES.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </select>
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-                      ▾
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                    City
-                  </label>
-                  <input
-                    type="text"
-                    value={eduForm.city}
-                    onChange={(e) =>
-                      setEduForm((p) => ({ ...p, city: e.target.value }))
-                    }
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4 mb-5">
-                <div>
-                  <label className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                    Name of degree
-                  </label>
-                  <input
-                    type="text"
-                    value={eduForm.degree}
-                    onChange={(e) =>
-                      setEduForm((p) => ({ ...p, degree: e.target.value }))
-                    }
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[13px] font-medium text-gray-700 mb-1.5">
-                    Passing Year
-                  </label>
-                  <input
-                    type="text"
-                    value={eduForm.passingYear}
-                    onChange={(e) =>
-                      setEduForm((p) => ({ ...p, passingYear: e.target.value }))
-                    }
-                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    setShowEduForm(false);
-                    setEditEduId(null);
-                  }}
-                  className="px-6 py-2.5 border border-gray-200 rounded-xl text-[14px] font-medium text-gray-700 hover:bg-gray-100 transition-colors bg-white"
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 appearance-none bg-white cursor-pointer transition-colors"
                 >
-                  Cancel
-                </button>
-                <button
-                  onClick={saveEducation}
-                  className="px-6 py-2.5 bg-gray-800 text-white rounded-xl text-[14px] font-medium hover:bg-gray-700 transition-colors"
-                >
-                  Add
-                </button>
+                  {COUNTRIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                  ▾
+                </span>
               </div>
             </div>
-          )}
+            <div>
+              <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
+                City
+              </label>
+              <input
+                type="text"
+                value={eduForm.city}
+                onChange={(e) =>
+                  setEduForm((p) => ({ ...p, city: e.target.value }))
+                }
+                placeholder="Enter city"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white transition-colors"
+              />
+            </div>
+          </div>
 
-          {!showEduForm && (
-            <div className="px-4 py-4 border-t border-gray-100">
-              <button
-                onClick={() => {
-                  setShowEduForm(true);
-                  setEditEduId(null);
-                  setEduForm({
-                    school: "",
-                    country: "USA",
-                    city: "",
-                    degree: "",
-                    passingYear: "",
-                  });
-                }}
-                className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white text-[13px] font-medium rounded-xl transition-colors"
-              >
-                Add Education
-              </button>
+          <div className="grid grid-cols-2 gap-4 mb-5">
+            <div>
+              <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
+                Name of degree
+              </label>
+              <input
+                type="text"
+                value={eduForm.degree}
+                onChange={(e) =>
+                  setEduForm((p) => ({ ...p, degree: e.target.value }))
+                }
+                placeholder="e.g. Bachelor of Science"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white transition-colors"
+              />
             </div>
-          )}
+            <div>
+              <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
+                Passing Year
+              </label>
+              <input
+                type="text"
+                value={eduForm.passingYear}
+                onChange={(e) =>
+                  setEduForm((p) => ({ ...p, passingYear: e.target.value }))
+                }
+                placeholder="e.g. 2022"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 bg-white transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            <button
+              onClick={handleCancel}
+              className="px-6 py-2.5 border border-gray-200 rounded-xl text-[13px] md:text-[14px] font-medium text-gray-700 hover:bg-gray-100 transition-colors bg-white cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={saveEducation}
+              className="px-6 py-2.5 bg-gray-800 text-white rounded-xl text-[13px] md:text-[14px] font-medium hover:bg-gray-700 transition-colors cursor-pointer"
+            >
+              {editEduId ? "Update" : "Add"}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -311,13 +341,13 @@ export default function ProfileInfo2Page({
       <div className="flex justify-between">
         <button
           onClick={() => navigate("/teacher/settings/edit/profile-info")}
-          className="border border-gray-200 text-gray-700 px-7 py-3 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
+          className="border border-gray-200 text-gray-700 px-7 py-3 rounded-xl text-[13px] md:text-[14px] font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2 cursor-pointer"
         >
           ← Previous
         </button>
         <button
           onClick={handleSave}
-          className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[14px] font-semibold transition-colors"
+          className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[13px] md:text-[14px] font-semibold transition-colors cursor-pointer"
         >
           Save Changes
         </button>
