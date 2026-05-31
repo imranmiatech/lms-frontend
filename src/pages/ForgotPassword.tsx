@@ -12,7 +12,6 @@ const ForgotPassword = () => {
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans overflow-hidden">
       <div className="max-w-[1000px] w-full grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-        {/* Left Side - Image */}
         <MotionWrapper
           direction="right"
           className="hidden md:block w-full h-[600px]"
