@@ -22,28 +22,28 @@ export default function StudentDashboardPage() {
       <StatCards />
 
       {/* Grid for Next Lesson, Today's Schedule, and Learning Progress */}
-      <div className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="mb-8 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
         <NextLessonCard />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
         <div className="flex flex-col gap-8 h-full">
           {/* Today's Schedule Section */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
             <TodaysSchedule />
           </div>
         </div>
 
         <div className="flex flex-col gap-8 h-full">
           {/* Learning Progress Section */}
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
             <LearningProgress />
           </div>
         </div>
       </div>
 
       {/* Recent Activity Section */}
-      <div className="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="mb-8 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
         <RecentActivity />
       </div>
     </div>

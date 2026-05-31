@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Search, ChevronDown } from "lucide-react";
 import PrivateLessonsTable from "../../components/TeacherDashboard/privateLesson/PrivateLessonsTable";
 
@@ -196,6 +197,7 @@ const STATUS_OPTIONS = [
 type StatusFilter = (typeof STATUS_OPTIONS)[number];
 
 export default function PrivateLessonsPage() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All Status");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -258,7 +260,10 @@ export default function PrivateLessonsPage() {
               Manage all your 1-on-1 sessions
             </p>
           </div>
-          <button className="flex items-center gap-2 bg-[#1A3C34] hover:bg-[#14302a] text-white text-[14px] font-semibold px-5 py-3 rounded-xl cursor-pointer transition-colors">
+          <button
+            onClick={() => navigate("/teacher/create-course/basic-info")}
+            className="flex items-center gap-2 bg-[#1A3C34] hover:bg-[#14302a] text-white text-[14px] font-semibold px-5 py-3 rounded-xl cursor-pointer transition-colors"
+          >
             Create Course
             <Plus size={18} strokeWidth={2.5} />
           </button>

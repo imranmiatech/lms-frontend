@@ -15,6 +15,7 @@ import {
   ArrowLeft,
   Calendar,
 } from "lucide-react";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 export default function TeacherDetailsPage() {
   const { id } = useParams();
@@ -56,17 +57,19 @@ export default function TeacherDetailsPage() {
     <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
       <div className="max-w-7xl mx-auto">
         {/* Back Button */}
-        <Link
-          to="/teachers"
-          className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] mb-8 hover:bg-gray-50 transition shadow-sm"
-        >
-          <ArrowLeft size={18} />
-          Back to all teachers
-        </Link>
+        <MotionWrapper direction="up" delay={0.1}>
+          <Link
+            to="/teachers"
+            className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] mb-8 hover:bg-gray-50 transition shadow-sm"
+          >
+            <ArrowLeft size={18} />
+            Back to all teachers
+          </Link>
+        </MotionWrapper>
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* LEFT COLUMN - Teacher Info */}
-          <div className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 h-fit">
+          <MotionWrapper direction="right" delay={0.2} className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 h-fit">
             <div className="flex flex-col items-center">
               <img
                 src={teacher.image}
@@ -140,12 +143,12 @@ export default function TeacherDetailsPage() {
                 </button>
               </div>
             </div>
-          </div>
+          </MotionWrapper>
 
           {/* RIGHT COLUMN - Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Video Section */}
-            <div className="relative rounded-3xl overflow-hidden h-[350px]">
+            <MotionWrapper direction="left" delay={0.3} className="relative rounded-3xl overflow-hidden h-[350px]">
               <img
                 src="https://images.unsplash.com/photo-1544717305-2782549b5136"
                 alt="Teaching"
@@ -156,10 +159,10 @@ export default function TeacherDetailsPage() {
                   <Play className="fill-green-600 text-green-600 ml-1" />
                 </button>
               </div>
-            </div>
+            </MotionWrapper>
 
             {/* About / Reviews / Availability Tabs */}
-            <div className="bg-white rounded-3xl p-8 shadow-sm">
+            <MotionWrapper direction="up" delay={0.4} className="bg-white rounded-3xl p-8 shadow-sm">
               <div className="flex border-b border-gray-200">
                 <button
                   className={`flex-1 font-medium py-4 transition ${activeTab === "about" ? "bg-gray-100 border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
@@ -182,295 +185,297 @@ export default function TeacherDetailsPage() {
               </div>
 
               <div className="mt-8">
-                {activeTab === "about" && (
-                  <div className="pt-2">
-                    <h2 className="text-[22px] font-semibold text-[#111111]">
-                      About Me
-                    </h2>
-                    <p className="text-[#6B7280] text-[15.5px] leading-[1.8] mt-4">
-                      Hi! I'm David, a full-stack developer with over 10 years
-                      of experience in the tech industry. I've worked at
-                      companies like Google and Microsoft, and I'm passionate
-                      about teaching others to code. I specialize in JavaScript,
-                      React, Node.js, and Python. My teaching style is hands-on
-                      and project-based - we'll build real applications together
-                      while learning fundamental concepts. Whether you're a
-                      complete beginner or looking to level up your skills, I'll
-                      create a personalized learning plan tailored to your goals
-                      and pace.
-                    </p>
-                    <ul className="space-y-4 mt-6 text-[#6B7280] text-[15.5px]">
-                      <li className="flex items-start gap-3">
-                        <span className="text-gray-400 mt-1.5 text-xs">●</span>
-                        <span>
-                          Project-based learning with real-world applications
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="text-gray-400 mt-1.5 text-xs">●</span>
-                        <span>
-                          Step-by-step explanations with visual diagrams
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="text-gray-400 mt-1.5 text-xs">●</span>
-                        <span>Code reviews and best practices feedback</span>
-                      </li>
-                    </ul>
-
-                    {/* Skills */}
-                    <div className="mt-10">
-                      <h2 className="text-[22px] font-semibold text-[#111111] mb-5">
-                        Teaching Skill
+                <MotionWrapper key={activeTab} direction="up" delay={0.1}>
+                  {activeTab === "about" && (
+                    <div className="pt-2">
+                      <h2 className="text-[22px] font-semibold text-[#111111]">
+                        About Me
                       </h2>
-                      <div className="grid md:grid-cols-2 gap-4">
-                        {[
-                          "JavaScript & ES6+",
-                          "React & Next.js",
-                          "Node.js & Express",
-                          "Python & Django",
-                          "Database Design (SQL & NoSQL)",
-                          "Git & Version Control",
-                          "API Development",
-                          "Algorithm & Data Structures",
-                        ].map((skill, index) => (
-                          <div
-                            key={index}
-                            className="bg-[#E9F0EC] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
-                          >
-                            <BadgeCheck
-                              size={20}
-                              strokeWidth={1.5}
-                              className="text-[#F59E0B]"
-                            />
-                            {skill}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                      <p className="text-[#6B7280] text-[15.5px] leading-[1.8] mt-4">
+                        Hi! I'm David, a full-stack developer with over 10 years
+                        of experience in the tech industry. I've worked at
+                        companies like Google and Microsoft, and I'm passionate
+                        about teaching others to code. I specialize in JavaScript,
+                        React, Node.js, and Python. My teaching style is hands-on
+                        and project-based - we'll build real applications together
+                        while learning fundamental concepts. Whether you're a
+                        complete beginner or looking to level up your skills, I'll
+                        create a personalized learning plan tailored to your goals
+                        and pace.
+                      </p>
+                      <ul className="space-y-4 mt-6 text-[#6B7280] text-[15.5px]">
+                        <li className="flex items-start gap-3">
+                          <span className="text-gray-400 mt-1.5 text-xs">●</span>
+                          <span>
+                            Project-based learning with real-world applications
+                          </span>
+                        </li>
+                        <li className="flex items-start gap-3">
+                          <span className="text-gray-400 mt-1.5 text-xs">●</span>
+                          <span>
+                            Step-by-step explanations with visual diagrams
+                          </span>
+                        </li>
+                        <li className="flex items-start gap-3">
+                          <span className="text-gray-400 mt-1.5 text-xs">●</span>
+                          <span>Code reviews and best practices feedback</span>
+                        </li>
+                      </ul>
 
-                    {/* Credentials & Experience */}
-                    <div className="mt-10">
-                      <h2 className="text-[22px] font-semibold text-[#111111] mb-5">
-                        Credentials & Experience
-                      </h2>
-                      <div className="space-y-3">
-                        {[
-                          "BS Computer Science, Stanford University",
-                          "MS Computer Science, Stanford University",
-                        ].map((cred, index) => (
-                          <div
-                            key={index}
-                            className="bg-[#EEF1F5] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
-                          >
-                            <GraduationCap
-                              size={20}
-                              strokeWidth={1.5}
-                              className="text-[#0B2117]"
-                            />
-                            {cred}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {activeTab === "reviews" && (
-                  <div className="pt-2">
-                    {/* Rating Summary Block */}
-                    <div className="bg-[#EAF1EC] rounded-[16px] px-10 py-8 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-10">
-                      <div className="flex flex-col items-center">
-                        <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">
-                          5
-                        </span>
-                        <div className="flex items-center gap-1 mb-2">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              size={22}
-                              className="fill-[#F59E0B] text-[#F59E0B]"
-                            />
+                      {/* Skills */}
+                      <div className="mt-10">
+                        <h2 className="text-[22px] font-semibold text-[#111111] mb-5">
+                          Teaching Skill
+                        </h2>
+                        <div className="grid md:grid-cols-2 gap-4">
+                          {[
+                            "JavaScript & ES6+",
+                            "React & Next.js",
+                            "Node.js & Express",
+                            "Python & Django",
+                            "Database Design (SQL & NoSQL)",
+                            "Git & Version Control",
+                            "API Development",
+                            "Algorithm & Data Structures",
+                          ].map((skill, index) => (
+                            <div
+                              key={index}
+                              className="bg-[#E9F0EC] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
+                            >
+                              <BadgeCheck
+                                size={20}
+                                strokeWidth={1.5}
+                                className="text-[#F59E0B]"
+                              />
+                              {skill}
+                            </div>
                           ))}
                         </div>
-                        <span className="text-[#4B5563] text-[15.5px]">
-                          850 reviews
-                        </span>
                       </div>
 
-                      <div className="flex-1 w-full max-w-[500px] flex flex-col gap-2.5 mt-2">
-                        {[
-                          { star: 5, count: 820, percent: 95 },
-                          { star: 4, count: 25, percent: 10 },
-                          { star: 3, count: 5, percent: 2 },
-                          { star: 2, count: 0, percent: 0 },
-                          { star: 1, count: 0, percent: 0 },
-                        ].map((row) => (
-                          <div
-                            key={row.star}
-                            className="flex items-center gap-4 w-full"
-                          >
-                            <div className="flex items-center gap-1.5 w-[36px] justify-end">
-                              <span className="text-[#4B5563] text-[15px] font-medium">
-                                {row.star}
-                              </span>
-                              <Star
-                                size={14}
-                                className="fill-[#F59E0B] text-[#F59E0B]"
+                      {/* Credentials & Experience */}
+                      <div className="mt-10">
+                        <h2 className="text-[22px] font-semibold text-[#111111] mb-5">
+                          Credentials & Experience
+                        </h2>
+                        <div className="space-y-3">
+                          {[
+                            "BS Computer Science, Stanford University",
+                            "MS Computer Science, Stanford University",
+                          ].map((cred, index) => (
+                            <div
+                              key={index}
+                              className="bg-[#EEF1F5] rounded-[8px] px-5 py-4 flex items-center gap-3 text-[#111111] text-[15.5px]"
+                            >
+                              <GraduationCap
+                                size={20}
+                                strokeWidth={1.5}
+                                className="text-[#0B2117]"
                               />
+                              {cred}
                             </div>
-                            <div className="flex-1 h-[6px] bg-[#E2E8F0] rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-[#F59E0B] rounded-full"
-                                style={{ width: `${row.percent}%` }}
-                              ></div>
-                            </div>
-                            <span className="text-[#4B5563] text-[15px] w-[36px] text-right">
-                              {row.count}
-                            </span>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     </div>
+                  )}
 
-                    {/* Reviews List */}
-                    <div className="mt-10 space-y-8">
-                      {[
-                        {
-                          name: "Sarah Johnson",
-                          img: "https://i.pravatar.cc/100?img=1",
-                          lessons: "24 lessons completed",
-                          date: "May 10, 2026",
-                          text: "David is an exceptional teacher! He breaks down complex concepts into easy-to-understand pieces. My coding skills have improved dramatically in just 2 months.",
-                        },
-                        {
-                          name: "Michael Torres",
-                          img: "https://i.pravatar.cc/100?img=11",
-                          lessons: "18 lessons completed",
-                          date: "May 5, 2026",
-                          text: "Best programming teacher on the platform. Very patient and knowledgeable. He helped me land my first developer job!",
-                        },
-                        {
-                          name: "Emily Chen",
-                          img: "https://i.pravatar.cc/100?img=5",
-                          lessons: "12 lessons completed",
-                          date: "April 28, 2026",
-                          text: "David explains everything clearly and provides great real-world examples. Highly recommend for anyone learning web development.",
-                        },
-                        {
-                          name: "James Wilson",
-                          img: "https://i.pravatar.cc/100?img=12",
-                          lessons: "30 lessons completed",
-                          date: "April 22, 2026",
-                          text: "Excellent teacher with deep knowledge of JavaScript and React. His project-based approach really helps concepts stick.",
-                        },
-                        {
-                          name: "Anna Martinez",
-                          img: "https://i.pravatar.cc/100?img=9",
-                          lessons: "8 lessons completed",
-                          date: "April 15, 2026",
-                          text: "Great teacher! Very professional and well-prepared for each lesson. The only minor issue is sometimes lessons run a bit over time.",
-                        },
-                      ].map((review, index) => (
-                        <div
-                          key={index}
-                          className="border-b border-gray-100 pb-8 last:border-0"
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex gap-4">
-                              <img
-                                src={review.img}
-                                alt={review.name}
-                                className="w-[52px] h-[52px] rounded-lg object-cover"
+                  {activeTab === "reviews" && (
+                    <div className="pt-2">
+                      {/* Rating Summary Block */}
+                      <div className="bg-[#EAF1EC] rounded-[16px] px-10 py-8 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-10">
+                        <div className="flex flex-col items-center">
+                          <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">
+                            5
+                          </span>
+                          <div className="flex items-center gap-1 mb-2">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                size={22}
+                                className="fill-[#F59E0B] text-[#F59E0B]"
                               />
-                              <div>
-                                <h3 className="font-semibold text-[#111111] text-[16px]">
-                                  {review.name}
-                                </h3>
-                                <p className="text-[#6B7280] text-[13.5px] mt-0.5">
-                                  {review.lessons}
+                            ))}
+                          </div>
+                          <span className="text-[#4B5563] text-[15.5px]">
+                            850 reviews
+                          </span>
+                        </div>
+
+                        <div className="flex-1 w-full max-w-[500px] flex flex-col gap-2.5 mt-2">
+                          {[
+                            { star: 5, count: 820, percent: 95 },
+                            { star: 4, count: 25, percent: 10 },
+                            { star: 3, count: 5, percent: 2 },
+                            { star: 2, count: 0, percent: 0 },
+                            { star: 1, count: 0, percent: 0 },
+                          ].map((row) => (
+                            <div
+                              key={row.star}
+                              className="flex items-center gap-4 w-full"
+                            >
+                              <div className="flex items-center gap-1.5 w-[36px] justify-end">
+                                <span className="text-[#4B5563] text-[15px] font-medium">
+                                  {row.star}
+                                </span>
+                                <Star
+                                  size={14}
+                                  className="fill-[#F59E0B] text-[#F59E0B]"
+                                />
+                              </div>
+                              <div className="flex-1 h-[6px] bg-[#E2E8F0] rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-[#F59E0B] rounded-full"
+                                  style={{ width: `${row.percent}%` }}
+                                ></div>
+                              </div>
+                              <span className="text-[#4B5563] text-[15px] w-[36px] text-right">
+                                {row.count}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Reviews List */}
+                      <div className="mt-10 space-y-8">
+                        {[
+                          {
+                            name: "Sarah Johnson",
+                            img: "https://i.pravatar.cc/100?img=1",
+                            lessons: "24 lessons completed",
+                            date: "May 10, 2026",
+                            text: "David is an exceptional teacher! He breaks down complex concepts into easy-to-understand pieces. My coding skills have improved dramatically in just 2 months.",
+                          },
+                          {
+                            name: "Michael Torres",
+                            img: "https://i.pravatar.cc/100?img=11",
+                            lessons: "18 lessons completed",
+                            date: "May 5, 2026",
+                            text: "Best programming teacher on the platform. Very patient and knowledgeable. He helped me land my first developer job!",
+                          },
+                          {
+                            name: "Emily Chen",
+                            img: "https://i.pravatar.cc/100?img=5",
+                            lessons: "12 lessons completed",
+                            date: "April 28, 2026",
+                            text: "David explains everything clearly and provides great real-world examples. Highly recommend for anyone learning web development.",
+                          },
+                          {
+                            name: "James Wilson",
+                            img: "https://i.pravatar.cc/100?img=12",
+                            lessons: "30 lessons completed",
+                            date: "April 22, 2026",
+                            text: "Excellent teacher with deep knowledge of JavaScript and React. His project-based approach really helps concepts stick.",
+                          },
+                          {
+                            name: "Anna Martinez",
+                            img: "https://i.pravatar.cc/100?img=9",
+                            lessons: "8 lessons completed",
+                            date: "April 15, 2026",
+                            text: "Great teacher! Very professional and well-prepared for each lesson. The only minor issue is sometimes lessons run a bit over time.",
+                          },
+                        ].map((review, index) => (
+                          <div
+                            key={index}
+                            className="border-b border-gray-100 pb-8 last:border-0"
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex gap-4">
+                                <img
+                                  src={review.img}
+                                  alt={review.name}
+                                  className="w-[52px] h-[52px] rounded-lg object-cover"
+                                />
+                                <div>
+                                  <h3 className="font-semibold text-[#111111] text-[16px]">
+                                    {review.name}
+                                  </h3>
+                                  <p className="text-[#6B7280] text-[13.5px] mt-0.5">
+                                    {review.lessons}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex flex-col items-end">
+                                <div className="flex gap-0.5">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      size={15}
+                                      className="fill-[#F59E0B] text-[#F59E0B]"
+                                    />
+                                  ))}
+                                </div>
+                                <p className="text-[#6B7280] text-[13px] mt-1">
+                                  {review.date}
                                 </p>
                               </div>
                             </div>
-                            <div className="flex flex-col items-end">
-                              <div className="flex gap-0.5">
-                                {[...Array(5)].map((_, i) => (
-                                  <Star
-                                    key={i}
-                                    size={15}
-                                    className="fill-[#F59E0B] text-[#F59E0B]"
-                                  />
-                                ))}
-                              </div>
-                              <p className="text-[#6B7280] text-[13px] mt-1">
-                                {review.date}
-                              </p>
-                            </div>
+                            <p className="text-[#6B7280] text-[15.5px] leading-[1.6] mt-4 max-w-[750px]">
+                              {review.text}
+                            </p>
                           </div>
-                          <p className="text-[#6B7280] text-[15.5px] leading-[1.6] mt-4 max-w-[750px]">
-                            {review.text}
-                          </p>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
+
+                      {/* Load More */}
+                      <button className="w-full mt-2 py-3.5 border border-gray-300 rounded-[12px] font-medium text-[#111111] hover:bg-gray-50 transition">
+                        Load more
+                      </button>
                     </div>
+                  )}
 
-                    {/* Load More */}
-                    <button className="w-full mt-2 py-3.5 border border-gray-300 rounded-[12px] font-medium text-[#111111] hover:bg-gray-50 transition">
-                      Load more
-                    </button>
-                  </div>
-                )}
-
-                {activeTab === "availability" && (
-                  <div className="pt-2">
-                    {/* Next Available Banner */}
-                    <div className="bg-[#F4FAEC] rounded-[16px] p-6 mb-8">
-                      <div className="flex items-center gap-2 text-[#0B2117] font-medium text-[15.5px]">
-                        <Calendar size={18} />
-                        Next Available
-                      </div>
-                      <div className="text-[#F59E0B] text-[20px] font-medium mt-1">
-                        Today at 3:00 PM
-                      </div>
-                    </div>
-
-                    {/* Typical Availability */}
-                    <h2 className="text-[20px] font-semibold text-[#111111] mb-5">
-                      Typical Availability
-                    </h2>
-
-                    <div className="space-y-4">
-                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">
-                          Timezone
+                  {activeTab === "availability" && (
+                    <div className="pt-2">
+                      {/* Next Available Banner */}
+                      <div className="bg-[#F4FAEC] rounded-[16px] p-6 mb-8">
+                        <div className="flex items-center gap-2 text-[#0B2117] font-medium text-[15.5px]">
+                          <Calendar size={18} />
+                          Next Available
                         </div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">
-                          PST (UTC-8)
+                        <div className="text-[#F59E0B] text-[20px] font-medium mt-1">
+                          Today at 3:00 PM
                         </div>
                       </div>
 
-                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">
-                          Monday - Friday
-                        </div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">
-                          9:00 AM - 9:00 PM
-                        </div>
-                      </div>
+                      {/* Typical Availability */}
+                      <h2 className="text-[20px] font-semibold text-[#111111] mb-5">
+                        Typical Availability
+                      </h2>
 
-                      <div className="bg-[#F3F4F6] rounded-[12px] p-5">
-                        <div className="text-[#111111] font-medium text-[15.5px]">
-                          Saturday - Sunday
+                      <div className="space-y-4">
+                        <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                          <div className="text-[#111111] font-medium text-[15.5px]">
+                            Timezone
+                          </div>
+                          <div className="text-[#6B7280] text-[15px] mt-1">
+                            PST (UTC-8)
+                          </div>
                         </div>
-                        <div className="text-[#6B7280] text-[15px] mt-1">
-                          10:00 AM - 6:00 PM
+
+                        <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                          <div className="text-[#111111] font-medium text-[15.5px]">
+                            Monday - Friday
+                          </div>
+                          <div className="text-[#6B7280] text-[15px] mt-1">
+                            9:00 AM - 9:00 PM
+                          </div>
+                        </div>
+
+                        <div className="bg-[#F3F4F6] rounded-[12px] p-5">
+                          <div className="text-[#111111] font-medium text-[15.5px]">
+                            Saturday - Sunday
+                          </div>
+                          <div className="text-[#6B7280] text-[15px] mt-1">
+                            10:00 AM - 6:00 PM
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </MotionWrapper>
               </div>
-            </div>
+            </MotionWrapper>
           </div>
         </div>
       </div>
