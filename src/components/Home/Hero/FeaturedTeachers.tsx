@@ -7,6 +7,7 @@ import {
   Star,
   BadgeCheck,
 } from "lucide-react";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 const FeaturedTeachers = () => {
   // Show only first 3 teachers as featured
@@ -14,17 +15,19 @@ const FeaturedTeachers = () => {
 
   return (
     <section className="bg-gray-50 py-16 px-4">
-      <div className="max-w-7xl mx-auto text-center mb-12">
+      <MotionWrapper direction="up" delay={0.1} className="max-w-7xl mx-auto text-center mb-12">
         <h2 className="text-4xl font-bold">Featured Teachers</h2>
         <p className="text-gray-500 mt-2">
           Explore our best teachers and book classes you want
         </p>
-      </div>
+      </MotionWrapper>
 
       <div className="grid lg:grid-cols-3 md:grid-cols-2 gap-8 max-w-7xl mx-auto">
-        {featuredTeachers.map((teacher) => (
-          <div
+        {featuredTeachers.map((teacher, index) => (
+          <MotionWrapper
             key={teacher.id}
+            direction="up"
+            delay={0.2 + index * 0.15}
             className="bg-white rounded-[32px] p-4 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300"
           >
             {/* Top Section: Image and Name/Desc */}
@@ -131,18 +134,18 @@ const FeaturedTeachers = () => {
                 </button>
               </Link>
             </div>
-          </div>
+          </MotionWrapper>
         ))}
       </div>
 
       {/* View All Teachers Button */}
-      <div className="text-center mt-12">
+      <MotionWrapper direction="up" delay={0.6} className="text-center mt-12">
         <Link to="/teachers">
           <button className="bg-[#0C211D] text-white px-8 py-3 rounded-[12px] hover:bg-[#071411] font-semibold transition">
             View All Teachers
           </button>
         </Link>
-      </div>
+      </MotionWrapper>
     </section>
   );
 };

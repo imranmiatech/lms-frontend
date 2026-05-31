@@ -1,5 +1,6 @@
 import clientImg from "@/assets/landingPage/testimonial/client.jpg";
 import { Star } from "lucide-react";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 const testimonials = [
   {
@@ -46,22 +47,22 @@ const QuoteIcon = () => (
 
 const TestimonialSection = () => {
   return (
-    <section className="bg-white py-24 px-6 relative z-10">
+    <section className="bg-white py-24 px-6 relative z-10 overflow-hidden">
       <div className="max-w-[1200px] mx-auto">
         {/* Heading */}
-        <div className="text-center mb-16 lg:mb-20">
+        <MotionWrapper direction="up" delay={0.1} className="text-center mb-16 lg:mb-20">
           <h2 className="text-[36px] md:text-[42px] font-bold text-[#061A14] tracking-wide">
             Client Success Stories
           </h2>
           <p className="text-gray-500 mt-3 text-[16px]">
             Hear from those who’ve experienced our craft firsthand
           </p>
-        </div>
+        </MotionWrapper>
 
         {/* Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
           {/* Left Card */}
-          <div className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+          <MotionWrapper direction="up" delay={0.2} className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
             <div>
               <div className="mb-4">
                 <QuoteIcon />
@@ -96,10 +97,10 @@ const TestimonialSection = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </MotionWrapper>
 
           {/* Center Featured Card */}
-          <div className="relative rounded-[32px] overflow-hidden shadow-xl h-[400px] flex group">
+          <MotionWrapper direction="up" delay={0.4} className="relative rounded-[32px] overflow-hidden shadow-xl h-[400px] flex group">
             <img
               src={testimonials[1].image}
               alt={testimonials[1].name}
@@ -118,10 +119,10 @@ const TestimonialSection = () => {
                 {testimonials[1].role}
               </p>
             </div>
-          </div>
+          </MotionWrapper>
 
           {/* Right Card */}
-          <div className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
+          <MotionWrapper direction="up" delay={0.6} className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
             <div>
               <div className="mb-4">
                 <QuoteIcon />
@@ -156,7 +157,7 @@ const TestimonialSection = () => {
                 </p>
               </div>
             </div>
-          </div>
+          </MotionWrapper>
         </div>
       </div>
     </section>

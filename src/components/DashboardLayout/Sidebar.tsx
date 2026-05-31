@@ -39,15 +39,12 @@ export default function Sidebar({
   return (
     <aside
       className={clsx(
-        "h-screen bg-white md:border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
-        collapsed
-          ? "w-[60px] md:w-[68px] lg:w-[72px]"
-          : "w-full md:w-[210px] lg:w-[240px]",
+        "h-screen bg-white md:border-r border-gray-100 flex flex-col sticky top-0 shrink-0 overflow-hidden transition-all duration-300 ease-in-out w-full",
         className,
       )}
     >
-      {/* Logo Area */}
-      <div className="h-[60px] md:h-[66px] lg:h-[72px] flex items-center justify-center px-3 md:px-4 shrink-0">
+      {/* Logo Area — no toggle button */}
+      <div className="h-[60px] md:h-[66px] lg:h-[72px] flex items-center justify-center px-3 md:px-4 shrink-0 mt-10">
         <div
           className={clsx(
             "transition-all duration-300 overflow-hidden flex items-center justify-center",

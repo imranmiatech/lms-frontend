@@ -28,7 +28,7 @@ export default function LessonCard({
 }: LessonCardProps) {
   return (
     <div
-      className={`rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-sm border border-gray-100 ${
+      className={`rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 shadow-sm border border-gray-100 ${
         cardClassName || "bg-white"
       }`}
     >
@@ -91,7 +91,7 @@ export default function LessonCard({
 
       {/* Right: Action Button */}
       {actionButton && (
-        <div className="w-full sm:w-auto mt-4 sm:mt-0 shrink-0 self-start sm:self-center">
+        <div className="w-full lg:w-auto mt-4 lg:mt-0 shrink-0 self-start sm:self-end lg:self-center">
           {actionButton}
         </div>
       )}
