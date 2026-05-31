@@ -45,8 +45,8 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
           <span>{profileData.location || "San Francisco, CA, USA"}</span>
         </div>
         <div className="flex items-center gap-1 mb-5">
-          <span className="text-yellow-400 text-[14px]">★★★★★</span>
-          <span className="text-[14px] font-bold text-gray-800">
+          <span className="text-[#EC8936] text-[14px]">★★★★★</span>
+          <span className="text-[14px] font-bold text-[#EC8936]">
             {profileData.rating || "4.8"}
           </span>
           <span className="text-[13px] text-gray-400">

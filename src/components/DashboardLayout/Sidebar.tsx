@@ -32,6 +32,10 @@ export default function Sidebar({
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Get "from" query param to determine which sidebar item should be active
+  const searchParams = new URLSearchParams(location.search);
+  const from = searchParams.get("from");
+
   return (
     <aside
       className={clsx(
@@ -42,7 +46,7 @@ export default function Sidebar({
         className,
       )}
     >
-      {/* Logo Area — no toggle button */}
+      {/* Logo Area */}
       <div className="h-[60px] md:h-[66px] lg:h-[72px] flex items-center justify-center px-3 md:px-4 shrink-0">
         <div
           className={clsx(
@@ -63,9 +67,23 @@ export default function Sidebar({
       {/* Navigation Links */}
       <nav className="flex-1 mt-10 px-2 md:px-3 py-3 md:py-4 space-y-1 md:space-y-2 overflow-y-auto overflow-x-hidden">
         {links.map((link) => {
-          const isActive =
-            location.pathname === link.path ||
-            location.pathname.startsWith(link.path + "/");
+          const isActive = (() => {
+            if (location.pathname === link.path) return true;
+            if (location.pathname.startsWith(link.path + "/")) return true;
+
+            // When on create-course page, check "from" param to highlight correct sidebar item
+            if (location.pathname.includes("create-course")) {
+              if (from === "dashboard" && link.path.includes("dashboard"))
+                return true;
+              if (
+                from === "private-lessons" &&
+                link.path.includes("private-lessons")
+              )
+                return true;
+            }
+
+            return false;
+          })();
 
           return (
             <Link
@@ -153,7 +171,7 @@ export default function Sidebar({
 
             <div className="flex items-center ml-1.5 md:ml-2 shrink-0">
               <div className="w-[1px] h-7 md:h-8 bg-gray-200 mr-1.5 md:mr-2" />
-              <button 
+              <button
                 onClick={() => navigate("/")}
                 className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
                 title="Logout"

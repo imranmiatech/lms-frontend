@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   LineChart,
   Line,
@@ -137,62 +138,71 @@ function StatCard({
   subColor,
 }: StatCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5">
-      <div className="flex items-center gap-3 mb-3">
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
         <div
-          className={`w-10 h-10 rounded-xl ${iconBg} flex items-center justify-center text-xl`}
+          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl ${iconBg} flex items-center justify-center text-sm sm:text-base md:text-xl`}
         >
           {icon}
         </div>
-        <span className="text-[14px] font-semibold text-gray-700">{label}</span>
+        <span className="text-[11px] sm:text-[13px] md:text-[14px] font-semibold text-gray-700 leading-none">
+          {label}
+        </span>
       </div>
-      <div className="text-[28px] font-bold text-gray-900">{value}</div>
-      <div className={`text-[13px] mt-1 ${subColor}`}>{subLabel}</div>
+      <div className="text-[20px] sm:text-[24px] md:text-[28px] font-bold text-gray-900 leading-tight">
+        {value}
+      </div>
+      <div
+        className={`text-[10px] sm:text-[12px] md:text-[13px] mt-0.5 sm:mt-1 font-medium ${subColor}`}
+      >
+        {subLabel}
+      </div>
     </div>
   );
 }
 
 function RevenueChart() {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5">
-      <div className="flex items-start justify-between mb-1">
-        <div>
-          <div className="text-[16px] font-bold text-gray-900">
-            Revenue Overview
-          </div>
-          <div className="text-[12px] text-gray-500">
-            Monthly earnings, Jan–Jun 2024
-          </div>
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
+      <div className="mb-4">
+        <div className="text-[14px] sm:text-[16px] font-bold text-gray-900">
+          Revenue Overview
         </div>
-        <span className="text-[13px] text-gray-500">Monthly</span>
+        <div className="text-[10px] sm:text-[12px] text-gray-500">
+          Monthly earnings, Jan–Jun 2024
+        </div>
       </div>
-      <ResponsiveContainer width="100%" height={180}>
+      <ResponsiveContainer width="100%" height={200}>
         <LineChart
           data={REVENUE_DATA}
-          margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+          margin={{ top: 5, right: 10, left: -25, bottom: 0 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="#F3F4F6"
+            vertical={false}
+          />
           <XAxis
             dataKey="month"
-            tick={{ fontSize: 12, fill: "#9CA3AF" }}
+            tick={{ fontSize: 10, fill: "#9CA3AF" }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fontSize: 12, fill: "#9CA3AF" }}
+            tick={{ fontSize: 10, fill: "#9CA3AF" }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v) => `$${v / 1000}k`}
           />
-          <Tooltip
-            formatter={(v: number) => [`$${v.toLocaleString()}`, "Revenue"]}
-          />
+          <Tooltip contentStyle={{ fontSize: "12px" }} />
           <Line
             type="monotone"
             dataKey="value"
             stroke="#F97316"
-            strokeWidth={2}
-            dot={{ r: 4, fill: "#F97316" }}
+            strokeWidth={2.5}
+            // ডটগুলো একদম ছোট করা হয়েছে (r: 2.5)
+            dot={{ r: 2.5, fill: "#000", strokeWidth: 0 }}
+            activeDot={{ r: 4, fill: "#000", strokeWidth: 0 }}
           />
         </LineChart>
       </ResponsiveContainer>
@@ -200,174 +210,29 @@ function RevenueChart() {
   );
 }
 
-function PaidStudentChart() {
-  return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col">
-      <div className="text-[16px] font-bold text-gray-900 mb-1">
-        Paid Student
-      </div>
-      <div className="flex items-center gap-4 text-[12px] text-gray-500 mb-2">
-        <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-yellow-400 inline-block" />{" "}
-          Group: 35%
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-blue-500 inline-block" />{" "}
-          Private: 35%
-        </span>
-      </div>
-      <div className="flex items-center justify-center flex-1 relative">
-        <PieChart width={160} height={160}>
-          <Pie
-            data={PIE_DATA}
-            cx={75}
-            cy={75}
-            innerRadius={52}
-            outerRadius={72}
-            dataKey="value"
-            startAngle={90}
-            endAngle={-270}
-          >
-            {PIE_DATA.map((_, i) => (
-              <Cell key={i} fill={PIE_COLORS[i]} />
-            ))}
-          </Pie>
-        </PieChart>
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[11px] text-gray-500">Total Student</span>
-          <span className="text-[24px] font-bold text-gray-900">120</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TransactionRow({
-  txn,
-  isLast,
-}: {
-  txn: Transaction;
-  isLast: boolean;
-}) {
-  return (
-    <tr
-      className={`hover:bg-gray-50 transition-colors ${!isLast ? "border-b border-gray-100" : ""}`}
-    >
-      <td className="px-5 py-4 text-[13px] text-gray-600">{txn.id}</td>
-      <td className="px-5 py-4">
-        <div className="flex items-center gap-3">
-          <img
-            src={txn.avatar}
-            alt={txn.name}
-            className="w-8 h-8 rounded-full object-cover shrink-0"
-          />
-          <div>
-            <div className="text-[13px] font-semibold text-gray-900">
-              {txn.name}
-            </div>
-            <div className="text-[11px] text-gray-500">{txn.email}</div>
-          </div>
-        </div>
-      </td>
-      <td className="px-5 py-4 text-[14px] font-medium text-gray-800">
-        {txn.amount}
-      </td>
-      <td className="px-5 py-4">
-        <span
-          className={`text-[12px] font-medium px-3 py-1 rounded-full ${TYPE_STYLE[txn.type]}`}
-        >
-          {txn.type}
-        </span>
-      </td>
-      <td className="px-5 py-4 text-[13px] text-gray-600">{txn.date}</td>
-      <td className="px-5 py-4">
-        <span className="text-[12px] font-medium px-3 py-1 rounded-full bg-green-50 text-green-600">
-          {txn.status}
-        </span>
-      </td>
-    </tr>
-  );
-}
-
-function TransactionTable() {
-  return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-      <table className="w-full">
-        <thead>
-          <tr className="bg-gray-50 border-b border-gray-200">
-            {[
-              "Transaction ID",
-              "Student Name",
-              "Amount",
-              "Type",
-              "Date",
-              "Status",
-            ].map((h) => (
-              <th
-                key={h}
-                className="text-left text-[13px] font-semibold text-gray-600 px-5 py-3.5"
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {TRANSACTIONS.map((t, i) => (
-            <TransactionRow
-              key={t.id}
-              txn={t}
-              isLast={i === TRANSACTIONS.length - 1}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Pagination() {
-  return (
-    <div className="flex items-center justify-between mt-5">
-      <span className="text-[13px] text-gray-500">
-        Showing 7 to 10 of 35 users
-      </span>
-      <div className="flex items-center gap-1.5">
-        <button className="px-3 py-1.5 rounded-lg border border-gray-200 text-[13px] text-gray-600 hover:bg-gray-50">
-          Previous
-        </button>
-        {[1, 2, 3].map((p) => (
-          <button
-            key={p}
-            className={`w-8 h-8 rounded-lg text-[13px] font-medium ${p === 1 ? "bg-[#1A3C34] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}
-          >
-            {p}
-          </button>
-        ))}
-        <button className="px-3 py-1.5 rounded-lg border border-gray-200 text-[13px] text-gray-600 hover:bg-gray-50">
-          Next
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // ─── Main Export ──────────────────────────────────────────────────────────────
 export default function EarningDashboard() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
+  const totalPages = Math.ceil(TRANSACTIONS.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentData = TRANSACTIONS.slice(startIndex, startIndex + itemsPerPage);
+
   return (
-    <div className="p-8 bg-[#F9FAFB] min-h-full">
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-[28px] font-bold text-gray-900">
+    <div className="p-3 sm:p-5 md:p-6 lg:p-8 bg-[#F9FAFB] min-h-full">
+      {/* Header - Responsive text based on device */}
+      <div className="mb-5 sm:mb-6">
+        <h1 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">
           Earnings & Payouts
         </h1>
-        <p className="text-[14px] text-gray-500 mt-1">
+        <p className="text-[11px] sm:text-[13px] md:text-[14px] text-gray-500 mt-0.5">
           Track your revenue and manage payouts
         </p>
       </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
+      {/* Stat Cards - Responsive Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6">
         <StatCard
           icon="💰"
           iconBg="bg-green-100"
@@ -394,17 +259,163 @@ export default function EarningDashboard() {
         />
       </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
         <div className="lg:col-span-2">
           <RevenueChart />
         </div>
-        <PaidStudentChart />
+        <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 flex flex-col items-center">
+          <h3 className="text-[14px] sm:text-[16px] font-bold text-gray-900 self-start mb-4">
+            Paid Student
+          </h3>
+          <div className="relative">
+            <PieChart
+              width={140}
+              height={140}
+              className="sm:w-[160px] sm:h-[160px]"
+            >
+              <Pie
+                data={PIE_DATA}
+                cx="50%"
+                cy="50%"
+                innerRadius={45}
+                outerRadius={65}
+                dataKey="value"
+                startAngle={90}
+                endAngle={-270}
+              >
+                {PIE_DATA.map((_, i) => (
+                  <Cell key={i} fill={PIE_COLORS[i]} />
+                ))}
+              </Pie>
+            </PieChart>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span className="text-[9px] sm:text-[10px] text-gray-400">
+                Total
+              </span>
+              <span className="text-base sm:text-xl font-bold">120</span>
+            </div>
+          </div>
+          <div className="flex gap-3 sm:gap-4 mt-4 text-[10px] sm:text-[12px] font-medium">
+            <span className="flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-orange-400" /> Group
+            </span>
+            <span className="flex items-center gap-1.5">
+              <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Private
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Transactions */}
-      <TransactionTable />
-      <Pagination />
+      {/* Transactions Table Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-4">
+        <div className="xl:col-span-4 w-full">
+          <div className="w-full overflow-x-auto bg-white rounded-xl shadow-sm border border-[#E3E3E4]">
+            <table className="min-w-[800px] w-full text-sm">
+              <thead className="border-b border-[#DBE0E5] bg-gray-50">
+                <tr>
+                  {[
+                    "Transaction ID",
+                    "Student Name",
+                    "Amount",
+                    "Type",
+                    "Date",
+                    "Status",
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className="text-left text-[11px] sm:text-[12px] md:text-[13px] font-semibold text-gray-500 px-4 sm:px-5 py-3 sm:py-4 uppercase tracking-wider"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {currentData.map((txn) => (
+                  <tr
+                    key={txn.id}
+                    className="hover:bg-gray-50/50 transition-colors"
+                  >
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-500">
+                      {txn.id}
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 sm:py-4">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <img
+                          src={txn.avatar}
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
+                          alt=""
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-gray-900 text-[11px] sm:text-[13px] truncate">
+                            {txn.name}
+                          </div>
+                          <div className="text-[9px] sm:text-[11px] text-gray-400 truncate">
+                            {txn.email}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 font-bold text-gray-900 text-[11px] sm:text-[13px]">
+                      {txn.amount}
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 sm:py-4">
+                      <span
+                        className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium ${TYPE_STYLE[txn.type]}`}
+                      >
+                        {txn.type}
+                      </span>
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-500">
+                      {txn.date}
+                    </td>
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-right sm:text-left">
+                      <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium bg-green-50 text-green-600">
+                        {txn.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Pagination - Optimized for Small Devices */}
+      <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1">
+        <span className="text-[10px] sm:text-[12px] md:text-[13px] text-gray-500 font-medium">
+          Showing {startIndex + 1}-
+          {Math.min(startIndex + itemsPerPage, TRANSACTIONS.length)} of{" "}
+          {TRANSACTIONS.length}
+        </span>
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            disabled={currentPage === 1}
+            onClick={() => setCurrentPage((p) => p - 1)}
+            className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
+          >
+            Prev
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              onClick={() => setCurrentPage(p)}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] sm:text-[12px] font-bold transition-all ${p === currentPage ? "bg-[#1A3C34] text-white shadow-md shadow-[#1A3C34]/20" : "border border-gray-200 text-gray-500 hover:bg-gray-50"}`}
+            >
+              {p}
+            </button>
+          ))}
+          <button
+            disabled={currentPage === totalPages}
+            onClick={() => setCurrentPage((p) => p + 1)}
+            className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

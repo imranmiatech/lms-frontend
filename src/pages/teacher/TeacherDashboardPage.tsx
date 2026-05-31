@@ -64,7 +64,9 @@ export default function TeacherDashboardPage() {
               </div>
             </div>
             <button
-              onClick={() => navigate("/teacher/create-course/basic-info")}
+              onClick={() =>
+                navigate("/teacher/create-course/basic-info?from=dashboard")
+              }
               className="flex items-center cursor-pointer gap-1.5 shrink-0 bg-[#1B2E2B] text-white px-3 py-2 text-[12px] sm:px-4 sm:py-2.5 sm:text-[13px] md:px-5 md:py-3 md:text-[14px] rounded-xl font-semibold hover:bg-[#243d39] transition-all duration-200 hover:scale-[1.03] active:scale-[0.97]"
             >
               Create Course <Plus size={14} className="sm:w-4 sm:h-4" />
@@ -102,7 +104,9 @@ export default function TeacherDashboardPage() {
             {/* Button - below the paragraph (outside the flex row) */}
             <div className="mt-3">
               <button
-                onClick={() => navigate("/teacher/create-course/basic-info")}
+                onClick={() =>
+                  navigate("/teacher/create-course/basic-info?from=dashboard")
+                }
                 className="flex items-center cursor-pointer gap-1.5 bg-[#1B2E2B] text-white px-4 py-2 text-[13px] sm:px-5 sm:py-2.5 sm:text-[14px] rounded-xl font-semibold hover:bg-[#243d39] transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] w-full sm:w-auto justify-center"
               >
                 Create Course <Plus size={14} className="sm:w-4 sm:h-4" />

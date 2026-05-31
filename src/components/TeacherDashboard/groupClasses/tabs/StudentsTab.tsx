@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { MessageSquare, Trash2 } from "lucide-react";
 
 interface Student {
@@ -69,72 +70,110 @@ const STUDENTS: Student[] = [
 ];
 
 export default function StudentsTab() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5; // ৫টির বেশি ডাটা থাকলে ২য় পেজে যাবে
+
+  // Pagination Logic
+  const totalPages = Math.ceil(STUDENTS.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const currentStudents = STUDENTS.slice(startIndex, startIndex + itemsPerPage);
+
+  const getPageNumbers = () => {
+    const pages = [];
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+    return pages;
+  };
+
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-      {/* Table Header */}
-      <div className="grid grid-cols-[1fr_180px_100px] bg-gray-50 border-b border-gray-200 px-6 py-3">
-        <span className="text-[13px] font-medium text-gray-500">
-          Student Name
-        </span>
-        <span className="text-[13px] font-medium text-gray-500">Enrolled</span>
-        <span className="text-[13px] font-medium text-gray-500">Action</span>
+    <div className="w-full">
+      {/* Table Box with Scrollbar */}
+      <div className="w-full overflow-x-auto bg-white rounded-2xl shadow-sm border border-gray-200">
+        <table className="min-w-[800px] w-full text-left border-collapse">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider">
+                Student Name
+              </th>
+              <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider">
+                Enrolled
+              </th>
+              <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider text-right">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {currentStudents.map((student) => (
+              <tr
+                key={student.id}
+                className="hover:bg-gray-50/50 transition-colors"
+              >
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={student.avatar}
+                      alt={student.name}
+                      className="w-10 h-10 rounded-full object-cover shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[14px] font-semibold text-gray-900 truncate">
+                        {student.name}
+                      </p>
+                      <p className="text-[12px] text-gray-400 truncate">
+                        {student.email}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td className="px-6 py-4">
+                  <p className="text-[14px] text-gray-700">
+                    {student.enrolledDate}
+                  </p>
+                  <p className="text-[12px] text-gray-400">
+                    {student.enrolledTime}
+                  </p>
+                </td>
+                <td className="px-6 py-4 text-right">
+                  <div className="flex items-center justify-end gap-3">
+                    <button className="text-[#60A5FA] hover:text-blue-600 transition-colors p-1.5 rounded-lg hover:bg-blue-50">
+                      <MessageSquare size={18} />
+                    </button>
+                    <button className="text-[#EF4444] hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-red-50">
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      {/* Table Rows */}
-      {STUDENTS.map((student, index) => (
-        <div
-          key={student.id}
-          className={`grid grid-cols-[1fr_180px_100px] items-center px-6 py-4 ${
-            index !== STUDENTS.length - 1 ? "border-b border-gray-100" : ""
-          }`}
-        >
-          {/* Student Info */}
-          <div className="flex items-center gap-3">
-            <img
-              src={student.avatar}
-              alt={student.name}
-              className="w-10 h-10 rounded-full object-cover shrink-0"
-            />
-            <div>
-              <p className="text-[14px] font-semibold text-gray-900">
-                {student.name}
-              </p>
-              <p className="text-[12px] text-gray-400">{student.email}</p>
-            </div>
-          </div>
-
-          {/* Enrolled Date */}
-          <div>
-            <p className="text-[14px] text-gray-700">{student.enrolledDate}</p>
-            <p className="text-[12px] text-gray-400">{student.enrolledTime}</p>
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center gap-3">
-            <button className="text-[#60A5FA] hover:text-blue-600 transition-colors">
-              <MessageSquare size={18} />
-            </button>
-            <button className="text-[#EF4444] hover:text-red-600 transition-colors">
-              <Trash2 size={18} />
-            </button>
-          </div>
-        </div>
-      ))}
-
-      {/* Pagination */}
-      <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
-        <span className="text-[13px] text-gray-500">
-          Showing 7 to 10 of 35 users
+      {/* Pagination (Box এর বাইরে) */}
+      <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1">
+        <span className="text-[12px] sm:text-[13px] text-gray-500">
+          Showing {startIndex + 1} to{" "}
+          {Math.min(startIndex + itemsPerPage, STUDENTS.length)} of{" "}
+          {STUDENTS.length} users
         </span>
-        <div className="flex items-center gap-2">
-          <button className="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
-            Previous
+
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Previous Button - Responsive size */}
+          <button
+            onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+            disabled={currentPage === 1}
+            className="border border-gray-200 rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-[13px] text-gray-600 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Prev
           </button>
-          {[1, 2, 3].map((page) => (
+
+          {/* Dynamic Page Numbers */}
+          {getPageNumbers().map((page) => (
             <button
               key={page}
-              className={`w-8 h-8 rounded-lg text-[13px] font-medium transition-colors ${
-                page === 1
+              onClick={() => setCurrentPage(page)}
+              className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg text-[11px] sm:text-[13px] font-medium transition-colors ${
+                page === currentPage
                   ? "bg-[#1A3C34] text-white"
                   : "border border-gray-200 text-gray-600 hover:bg-gray-50"
               }`}
@@ -142,7 +181,15 @@ export default function StudentsTab() {
               {page}
             </button>
           ))}
-          <button className="border border-gray-200 rounded-lg px-3 py-1.5 text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
+
+          {/* Next Button - Responsive size */}
+          <button
+            onClick={() =>
+              setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+            className="border border-gray-200 rounded-lg px-2 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-[13px] text-gray-600 font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Next
           </button>
         </div>

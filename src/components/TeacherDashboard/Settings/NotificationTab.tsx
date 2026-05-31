@@ -56,7 +56,7 @@ function Toggle({
   return (
     <button
       onClick={onChange}
-      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 focus:outline-none ${
+      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-300 focus:outline-none cursor-pointer ${
         enabled ? "bg-orange-400" : "bg-gray-200"
       }`}
     >
@@ -82,19 +82,26 @@ export default function NotificationTab() {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6">
-      <h2 className="text-[18px] font-bold text-gray-900 mb-1">Notification</h2>
-      <p className="text-[14px] text-gray-400 mb-6">
+      <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-1">
+        Notification
+      </h2>
+      <p className="text-[12px] md:text-[14px] text-gray-400 mb-6">
         Manage notification and preferences
       </p>
 
       <div className="divide-y divide-gray-100">
         {notifications.map((item) => (
-          <div key={item.id} className="flex items-center justify-between py-5">
+          <div
+            key={item.id}
+            className="flex items-center justify-between py-4 md:py-5"
+          >
             <div>
-              <p className="text-[15px] font-medium text-gray-800 mb-0.5">
+              <p className="text-[13px] md:text-[15px] font-medium text-gray-800 mb-0.5">
                 {item.title}
               </p>
-              <p className="text-[13px] text-gray-400">{item.description}</p>
+              <p className="text-[11px] md:text-[13px] text-gray-400">
+                {item.description}
+              </p>
             </div>
             <Toggle enabled={item.enabled} onChange={() => toggle(item.id)} />
           </div>

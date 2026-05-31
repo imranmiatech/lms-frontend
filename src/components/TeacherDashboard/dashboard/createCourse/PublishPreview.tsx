@@ -1,5 +1,5 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react"; // useState যোগ করা হয়েছে
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   CheckCircle2,
   BookOpen,
@@ -9,6 +9,7 @@ import {
   Globe,
   ArrowLeft,
   ArrowRight,
+  PartyPopper, // নতুন আইকন
 } from "lucide-react";
 
 const BENEFITS_LEFT = [
@@ -24,6 +25,10 @@ const BENEFITS_RIGHT = [
 
 const PublishPreview: React.FC = () => {
   const navigate = useNavigate();
+  const { search } = useLocation();
+
+  // Modal এর জন্য state
+  const [isPublished, setIsPublished] = useState(false);
 
   const detailRows = [
     {
@@ -103,12 +108,10 @@ const PublishPreview: React.FC = () => {
                 key={i}
                 className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
-                {/* Label */}
                 <div className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-700 shrink-0">
                   {row.icon}
                   <span>{row.label}</span>
                 </div>
-                {/* Value */}
                 <span className="text-xs sm:text-sm font-medium text-gray-900 sm:text-right pl-5 sm:pl-0 leading-snug">
                   {row.value}
                 </span>
@@ -116,7 +119,7 @@ const PublishPreview: React.FC = () => {
             ))}
           </div>
 
-          {/* Benefits — always stacked on small, 2 col on md+ */}
+          {/* Benefits */}
           <div className="border-t border-gray-100 pt-4 flex flex-col md:grid md:grid-cols-2 gap-x-6 gap-y-2">
             <div className="flex flex-col gap-2">
               {BENEFITS_LEFT.map((b, i) => (
@@ -145,13 +148,15 @@ const PublishPreview: React.FC = () => {
       {/* Nav buttons */}
       <div className="flex items-center justify-between mt-4 sm:mt-6 gap-3">
         <button
-          onClick={() => navigate("/teacher/create-course/pricing-capacity")}
+          onClick={() =>
+            navigate("/teacher/create-course/pricing-capacity" + search)
+          }
           className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Previous
         </button>
         <button
-          onClick={() => alert("Course published!")}
+          onClick={() => setIsPublished(true)} // Modal ওপেন করবে
           className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
@@ -159,6 +164,43 @@ const PublishPreview: React.FC = () => {
           <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         </button>
       </div>
+
+      {/* --- SUCCESS MODAL --- */}
+      {isPublished && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-300">
+          <div className="bg-white rounded-3xl p-6 sm:p-10 max-w-sm w-full shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-300">
+            <div className="w-20 h-20 rounded-full bg-orange-100 flex items-center justify-center mb-6">
+              <PartyPopper className="w-10 h-10 text-orange-600" />
+            </div>
+
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              Congratulations!
+            </h3>
+            <p className="text-gray-600 text-sm sm:text-base mb-8">
+              Your course has been successfully published. It's now visible to
+              students worldwide!
+            </p>
+
+            <div className="flex flex-col w-full gap-3">
+              <button
+                onClick={() => navigate("/teacher/dashboard")}
+                className="w-full py-3 rounded-xl text-white font-semibold transition-transform active:scale-95"
+                style={{
+                  background: "linear-gradient(135deg, #0E3128, #185D4B)",
+                }}
+              >
+                Go to Dashboard
+              </button>
+              <button
+                onClick={() => setIsPublished(false)}
+                className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

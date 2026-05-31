@@ -9,72 +9,70 @@ export default function PaymentBillingTab() {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6">
-      <h2 className="text-[18px] font-bold text-gray-900 mb-6">
+      <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-6">
         Billing & Information
       </h2>
 
       <div className="space-y-5">
         <div>
-          <label className="block text-[14px] font-medium text-gray-500 mb-1.5">
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
             Payment method
           </label>
           <div className="border-b border-gray-200 py-3">
-            <p className="text-[14px] text-gray-700">{paymentMethod}</p>
+            <p className="text-[13px] md:text-[14px] text-gray-700">
+              {paymentMethod}
+            </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-[14px] font-medium text-gray-500 mb-1.5">
-              Legal Name
-            </label>
-            <input
-              type="text"
-              value={legalName}
-              onChange={(e) => setLegalName(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-            />
-          </div>
-          <div>
-            <label className="block text-[14px] font-medium text-gray-500 mb-1.5">
-              Bank Name
-            </label>
-            <input
-              type="text"
-              value={bankName}
-              onChange={(e) => setBankName(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-            />
-          </div>
+          {[
+            ["Legal Name", legalName, setLegalName],
+            ["Bank Name", bankName, setBankName],
+          ].map(([label, val, setter]) => (
+            <div key={label as string}>
+              <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
+                {label as string}
+              </label>
+              <input
+                type="text"
+                value={val as string}
+                onChange={(e) =>
+                  (setter as React.Dispatch<React.SetStateAction<string>>)(
+                    e.target.value,
+                  )
+                }
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+              />
+            </div>
+          ))}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div>
-            <label className="block text-[14px] font-medium text-gray-500 mb-1.5">
-              Banking/ Account number
-            </label>
-            <input
-              type="text"
-              value={accountNumber}
-              onChange={(e) => setAccountNumber(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-            />
-          </div>
-          <div>
-            <label className="block text-[14px] font-medium text-gray-500 mb-1.5">
-              Routing Number
-            </label>
-            <input
-              type="text"
-              value={routingNumber}
-              onChange={(e) => setRoutingNumber(e.target.value)}
-              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-            />
-          </div>
+          {[
+            ["Banking/ Account number", accountNumber, setAccountNumber],
+            ["Routing Number", routingNumber, setRoutingNumber],
+          ].map(([label, val, setter]) => (
+            <div key={label as string}>
+              <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
+                {label as string}
+              </label>
+              <input
+                type="text"
+                value={val as string}
+                onChange={(e) =>
+                  (setter as React.Dispatch<React.SetStateAction<string>>)(
+                    e.target.value,
+                  )
+                }
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+              />
+            </div>
+          ))}
         </div>
 
         <div className="pt-2">
-          <button className="bg-gray-800 hover:bg-gray-700 text-white px-7 py-3 rounded-xl text-[14px] font-semibold transition-colors">
+          <button className="bg-gray-800 hover:bg-gray-700 text-white px-7 py-3 rounded-xl text-[13px] md:text-[14px] font-semibold transition-colors cursor-pointer">
             Save bank account
           </button>
         </div>

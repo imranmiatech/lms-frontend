@@ -25,7 +25,7 @@ export default function UploadResourceModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/80" onClick={onClose} />
 
       {/* Modal */}
       <div className="relative z-10 bg-white rounded-2xl shadow-2xl w-full max-w-[480px] mx-4 p-6">

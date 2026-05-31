@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 interface StepNavButtonsProps {
@@ -16,15 +16,16 @@ const StepNavButtons: React.FC<StepNavButtonsProps> = ({
   onNext,
 }) => {
   const navigate = useNavigate();
+  const { search } = useLocation();
 
   return (
-    <div className="flex items-center justify-between mt-6">
+    <div className="flex items-center justify-between mt-4 sm:mt-6">
       {prevPath ? (
         <button
-          onClick={() => navigate(prevPath)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          onClick={() => navigate(prevPath + search)}
+          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" /> Previous
+          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Previous
         </button>
       ) : (
         <div />
@@ -33,11 +34,11 @@ const StepNavButtons: React.FC<StepNavButtonsProps> = ({
       <button
         onClick={() => {
           onNext?.();
-          navigate(nextPath);
+          navigate(nextPath + search);
         }}
-        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-colors"
+        className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors"
       >
-        {nextLabel} <ArrowRight className="w-4 h-4" />
+        {nextLabel} <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </button>
     </div>
   );
