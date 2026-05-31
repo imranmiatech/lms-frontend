@@ -6,20 +6,21 @@ import qualityVerification from "@/assets/daanklerk/photo/qualityVerification.sv
 import smater1 from "@/assets/daanklerk/photo/smater1.png";
 import smater2 from "@/assets/daanklerk/photo/smatter2.svg";
 import smater3 from "@/assets/daanklerk/photo/smatter3.svg";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 export default function LiveLearningFeatures() {
   return (
     <div className="bg-white px-6 py-20 relative overflow-hidden">
       <div className="max-w-[1200px] mx-auto">
-        {/* Header (Kept for context, but layout below is exact to UI) */}
-        <div className="text-center mb-16">
+        {/* Header */}
+        <MotionWrapper direction="up" delay={0.1} className="text-center mb-16">
           <h2 className="text-[36px] md:text-[42px] font-bold text-[#061A14] tracking-wide mb-3">
             Live Learning Features
           </h2>
           <p className="text-gray-500 text-[16px]">
             Get started in four simple steps
           </p>
-        </div>
+        </MotionWrapper>
 
         {/* Features Layout - Asymmetric Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -30,7 +31,7 @@ export default function LiveLearningFeatures() {
             {/* Top Row of Left Block */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
               {/* Private Lessons */}
-              <div className="bg-[#EAF0EB] rounded-[32px] p-8 pb-4 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
+              <MotionWrapper direction="up" delay={0.2} className="bg-[#EAF0EB] rounded-[32px] p-8 pb-4 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
                 <div>
                   <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
                     Private Lessons
@@ -46,10 +47,10 @@ export default function LiveLearningFeatures() {
                     className="w-full h-auto object-cover"
                   />
                 </div>
-              </div>
+              </MotionWrapper>
 
               {/* Group Classes */}
-              <div className="bg-[#EAF0EB] rounded-[32px] p-8 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
+              <MotionWrapper direction="up" delay={0.3} className="bg-[#EAF0EB] rounded-[32px] p-8 flex flex-col justify-between shadow-sm overflow-hidden min-h-[380px]">
                 <div>
                   <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
                     Group Classes
@@ -65,11 +66,11 @@ export default function LiveLearningFeatures() {
                     className="w-full h-auto object-contain scale-[1.1]"
                   />
                 </div>
-              </div>
+              </MotionWrapper>
             </div>
 
             {/* Bottom Row of Left Block - Smarter Education */}
-            <div className="bg-[#DEE9E0] rounded-[32px] p-8 lg:p-10 shadow-sm flex flex-col md:flex-row items-center justify-between overflow-hidden relative h-[320px]">
+            <MotionWrapper direction="up" delay={0.4} className="bg-[#DEE9E0] rounded-[32px] p-8 lg:p-10 shadow-sm flex flex-col md:flex-row items-center justify-between overflow-hidden relative h-[320px]">
               <div className="w-full md:w-1/2 relative z-10 flex flex-col h-full justify-center">
                 <h3 className="text-[26px] lg:text-[28px] font-semibold text-[#0B2117] leading-tight mb-3 lg:max-w-xs">
                   Smarter Education With Messaging
@@ -96,7 +97,7 @@ export default function LiveLearningFeatures() {
                   <img src={smater3} alt="student 3" className="w-[150px] md:w-[170px] h-auto object-contain transform rotate-[12deg] translate-y-12 z-30 drop-shadow-xl" />
                 </div>
               </div>
-            </div>
+            </MotionWrapper>
 
           </div>
 
@@ -104,7 +105,7 @@ export default function LiveLearningFeatures() {
           <div className="flex flex-col gap-6">
             
             {/* Flexible Scheduling (Tall Card) */}
-            <div className="bg-[#EAF0EB] rounded-[32px] relative flex flex-col shadow-sm overflow-hidden flex-1 min-h-[480px]">
+            <MotionWrapper direction="left" delay={0.5} className="bg-[#EAF0EB] rounded-[32px] relative flex flex-col shadow-sm overflow-hidden flex-1 min-h-[480px]">
               {/* Full Blurry Background Image */}
               <img
                 src={flexibleScheduleBackground}
@@ -132,10 +133,10 @@ export default function LiveLearningFeatures() {
                   />
                 </div>
               </div>
-            </div>
+            </MotionWrapper>
 
             {/* Quality Verified (Short Card) */}
-            <div className="bg-[#EAF0EB] rounded-[32px] p-8 shadow-sm relative overflow-hidden flex flex-col justify-between h-[220px]">
+            <MotionWrapper direction="left" delay={0.6} className="bg-[#EAF0EB] rounded-[32px] p-8 shadow-sm relative overflow-hidden flex flex-col justify-between h-[220px]">
               <div className="relative z-10">
                 <h3 className="text-[24px] font-semibold text-[#0B2117] leading-tight mb-2">
                   Quality Verified
@@ -152,7 +153,7 @@ export default function LiveLearningFeatures() {
                   className="w-[160px] h-auto object-contain drop-shadow-md"
                 />
               </div>
-            </div>
+            </MotionWrapper>
 
           </div>
 

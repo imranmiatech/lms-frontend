@@ -2,18 +2,19 @@ import bannerImg from "@/assets/landingPage/heroSection/bannerimg.png";
 import heroBg from "@/assets/landingPage/heroSection/herobg.png";
 import { Link } from "react-router-dom";
 import { Users, Star, MonitorPlay } from "lucide-react";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 export default function HeroSection() {
   return (
     <div 
-      className="text-white pt-32 lg:pt-40 pb-20 bg-cover bg-center bg-no-repeat"
+      className="text-white pt-32 lg:pt-40 pb-20 bg-cover bg-center bg-no-repeat overflow-hidden"
       style={{ backgroundImage: `url(${heroBg})` }}
     >
       <div className="max-w-[1200px] mx-auto px-6 md:px-10 xl:px-0">
         <div className="grid lg:grid-cols-2 items-center gap-16 lg:gap-20">
           
           {/* LEFT SIDE */}
-          <div className="space-y-8">
+          <MotionWrapper direction="up" delay={0.1} className="space-y-8">
             <h1 className="text-4xl md:text-[56px] font-bold leading-[1.1] text-white tracking-tight">
               Learn Live From <br /> Real Experts
             </h1>
@@ -89,20 +90,22 @@ export default function HeroSection() {
               </div>
 
             </div>
-          </div>
+          </MotionWrapper>
 
           {/* RIGHT SIDE */}
           <div className="relative flex justify-center lg:justify-end mt-16 lg:mt-0">
             <div className="relative inline-block">
               {/* Main Image */}
-              <img
-                src={bannerImg}
-                alt="Expert Teacher"
-                className="rounded-[40px] w-[500px] lg:w-[540px] xl:w-[600px] h-[500px] lg:h-[580px] object-cover"
-              />
+              <MotionWrapper direction="left" delay={0.2}>
+                <img
+                  src={bannerImg}
+                  alt="Expert Teacher"
+                  className="rounded-[40px] w-[500px] lg:w-[540px] xl:w-[600px] h-[500px] lg:h-[580px] object-cover"
+                />
+              </MotionWrapper>
 
               {/* Floating Card 1: 100+ Expert Teachers */}
-              <div className="absolute top-[10%] -right-4 lg:-right-20 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper direction="up" delay={0.4} className="absolute top-[10%] -right-4 lg:-right-20 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <Users size={20} className="text-[#CCFF00]" />
                 </div>
@@ -114,10 +117,10 @@ export default function HeroSection() {
                     Expert Teachers
                   </span>
                 </div>
-              </div>
+              </MotionWrapper>
 
               {/* Floating Card 2: 98% Success Rate */}
-              <div className="absolute top-[60%] -left-6 lg:-left-24 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper direction="right" delay={0.6} className="absolute top-[60%] -left-6 lg:-left-24 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <Star size={20} className="text-[#CCFF00]" />
                 </div>
@@ -129,10 +132,10 @@ export default function HeroSection() {
                     Success Rate
                   </span>
                 </div>
-              </div>
+              </MotionWrapper>
 
               {/* Floating Card 3: 12+ Active live class */}
-              <div className="absolute bottom-8 right-2 lg:right-[-20px] bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper direction="up" delay={0.8} className="absolute bottom-8 right-2 lg:right-[-20px] bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <MonitorPlay size={20} className="text-[#CCFF00]" />
                 </div>
@@ -144,7 +147,7 @@ export default function HeroSection() {
                     Active live class
                   </span>
                 </div>
-              </div>
+              </MotionWrapper>
             </div>
           </div>
         </div>
