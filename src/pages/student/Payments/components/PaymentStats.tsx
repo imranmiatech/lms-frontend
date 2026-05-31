@@ -37,17 +37,17 @@ export default function PaymentStats() {
         >
           <div className="flex items-center gap-3 sm:gap-4">
             <div
-              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center ${stat.iconBg}`}
+              className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl flex items-center justify-center ${stat.iconBg}`}
             >
               {stat.icon}
             </div>
-            <span className="text-[15px] sm:text-2xl font-medium text-[#111827]">
+            <span className="text-[15px] sm:text-[18px] font-medium text-[#111827]">
               {stat.title}
             </span>
           </div>
 
           <div>
-            <h3 className="text-[26px] sm:text-[32px] font-semibold text-[#374151] mb-1 leading-none">
+            <h3 className="text-[24px] sm:text-[28px] lg:text-[32px] font-semibold text-[#374151] mb-1 leading-none truncate">
               {stat.value}
             </h3>
             <p
