@@ -116,8 +116,7 @@ export default function GroupClassesList() {
 
   return (
     <div className="p-4 sm:p-6 md:p-8 bg-[#F9FAFB] min-h-full">
-      {/* Page Header */}
-      <div className="flex items-start justify-between mb-5 sm:mb-6 gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-5 sm:mb-6 gap-3">
         <div>
           <h1 className="text-[20px] sm:text-[24px] md:text-[28px] font-bold text-gray-900">
             Group Classes
@@ -131,8 +130,8 @@ export default function GroupClassesList() {
         </button>
       </div>
 
-      {/* Search + Filter */}
-      <div className="flex items-center gap-2 sm:gap-3 mb-5 sm:mb-6">
+      {/* ✅ 100% ফোর্স করা - সব ডিভাইসেই বাটন নিচে থাকবে */}
+      <div className="flex flex-col w-full gap-2 sm:gap-3 mb-5 sm:mb-6">
         <div className="flex-1 flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5">
           <Search size={16} className="text-gray-400 shrink-0" />
           <input
@@ -143,17 +142,37 @@ export default function GroupClassesList() {
             className="flex-1 text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
           />
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 justify-center md:justify-start">
           All Status <ChevronDown size={14} className="text-gray-500" />
         </div>
       </div>
 
-      {/* Cards — lg: 3col, md: 2col, below md: 1col */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="course-grid gap-4 sm:gap-5">
         {filtered.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}
       </div>
+
+      <style>{`
+        .course-grid {
+          display: grid;
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        
+        /* 1000px - 1299px: 2 কলাম */
+        @media (min-width: 1000px) and (max-width: 1299px) {
+          .course-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+        
+        /* 1300px+: 3 কলাম */
+        @media (min-width: 1300px) {
+          .course-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+        }
+      `}</style>
     </div>
   );
 }
