@@ -108,16 +108,16 @@ const Footer = () => {
               Stay up to date
             </h4>
             
-            <form className="relative bg-white rounded-[8px] p-1.5 flex items-center shadow-sm max-w-[360px] mb-10 border border-gray-200">
+            <form className="relative bg-white rounded-[8px] p-1.5 flex items-center shadow-sm w-full max-w-[360px] mb-10 border border-gray-200">
               <input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1 bg-transparent border-none outline-none px-3 text-[#111111] text-[14px] placeholder:text-[#9CA3AF]"
+                className="flex-1 min-w-0 bg-transparent border-none outline-none px-2 sm:px-3 text-[#111111] text-[14px] placeholder:text-[#9CA3AF]"
                 required
               />
               <button
                 type="submit"
-                className="bg-[#0B231B] hover:bg-[#0A261D] text-white text-[14px] font-medium px-6 py-2 rounded-[6px] transition-colors"
+                className="bg-[#0B231B] hover:bg-[#0A261D] text-white text-[14px] font-medium px-4 sm:px-6 py-2 rounded-[6px] transition-colors shrink-0"
               >
                 Subscribe
               </button>
