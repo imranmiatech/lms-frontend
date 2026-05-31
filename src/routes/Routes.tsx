@@ -50,6 +50,8 @@ import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
 import ManageCoursePage from "../pages/teacher/ManageCoursePage";
 
+import TeacherProfileSetup from "@/pages/TeacherProfileSetup/TeacherProfileSetup";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -58,6 +60,10 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "/login", element: <Login /> },
       { path: "/signup", element: <Signup /> },
+      {
+        path: "/teacher-setup",
+        element: <TeacherProfileSetup />,
+      },
       {
         // path: "/",
         index: true,

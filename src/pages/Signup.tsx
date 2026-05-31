@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import brandLogo from "@/assets/brand_logo.png";
 import createAccountImg from "@/assets/auth/registration/createAccountImg.png";
 import { GraduationCap, Presentation, EyeOff, Eye } from "lucide-react";
 
 const Signup = () => {
+  const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedRole, setSelectedRole] = useState<"student" | "teacher" | null>(null);
   
@@ -15,6 +16,16 @@ const Signup = () => {
   const handleContinue = () => {
     if (selectedRole) {
       setStep(2);
+    }
+  };
+
+  const handleCreateAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedRole === "teacher") {
+      navigate("/teacher-setup");
+    } else {
+      // Proceed with student logic
+      console.log("Student account created successfully");
     }
   };
 
@@ -129,7 +140,7 @@ const Signup = () => {
             Create account
           </h2>
 
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form className="space-y-5" onSubmit={handleCreateAccount}>
             
             <div className="space-y-2">
               <label className="text-[15px] text-[#111111]">
