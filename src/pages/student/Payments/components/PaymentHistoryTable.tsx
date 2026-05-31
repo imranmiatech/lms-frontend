@@ -1,52 +1,26 @@
+import { useState } from "react";
 import { CloudDownload } from "lucide-react";
 import Pagination from "./Pagination";
 import { downloadDummyPDF } from "@/utils/dummyDownload";
 
 export default function PaymentHistoryTable() {
-  const tableData = [
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Black, Marvin",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Flores, Juanita",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Miles, Esther",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Henry, Arthur",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Cooper, Kristin",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-    {
-      invoice: "INV-2023-1245",
-      method: { type: "visa", card: "**** **** **** 4025" },
-      teacher: "Nguyen, Shane",
-      amount: "$25.00",
-      date: "December 15, 2024",
-    },
-  ];
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+
+  // Generate 25 dummy items for testing pagination
+  const allTableData = Array.from({ length: 25 }, (_, i) => ({
+    invoice: `INV-2023-${1245 + i}`,
+    method: { type: "visa", card: `**** **** **** ${4025 + (i % 10)}` },
+    teacher: ["Black, Marvin", "Flores, Juanita", "Miles, Esther", "Henry, Arthur", "Cooper, Kristin", "Nguyen, Shane"][i % 6],
+    amount: `$${(25 + (i % 5) * 5)}.00`,
+    date: `December ${15 - (i % 10)}, 2024`,
+  }));
+
+  const totalPages = Math.ceil(allTableData.length / itemsPerPage);
+  const currentTableData = allTableData.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   return (
     <>
@@ -62,12 +36,12 @@ export default function PaymentHistoryTable() {
               "Braens Live Learning - Invoices Summary",
               `Downloaded on ${new Date().toLocaleDateString()}`,
               {
-                "Total Transactions": `${tableData.length}`,
-                "Total Amount Paid": `$${tableData.reduce((acc, row) => acc + parseFloat(row.amount.replace("$", "")), 0).toFixed(2)}`,
+                "Total Transactions": `${allTableData.length}`,
+                "Total Amount Paid": `$${allTableData.reduce((acc, row) => acc + parseFloat(row.amount.replace("$", "")), 0).toFixed(2)}`,
                 "Status": "All Transactions Successful"
               }
             )}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 border border-gray-300 rounded-lg text-[13px] sm:text-[14px] text-[#374151] font-medium hover:bg-gray-50 transition-colors"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 border border-gray-300 rounded-lg text-[13px] sm:text-[14px] text-[#374151] font-medium hover:bg-gray-50 transition-colors cursor-pointer"
           >
             Download All
           </button>
@@ -85,7 +59,7 @@ export default function PaymentHistoryTable() {
                 Payment Method
               </div>
               <div className="text-[13px] font-medium text-[#6B7280]">
-                Teaacher
+                Teacher
               </div>
               <div className="text-[13px] font-medium text-[#6B7280]">
                 Amount
@@ -96,7 +70,7 @@ export default function PaymentHistoryTable() {
 
             {/* Table Rows */}
             <div className="flex flex-col">
-              {tableData.map((row, index) => (
+              {currentTableData.map((row, index) => (
                 <div
                   key={index}
                   className="grid grid-cols-6 gap-4 px-6 py-5 items-center border-b border-gray-100 hover:bg-gray-50 transition-colors bg-white"
@@ -140,7 +114,7 @@ export default function PaymentHistoryTable() {
                           "Status": "Paid"
                         }
                       )}
-                      className="text-[#F97316] hover:bg-[#FFF7ED] p-2 rounded-lg transition-colors"
+                      className="text-[#F97316] hover:bg-[#FFF7ED] p-2 rounded-lg transition-colors cursor-pointer"
                       title="Download Invoice"
                     >
                       <CloudDownload size={20} strokeWidth={2} />
@@ -155,7 +129,13 @@ export default function PaymentHistoryTable() {
 
       {/* Pagination Footer */}
       <div className="mt-4">
-        <Pagination />
+        <Pagination 
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={allTableData.length}
+          itemsPerPage={itemsPerPage}
+        />
       </div>
     </>
   );
