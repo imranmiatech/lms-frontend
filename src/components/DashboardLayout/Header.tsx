@@ -18,7 +18,6 @@ export interface HeaderProps {
   };
   links: SidebarLink[];
   themeClass?: string;
-  onMenuClick?: () => void;
 }
 
 function toReadableLabel(segment: string): string {
@@ -60,7 +59,6 @@ export default function Header({
   user,
   links,
   themeClass = "theme-student",
-  onMenuClick, 
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const breadcrumb = useBreadcrumb(links);

@@ -149,7 +149,6 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
           title={getPageTitle()}
           links={links}
           themeClass={themeClass}
-          onMenuClick={() => setCollapsed((prev) => !prev)}
         />
 
         {/* Page Content */}
