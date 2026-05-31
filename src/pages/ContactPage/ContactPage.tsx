@@ -51,21 +51,21 @@ export default function ContactPage(): React.JSX.Element {
   };
 
   return (
-    <div className="w-full bg-white mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-12 sm:space-y-16 mt-[120px]">
+    <div className="w-full bg-white mx-auto pt-12 md:pt-16  mt-[120px]">
       
       {/* 1. Header Centered Title Block */}
-      <div className="text-center space-y-4 max-w-3xl mx-auto">
-        <h1 className="text-4xl sm:text-[46px] font-extrabold text-[#111827] tracking-tight leading-none">
+      <div className="text-center space-y-4 max-w-3xl mx-auto ">
+        <h1 className="text-[#121417] text-center text-[48px] font-medium leading-[130%]">
           Get in Touch
         </h1>
-        <p className="text-xs sm:text-sm text-[#6b7280] leading-relaxed max-w-xl mx-auto font-medium">
+        <p className=" max-w-xl mx-auto | text-[#6D7379] text-center text-[18px] font-normal leading-[140%] tracking-[0.09px]">
           Use this form to submit questions, suggest helpful resources,
           report issues, or recommend topics for AFH Hub.
         </p>
       </div>
 
       {/* 2. Structured Two-Column Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start max-w-6xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start max-w-6xl mx-auto my-16">
         
         {/* Left Column Section: Story & General inquiry */}
         <div className="lg:col-span-5 space-y-8">
@@ -81,28 +81,28 @@ export default function ContactPage(): React.JSX.Element {
           </div>
 
           {/* Soft light mint green card for General inquiry info */}
-          <div className="bg-[#e4ece6]/65 border border-[#d2dfd5]/65 rounded-[24px] p-6 sm:p-8 space-y-6">
+          <div className="p-6 sm:p-8 space-y-6 | rounded-[20px] border border-[#CCE2D7] bg-[#E4F0EA]">
             <h3 className="text-lg font-bold text-[#111827]">
               General inquiry
             </h3>
             
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
-                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#0f3024] shadow-xs">
+                <div className=" rounded-full  flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Mail className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>support@braens.com</span>
               </div>
 
               <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
-                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#0f3024] shadow-xs">
+                <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Phone className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>+9190-8687-3345</span>
               </div>
 
               <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
-                <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-[#0f3024] shadow-xs">
+                <div className="rounded-full  flex items-center justify-center text-[#0f3024] shadow-xs">
                   <MapPin className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>Atlanta, Georgia</span>
@@ -113,7 +113,7 @@ export default function ContactPage(): React.JSX.Element {
 
         {/* Right Column Section: Contact Form Container Block */}
         <div className="lg:col-span-7">
-          <div className="bg-[#e5ede7]/70 border border-[#d6e2d9]/80 rounded-[32px] p-6 sm:p-8 md:p-10 shadow-xs">
+          <div className=" p-6 sm:p-8 md:p-10 shadow-xs | rounded-[20px] border border-[#EBECEF] bg-[#E2EED9]">
             {isSubmitted ? (
               <div className="text-center py-12 space-y-6">
                 <div className="w-16 h-16 bg-[#0f3024] text-[#ccf347] rounded-full flex items-center justify-center mx-auto shadow-md">
@@ -149,7 +149,7 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="Jane Smith"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-neutral-150 rounded-xl text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
@@ -165,7 +165,7 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="jane@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-neutral-150 rounded-xl text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
@@ -180,7 +180,7 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="+1 (555) - 253 - 456"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-neutral-150 rounded-xl text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
@@ -196,7 +196,7 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="Write your message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 bg-white border border-neutral-150 rounded-xl text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150 resize-none"
+                    className="w-full px-5 py-3.5 bg-white rounded-[10px]text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150 resize-none"
                   />
                 </div>
 
@@ -217,12 +217,13 @@ export default function ContactPage(): React.JSX.Element {
 
       </div>
 
-      {/* 3. "Have Questions? We've Got Answers!" Accordion FAQ Section */}
-      <div className="max-w-4xl mx-auto pt-16 sm:pt-24 pb-8 space-y-10">
+      {/* 3. "Have Questions? */}
+      <div className="w-full pt-16 sm:pt-24  bg-[#F5F9FA] ">
+            <div className="max-w-4xl mx-auto  space-y-10 pb-8 ">
         
         {/* Header Block matching the image layout */}
         <div className="text-center space-y-4">
-          <h2 className="text-3xl sm:text-[42px] font-extrabold text-[#111827] tracking-tight leading-[1.1]">
+          <h2 className="text-[#2F343A] text-[40px] font-medium leading-[130%]">
             Have Questions?<br />We’ve Got Answers!
           </h2>
           <p className="text-xs sm:text-sm text-[#4b5563] font-medium max-w-xl mx-auto leading-relaxed">
@@ -280,10 +281,13 @@ export default function ContactPage(): React.JSX.Element {
           })}
         </div>
 
+            </div>
+      </div>
+      <div className="py-10">
+            <StartLearningCTA/>
       </div>
 
-      <StartLearningCTA/>
-
+      
     </div>
   );
 }

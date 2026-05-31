@@ -128,6 +128,7 @@ export default function CourseCard({
         <button
           id={`enroll-btn-${course.id}`}
           onClick={(e) => {
+            e.preventDefault();
             e.stopPropagation();
             onEnroll(e);
           }}
