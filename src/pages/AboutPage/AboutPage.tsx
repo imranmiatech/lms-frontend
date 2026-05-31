@@ -1,5 +1,6 @@
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import React from "react";
+import { motion } from "framer-motion";
 
 
 export default function AboutPage(): React.JSX.Element {
@@ -10,25 +11,69 @@ export default function AboutPage(): React.JSX.Element {
     { value: "100k+", label: "Lessons Completed" },
   ];
 
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
+    },
+  };
+
+  const statsContainerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.1,
+      },
+    },
+  };
+
+  const statCardVariants = {
+    hidden: { opacity: 0, y: 24, scale: 0.98 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
+    },
+  };
+
   return (
-    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-12 sm:space-y-16 bg-[#F5F9FA]">
+    <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-24 space-y-10 sm:space-y-12 md:space-y-16 bg-[#F5F9FA]">
       {/* Title Block Header */}
-      <div className="text-center space-y-5 max-w-3xl mx-auto mt-[112px]">
-        <h1 className="text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-[1.12]">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.3 }}
+        variants={sectionVariants}
+        className="text-center space-y-4 sm:space-y-5 max-w-3xl mx-auto mt-[88px] sm:mt-[100px] md:mt-[112px]"
+      >
+        <h1 className="text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-[1.18] sm:leading-[1.12]">
           Connecting Learners with Expert Teachers Worldwide
         </h1>
         <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed max-w-2xl mx-auto font-medium">
           We're on a mission to make quality education accessible to everyone,
           everywhere, through the power of live, interactive learning.
         </p>
-      </div>
+      </motion.div>
 
       {/* Stats Bento/Grid blocks */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={statsContainerVariants}
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 max-w-6xl mx-auto"
+      >
         {stats.map((stat, idx) => (
-          <div
+          <motion.div
             key={idx}
-            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-8 space-y-5 shadow-xs flex flex-col justify-between"
+            variants={statCardVariants}
+            whileHover={{ y: -4, scale: 1.01 }}
+            transition={{ duration: 0.2 }}
+            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-6 sm:p-7 lg:p-8 space-y-4 sm:space-y-5 shadow-xs flex flex-col justify-between"
           >
             <div className="text-3xl sm:text-[38px] font-black text-[#0f4d3a] tracking-tight leading-none">
               {stat.value}
@@ -36,14 +81,20 @@ export default function AboutPage(): React.JSX.Element {
             <div className="text-sm sm:text-[14.5px] font-semibold text-[#4b5563] tracking-tight">
               {stat.label}
             </div>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
 
 
-      <div className="max-w-6xl mx-auto pt-12 md:pt-16">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.25 }}
+        variants={sectionVariants}
+        className="max-w-6xl mx-auto pt-10 sm:pt-12 md:pt-16"
+      >
         <div className="flex flex-col md:flex-row md:items-start lg:items-end gap-6 md:gap-10 lg:gap-20 xl:gap-[281px]">
-          <h2 className="w-full md:w-auto text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-tight text-nowrap">
+          <h2 className="w-full md:w-auto text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-tight md:whitespace-nowrap">
             Our Story
           </h2>
 
@@ -55,38 +106,59 @@ We believe everyone deserves a chance to teach and learn. Not every teacher need
 By welcoming different experience levels and price ranges, we make learning more approachable and inclusive for everyone.`}
           </p>
         </div>
-      </div>
+      </motion.div>
 
       {/* Our Story & Values Asymmetric Bento Block */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 max-w-6xl mx-auto  pb-12 sm:pb-16 ">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={statsContainerVariants}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-12 max-w-6xl mx-auto pb-12 sm:pb-16"
+      >
         {/* Left Column */}
-        <div className="space-y-8">
+        <motion.div variants={statCardVariants} className="space-y-8">
           
           {/* Green Card */}
-          <div className="bg-[#E4F0EA] border border-[#E4F0EA] rounded-[16px] p-8 sm:p-10 min-h-[220px] flex flex-col justify-center space-y-4">
+          <motion.div
+            whileHover={{ y: -3 }}
+            transition={{ duration: 0.2 }}
+            className="bg-[#E4F0EA] border border-[#E4F0EA] rounded-[16px] p-6 sm:p-8 md:p-10 min-h-[220px] flex flex-col justify-center space-y-4"
+          >
             <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
               Our Mission & Values
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
               Braens started with a simple idea: creating something meaningful. What began as a personal dream to build something of my own slowly grew into a platform with a bigger purpose — making learning more accessible, personal, and inspiring for everyone.We believe that everyone has something valuable to share. Whether you are an experienced professional or simply someone with useful skills and real-life experience, there is always someone who can learn from you. Braens exists to create opportunities for both teachers and students to grow together.Our goal is to build a platform , where people feel supported, heard, and motivated to develop themselves.
             </p>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Right Column */}
-        <div className="space-y-8 flex flex-col justify-between md:pt-3">
+        <motion.div variants={statCardVariants} className="space-y-8 flex flex-col justify-between md:pt-3">
           {/* Blue Card */}
-          <div className="bg-[#E9F0FC] border border-[#E9F0FC] rounded-[24px] p-8 sm:p-10 min-h-[220px] flex flex-col justify-center space-y-4 mt-[90px]">
+          <motion.div
+            whileHover={{ y: -3 }}
+            transition={{ duration: 0.2 }}
+            className="bg-[#E9F0FC] border border-[#E9F0FC] rounded-[24px] p-6 sm:p-8 md:p-10 min-h-[220px] flex flex-col justify-center space-y-4 mt-0 md:mt-10 lg:mt-[90px]"
+          >
             <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
               Student-Centered
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
               At Braens, we believe live interaction creates a deeper impact than traditional online learning. Real conversations, direct feedback, and personal guidance make learning more engaging, effective, and motivating.  That is why we focus on making live learning both accessible and affordable. Through Braens, students can connect directly with teachers from different backgrounds and skill levels in a way that feels personal and human.  We aim to create a platform where communication, ,growing together, connection, and genuine interaction are at the center of the learning experience.
             </p>
-          </div>
-        </div>
-      </div>
-      <StartLearningCTA/>
+          </motion.div>
+        </motion.div>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <StartLearningCTA/>
+      </motion.div>
     </div>
   );
 }

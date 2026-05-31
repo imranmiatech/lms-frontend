@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mail, Phone, MapPin,  CheckCircle2 } from "lucide-react";
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
+import { motion } from "framer-motion";
 
 export default function ContactPage(): React.JSX.Element {
   const [formData, setFormData] = useState({
@@ -50,30 +51,71 @@ export default function ContactPage(): React.JSX.Element {
     setIsSubmitted(false);
   };
 
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 28 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as const },
+    },
+  };
+
+  const staggerContainer = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.08,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20, scale: 0.98 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
+    },
+  };
+
   return (
-    <div className="w-full bg-white mx-auto pt-12 md:pt-16  mt-[120px]">
+    <div className="w-full bg-white mx-auto pt-8 sm:pt-10 md:pt-16 mt-[96px] sm:mt-[110px] md:mt-[120px] px-4 sm:px-6 lg:px-8">
       
       {/* 1. Header Centered Title Block */}
-      <div className="text-center space-y-4 max-w-3xl mx-auto ">
-        <h1 className="text-[#121417] text-center text-[48px] font-medium leading-[130%]">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.35 }}
+        variants={sectionVariants}
+        className="text-center space-y-3 sm:space-y-4 max-w-3xl mx-auto"
+      >
+        <h1 className="text-[#121417] text-center text-3xl sm:text-4xl md:text-[48px] font-medium leading-[125%] sm:leading-[130%]">
           Get in Touch
         </h1>
-        <p className=" max-w-xl mx-auto | text-[#6D7379] text-center text-[18px] font-normal leading-[140%] tracking-[0.09px]">
+        <p className="max-w-xl mx-auto text-[#6D7379] text-center text-sm sm:text-base md:text-[18px] font-normal leading-[145%] tracking-[0.09px]">
           Use this form to submit questions, suggest helpful resources,
           report issues, or recommend topics for AFH Hub.
         </p>
-      </div>
+      </motion.div>
 
       {/* 2. Structured Two-Column Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start max-w-6xl mx-auto my-16">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={staggerContainer}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-14 items-start max-w-6xl mx-auto my-10 sm:my-12 md:my-16"
+      >
         
         {/* Left Column Section: Story & General inquiry */}
-        <div className="lg:col-span-5 space-y-8">
-          <div className="space-y-4">
+        <motion.div variants={itemVariants} className="lg:col-span-5 space-y-6 sm:space-y-8">
+          <div className="space-y-3 sm:space-y-4">
             <h2 className="text-3xl sm:text-[34px] font-extrabold text-[#111827] tracking-tight leading-[1.12]">
               Have questions?<br />Send Us a Message
             </h2>
-            <p className="text-sm text-[#4b5563] leading-relaxed font-semibold">
+            <p className="text-sm sm:text-[15px] text-[#4b5563] leading-relaxed font-semibold">
               Fill out the form below, and we'll get back to you as soon as
               possible. We're committed to providing excellent customer
               service and addressing any inquiries you may have.
@@ -81,46 +123,54 @@ export default function ContactPage(): React.JSX.Element {
           </div>
 
           {/* Soft light mint green card for General inquiry info */}
-          <div className="p-6 sm:p-8 space-y-6 | rounded-[20px] border border-[#CCE2D7] bg-[#E4F0EA]">
-            <h3 className="text-lg font-bold text-[#111827]">
+          <motion.div
+            whileHover={{ y: -3 }}
+            transition={{ duration: 0.2 }}
+            className="p-5 sm:p-6 md:p-8 space-y-5 sm:space-y-6 rounded-[20px] border border-[#CCE2D7] bg-[#E4F0EA]"
+          >
+            <h3 className="text-base sm:text-lg font-bold text-[#111827]">
               General inquiry
             </h3>
             
             <div className="space-y-5">
-              <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
+              <div className="flex items-center gap-3 text-sm font-semibold text-[#374151] break-all sm:break-normal">
                 <div className=" rounded-full  flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Mail className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>support@braens.com</span>
               </div>
 
-              <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
+              <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
                 <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Phone className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>+9190-8687-3345</span>
               </div>
 
-              <div className="flex items-center gap-3.5 text-sm font-semibold text-[#374151]">
+              <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
                 <div className="rounded-full  flex items-center justify-center text-[#0f3024] shadow-xs">
                   <MapPin className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>Atlanta, Georgia</span>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Right Column Section: Contact Form Container Block */}
-        <div className="lg:col-span-7">
-          <div className=" p-6 sm:p-8 md:p-10 shadow-xs | rounded-[20px] border border-[#EBECEF] bg-[#E2EED9]">
+        <motion.div variants={itemVariants} className="lg:col-span-7">
+          <motion.div
+            whileHover={{ y: -2 }}
+            transition={{ duration: 0.2 }}
+            className="p-5 sm:p-6 md:p-8 lg:p-10 shadow-xs rounded-[20px] border border-[#EBECEF] bg-[#E2EED9]"
+          >
             {isSubmitted ? (
-              <div className="text-center py-12 space-y-6">
-                <div className="w-16 h-16 bg-[#0f3024] text-[#ccf347] rounded-full flex items-center justify-center mx-auto shadow-md">
-                  <CheckCircle2 className="w-8 h-8 stroke-[2.5]" />
+              <div className="text-center py-8 sm:py-10 md:py-12 space-y-5 sm:space-y-6">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#0f3024] text-[#ccf347] rounded-full flex items-center justify-center mx-auto shadow-md">
+                  <CheckCircle2 className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.5]" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold text-[#111827]">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#111827]">
                     Message Sent Successfully!
                   </h3>
                   <p className="text-xs text-neutral-500 font-semibold max-w-sm mx-auto leading-relaxed">
@@ -139,7 +189,7 @@ export default function ContactPage(): React.JSX.Element {
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Name */}
                 <div className="space-y-2">
-                  <label htmlFor="contact-name" className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                  <label htmlFor="contact-name" className="block text-[11px] sm:text-xs font-bold text-[#374151] uppercase tracking-wider">
                     Name
                   </label>
                   <input
@@ -149,13 +199,13 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="Jane Smith"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
                 {/* Email */}
                 <div className="space-y-2">
-                  <label htmlFor="contact-email" className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                  <label htmlFor="contact-email" className="block text-[11px] sm:text-xs font-bold text-[#374151] uppercase tracking-wider">
                     Email
                   </label>
                   <input
@@ -165,13 +215,13 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="jane@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
                 {/* Phone Number */}
                 <div className="space-y-2">
-                  <label htmlFor="contact-phone" className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                  <label htmlFor="contact-phone" className="block text-[11px] sm:text-xs font-bold text-[#374151] uppercase tracking-wider">
                     Phone Number
                   </label>
                   <input
@@ -180,13 +230,13 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="+1 (555) - 253 - 456"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-5 py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
+                    className="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150"
                   />
                 </div>
 
                 {/* Message */}
                 <div className="space-y-2">
-                  <label htmlFor="contact-message" className="block text-xs font-bold text-[#374151] uppercase tracking-wider">
+                  <label htmlFor="contact-message" className="block text-[11px] sm:text-xs font-bold text-[#374151] uppercase tracking-wider">
                     Message
                   </label>
                   <textarea
@@ -196,7 +246,7 @@ export default function ContactPage(): React.JSX.Element {
                     placeholder="Write your message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-5 py-3.5 bg-white rounded-[10px]text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150 resize-none"
+                    className="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-white rounded-[10px] text-sm font-semibold placeholder-neutral-400 text-neutral-800 focus:outline-none focus:border-emerald-700/50 focus:ring-1 focus:ring-emerald-700/50 transition duration-150 resize-none"
                   />
                 </div>
 
@@ -212,32 +262,40 @@ export default function ContactPage(): React.JSX.Element {
                 </div>
               </form>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-      </div>
+      </motion.div>
 
       {/* 3. "Have Questions? */}
-      <div className="w-full pt-16 sm:pt-24  bg-[#F5F9FA] ">
-            <div className="max-w-4xl mx-auto  space-y-10 pb-8 ">
+      <motion.div
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        variants={sectionVariants}
+        className="w-full pt-12 sm:pt-16 md:pt-24 bg-[#F5F9FA]"
+      >
+            <div className="max-w-4xl mx-auto space-y-8 sm:space-y-10 pb-8 sm:pb-10">
         
         {/* Header Block matching the image layout */}
-        <div className="text-center space-y-4">
-          <h2 className="text-[#2F343A] text-[40px] font-medium leading-[130%]">
+        <motion.div variants={itemVariants} className="text-center space-y-4">
+          <h2 className="text-[#2F343A] text-3xl sm:text-[34px] md:text-[40px] font-medium leading-[130%]">
             Have Questions?<br />We’ve Got Answers!
           </h2>
           <p className="text-xs sm:text-sm text-[#4b5563] font-medium max-w-xl mx-auto leading-relaxed">
             Everything you need to know before starting. Common question for your clarification
           </p>
-        </div>
+        </motion.div>
 
         {/* Stack of interactive Accordions */}
-        <div className="space-y-4">
+        <motion.div variants={staggerContainer} className="space-y-3 sm:space-y-4">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <div
+              <motion.div
                 key={idx}
+                variants={itemVariants}
+                whileHover={{ y: -2 }}
                 className={`transition-all duration-200 rounded-[20px] bg-white border cursor-pointer select-none overflow-hidden ${
                   isOpen
                     ? "border-[#f48545] shadow-xs"
@@ -276,16 +334,22 @@ export default function ContactPage(): React.JSX.Element {
                   </p>
                 </div>
 
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
             </div>
-      </div>
-      <div className="py-10">
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.5 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        className="py-10"
+      >
             <StartLearningCTA/>
-      </div>
+      </motion.div>
 
       
     </div>
