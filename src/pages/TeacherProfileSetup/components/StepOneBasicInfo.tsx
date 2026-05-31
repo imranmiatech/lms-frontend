@@ -242,7 +242,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
               </div>
               <button
                 onClick={addLanguage}
-                className="w-full sm:w-auto bg-[#D1D5DB] text-[#374151] px-5 py-2.5 rounded-[8px] text-[14px] font-medium hover:bg-gray-400 transition-colors"
+                className="w-full sm:w-auto bg-[#D1D5DB] text-[#374151] px-5 py-2.5 rounded-[8px] text-[14px] font-medium hover:bg-gray-400 transition-colors cursor-pointer"
               >
                 Add +
               </button>
@@ -396,7 +396,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
               />
               <button
                 onClick={addSkill}
-                className="w-full sm:w-auto bg-[#D1D5DB] text-[#374151] px-5 py-2.5 rounded-[8px] text-[14px] font-medium hover:bg-gray-400 transition-colors shrink-0"
+                className="w-full sm:w-auto bg-[#D1D5DB] text-[#374151] px-5 py-2.5 rounded-[8px] text-[14px] font-medium hover:bg-gray-400 transition-colors shrink-0 cursor-pointer"
               >
                 Add +
               </button>
@@ -408,7 +408,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
         <div className="flex justify-end pt-4">
           <button
             onClick={onNext}
-            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[15px] transition-colors flex items-center gap-2"
+            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[15px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             Next <ArrowRight size={18} />
           </button>

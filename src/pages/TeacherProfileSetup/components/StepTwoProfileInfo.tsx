@@ -159,7 +159,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
             />
           </div>
           <div className="flex flex-col justify-center h-[85px] gap-2">
-            <button className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2 rounded-[6px] transition w-fit">
+            <button className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2 rounded-[6px] transition w-fit cursor-pointer">
               Change Photo
             </button>
             <p className="text-[12px] text-[#6B7280]">
@@ -253,7 +253,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
 
             <button
               onClick={openAddEduModal}
-              className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2.5 rounded-[6px] transition mt-2 ml-7"
+              className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2.5 rounded-[6px] transition mt-2 ml-7 cursor-pointer"
             >
               Add Education
             </button>
@@ -327,13 +327,13 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
         <div className="flex justify-between pt-6 border-t border-[#F3F4F6]">
           <button
             onClick={onPrev}
-            className="bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#111111] px-6 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2"
+            className="bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#111111] px-6 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             <ArrowLeft size={18} /> Previous
           </button>
           <button
             onClick={onNext}
-            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2"
+            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             Next <ArrowRight size={18} />
           </button>
@@ -441,7 +441,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                 </button>
                 <button
                   onClick={handleSaveEdu}
-                  className="bg-[#0E3128] text-white px-8 py-2.5 rounded-[8px] font-medium text-[14.5px] transition hover:bg-[#0A221C]"
+                  className="bg-[#0E3128] text-white px-8 py-2.5 rounded-[8px] font-medium text-[14.5px] transition hover:bg-[#0A221C] cursor-pointer"
                 >
                   {editingEduId ? "Save" : "Add"}
                 </button>

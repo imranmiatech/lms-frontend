@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import brandLogo from "@/assets/brand_logo.png";
 import createAccountImg from "@/assets/auth/registration/createAccountImg.png";
 import { GraduationCap, Presentation, EyeOff, Eye } from "lucide-react";
+import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -31,88 +32,96 @@ const Signup = () => {
 
   if (step === 1) {
     return (
-      <div className="min-h-screen bg-white flex flex-col relative font-sans">
+      <div className="min-h-screen bg-white flex flex-col relative font-sans overflow-hidden">
         {/* Top Right Logo */}
-        <div className="absolute top-6 right-8">
+        <MotionWrapper direction="down" delay={0.1} className="absolute top-6 right-8">
           <img src={brandLogo} alt="Braens Logo" className="w-24 sm:w-28 h-auto" />
-        </div>
+        </MotionWrapper>
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col items-center justify-center px-4 py-20">
           <div className="w-full max-w-[550px] flex flex-col items-center">
             
-            <h1 className="text-[32px] sm:text-[36px] font-semibold text-[#111111] mb-3">
-              Create Account
-            </h1>
-            <p className="text-[#6B7280] text-[15.5px] text-center mb-10 max-w-[440px] leading-relaxed">
-              To begin this journey, tell us what type of account you'd be opening.
-            </p>
+            <MotionWrapper direction="up" className="w-full flex flex-col items-center">
+              <h1 className="text-[32px] sm:text-[36px] font-semibold text-[#111111] mb-3">
+                Create Account
+              </h1>
+              <p className="text-[#6B7280] text-[15.5px] text-center mb-10 max-w-[440px] leading-relaxed">
+                To begin this journey, tell us what type of account you'd be opening.
+              </p>
+            </MotionWrapper>
 
             <div className="w-full space-y-5">
               {/* Student Card */}
-              <div 
-                onClick={() => setSelectedRole("student")}
-                className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
-                  selectedRole === "student" 
-                    ? "bg-[#EAF0EC] border-[#A1C6A9]" 
-                    : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
-                }`}
-              >
-                <div className="shrink-0 mt-0.5">
-                  <GraduationCap 
-                    size={28} 
-                    className={selectedRole === "student" ? "text-[#0B2117]" : "text-[#4B5563]"} 
-                    strokeWidth={1.8}
-                  />
+              <MotionWrapper direction="up" delay={0.2} className="w-full">
+                <div 
+                  onClick={() => setSelectedRole("student")}
+                  className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
+                    selectedRole === "student" 
+                      ? "bg-[#EAF0EC] border-[#A1C6A9]" 
+                      : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
+                  }`}
+                >
+                  <div className="shrink-0 mt-0.5">
+                    <GraduationCap 
+                      size={28} 
+                      className={selectedRole === "student" ? "text-[#0B2117]" : "text-[#4B5563]"} 
+                      strokeWidth={1.8}
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "student" ? "text-[#0B2117]" : "text-[#111111]"}`}>
+                      Join as a Student
+                    </h3>
+                    <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
+                      Connect with qualified teachers, schedule sessions, & achieve your academic goals through personalized learning support.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "student" ? "text-[#0B2117]" : "text-[#111111]"}`}>
-                    Join as a Student
-                  </h3>
-                  <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
-                    Connect with qualified teachers, schedule sessions, & achieve your academic goals through personalized learning support.
-                  </p>
-                </div>
-              </div>
+              </MotionWrapper>
 
               {/* Teacher Card */}
-              <div 
-                onClick={() => setSelectedRole("teacher")}
-                className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
-                  selectedRole === "teacher" 
-                    ? "bg-[#EAF0EC] border-[#A1C6A9]" 
-                    : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
-                }`}
-              >
-                <div className="shrink-0 mt-0.5">
-                  <Presentation 
-                    size={28} 
-                    className={selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#4B5563]"} 
-                    strokeWidth={1.8}
-                  />
+              <MotionWrapper direction="up" delay={0.3} className="w-full">
+                <div 
+                  onClick={() => setSelectedRole("teacher")}
+                  className={`w-full flex items-start gap-4 p-5 sm:p-6 rounded-[12px] border-[1px] transition-all cursor-pointer ${
+                    selectedRole === "teacher" 
+                      ? "bg-[#EAF0EC] border-[#A1C6A9]" 
+                      : "bg-[#F3F4F6] border-transparent hover:bg-gray-100"
+                  }`}
+                >
+                  <div className="shrink-0 mt-0.5">
+                    <Presentation 
+                      size={28} 
+                      className={selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#4B5563]"} 
+                      strokeWidth={1.8}
+                    />
+                  </div>
+                  <div className="flex flex-col">
+                    <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#111111]"}`}>
+                      Join as a Teacher
+                    </h3>
+                    <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
+                      Share your knowledge, teach students online, manage your classes, and earn by providing educational services.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <h3 className={`text-[17px] font-semibold mb-1 ${selectedRole === "teacher" ? "text-[#0B2117]" : "text-[#111111]"}`}>
-                    Join as a Teacher
-                  </h3>
-                  <p className="text-[13.5px] text-[#6B7280] leading-[1.6]">
-                    Share your knowledge, teach students online, manage your classes, and earn by providing educational services.
-                  </p>
-                </div>
-              </div>
+              </MotionWrapper>
             </div>
 
-            <button 
-              onClick={handleContinue}
-              disabled={!selectedRole}
-              className={`mt-10 px-10 py-3 rounded-[8px] text-[15px] font-medium transition-colors ${
-                selectedRole 
-                  ? "bg-[#0B2117] hover:bg-[#0A1A12] text-white cursor-pointer shadow-sm" 
-                  : "bg-[#0B2117] opacity-60 text-white cursor-not-allowed"
-              }`}
-            >
-              Continue
-            </button>
+            <MotionWrapper direction="up" delay={0.4} className="w-full flex justify-center">
+              <button 
+                onClick={handleContinue}
+                disabled={!selectedRole}
+                className={`mt-10 px-10 py-3 rounded-[8px] text-[15px] font-medium transition-colors ${
+                  selectedRole 
+                    ? "bg-[#0B2117] hover:bg-[#0A1A12] text-white cursor-pointer shadow-sm" 
+                    : "bg-[#0B2117] opacity-60 text-white cursor-not-allowed"
+                }`}
+              >
+                Continue
+              </button>
+            </MotionWrapper>
 
           </div>
         </div>
@@ -122,20 +131,20 @@ const Signup = () => {
 
   // Step 2
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans overflow-hidden">
       <div className="max-w-[1000px] w-full grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
         
         {/* Left Side - Image */}
-        <div className="hidden md:block w-full h-[700px]">
+        <MotionWrapper direction="right" className="hidden md:block w-full h-[700px]">
           <img 
             src={createAccountImg} 
             alt="Create Account" 
             className="w-full h-full object-cover rounded-[16px]"
           />
-        </div>
+        </MotionWrapper>
 
         {/* Right Side - Form */}
-        <div className="w-full bg-[#FAFAFA] border border-gray-200 rounded-[16px] p-8 lg:p-10 flex flex-col justify-center">
+        <MotionWrapper direction="left" delay={0.2} className="w-full bg-[#FAFAFA] border border-gray-200 rounded-[16px] p-8 lg:p-10 flex flex-col justify-center">
           <h2 className="text-[28px] lg:text-[32px] font-semibold text-[#111111] mb-8">
             Create account
           </h2>
@@ -177,7 +186,7 @@ const Signup = () => {
                 <button 
                   type="button" 
                   onClick={() => setShowPassword(!showPassword)} 
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 cursor-pointer"
                 >
                   {showPassword ? <Eye size={20} strokeWidth={1.5} /> : <EyeOff size={20} strokeWidth={1.5} />}
                 </button>
@@ -197,7 +206,7 @@ const Signup = () => {
                 <button 
                   type="button" 
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)} 
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 cursor-pointer"
                 >
                   {showConfirmPassword ? <Eye size={20} strokeWidth={1.5} /> : <EyeOff size={20} strokeWidth={1.5} />}
                 </button>
@@ -215,7 +224,7 @@ const Signup = () => {
               </label>
             </div>
 
-            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2">
+            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer">
               Create account
             </button>
           </form>
@@ -224,7 +233,7 @@ const Signup = () => {
             Already have an account? <Link to="/login" className="text-[#E68A45] font-medium hover:underline">Log in</Link>
           </div>
 
-        </div>
+        </MotionWrapper>
       </div>
     </div>
   );

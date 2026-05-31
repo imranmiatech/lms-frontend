@@ -33,7 +33,7 @@ const ApplicationSubmitted = ({ onNext }: ApplicationSubmittedProps) => {
 
       <button 
         onClick={onNext}
-        className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3.5 rounded-[8px] font-medium text-[15px] transition-colors w-full max-w-[320px]"
+        className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3.5 rounded-[8px] font-medium text-[15px] transition-colors w-full max-w-[320px] cursor-pointer"
       >
         Check your email
       </button>
