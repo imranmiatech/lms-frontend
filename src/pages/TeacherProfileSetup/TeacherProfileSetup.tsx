@@ -2,9 +2,41 @@ import { useState } from "react";
 import brandLogo from "@/assets/brand_logo.png";
 import StepOneBasicInfo from "./components/StepOneBasicInfo";
 import StepTwoProfileInfo from "./components/StepTwoProfileInfo";
+import ApplicationSubmitted from "./components/ApplicationSubmitted";
+import AccountApproved from "./components/AccountApproved";
 
 const TeacherProfileSetup = () => {
-  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
+
+  if (currentStep === 3) {
+    return (
+      <div className="min-h-screen bg-[#F9FAFB] font-sans pb-16 flex flex-col pt-8 sm:pt-12 px-4 sm:px-6">
+        <div className="max-w-[1000px] w-full mx-auto mb-10">
+          <img
+            src={brandLogo}
+            alt="Braens Logo"
+            className="w-[100px] sm:w-[120px] h-auto"
+          />
+        </div>
+        <ApplicationSubmitted onNext={() => setCurrentStep(4)} />
+      </div>
+    );
+  }
+
+  if (currentStep === 4) {
+    return (
+      <div className="min-h-screen bg-[#F9FAFB] font-sans pb-16 flex flex-col pt-8 sm:pt-12 px-4 sm:px-6">
+        <div className="max-w-[1000px] w-full mx-auto mb-10">
+          <img
+            src={brandLogo}
+            alt="Braens Logo"
+            className="w-[100px] sm:w-[120px] h-auto"
+          />
+        </div>
+        <AccountApproved />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] font-sans pb-16">
@@ -33,7 +65,7 @@ const TeacherProfileSetup = () => {
           {currentStep === 1 ? (
             <StepOneBasicInfo onNext={() => setCurrentStep(2)} />
           ) : (
-            <StepTwoProfileInfo onPrev={() => setCurrentStep(1)} />
+            <StepTwoProfileInfo onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />
           )}
         </div>
       </div>
