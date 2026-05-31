@@ -21,8 +21,8 @@ export default function EnrollModal({
 
   const backdropVariants = {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" } },
-    exit: { opacity: 0, transition: { duration: 0.16, ease: "easeIn" } },
+    visible: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" as const } },
+    exit: { opacity: 0, transition: { duration: 0.16, ease: "easeIn" as const } },
   };
 
   const modalVariants = {
@@ -31,13 +31,13 @@ export default function EnrollModal({
       opacity: 1,
       scale: 1,
       y: 0,
-      transition: { type: "spring", damping: 24, stiffness: 300, mass: 0.9 },
+      transition: { type: "spring" as const, damping: 24, stiffness: 300, mass: 0.9 },
     },
     exit: {
       opacity: 0,
       scale: 0.98,
       y: 12,
-      transition: { duration: 0.18, ease: "easeInOut" },
+      transition: { duration: 0.18, ease: "easeInOut" as const },
     },
   };
 
@@ -46,14 +46,14 @@ export default function EnrollModal({
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.24, ease: "easeOut", staggerChildren: 0.04 },
+      transition: { duration: 0.24, ease: "easeOut" as const, staggerChildren: 0.04 },
     },
-    exit: { opacity: 0, y: -8, transition: { duration: 0.16, ease: "easeIn" } },
+    exit: { opacity: 0, y: -8, transition: { duration: 0.16, ease: "easeIn" as const } },
   };
 
   const itemVariants = {
     hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" } },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" as const } },
   };
 
   // Whenever course changes, reset step to review and clear errors
