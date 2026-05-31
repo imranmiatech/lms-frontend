@@ -75,7 +75,7 @@ export default function ChatArea({
       <div className="px-5 py-4 sm:py-5 border-b border-gray-100 flex items-center gap-4 shrink-0">
         <button
           onClick={onBack}
-          className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors"
+          className="lg:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors"
         >
           <ArrowLeft size={20} />
         </button>
