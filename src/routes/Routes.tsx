@@ -39,7 +39,7 @@ import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
 import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
 // import CalendarPages from "@/pages/teacher/CalendarPages";
-import CoursesPage from "@/pages/CoursesPage"
+import CoursesPage from "@/pages/CoursesPage";
 import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
@@ -103,7 +103,7 @@ const router = createBrowserRouter([
       {
         path: "/contact",
         element: <ContactPage />,
-      }
+      },
     ],
   },
 
@@ -135,12 +135,6 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
-      // { path: "my-lesson", element: <div>My Lesson Content</div> },
-      // { path: "group-classes", element: <div>Group Classes Content</div> },
-      // { path: "calendar", element: <div>Calendar Content</div> },
-      // { path: "billing", element: <div>Payment & Billing Content</div> },
-      // { path: "messages", element: <div>Messages Content</div> },
-      // { path: "settings", element: <div>Settings Content</div> },
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
       { path: "calendar", element: <CalendarPage /> },
