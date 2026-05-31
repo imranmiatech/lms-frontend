@@ -7,7 +7,7 @@ interface WelcomeBannerProps {
 export default function WelcomeBanner({ name }: WelcomeBannerProps) {
   return (
     <div
-      className="relative w-full h-[140px] rounded-2xl overflow-hidden mb-6 shadow-sm flex flex-col justify-center px-8"
+      className="relative w-full h-[140px] rounded-2xl overflow-hidden mb-6 shadow-sm flex flex-col justify-center px-6 sm:px-8"
       style={{
         backgroundImage: `url(${greetingBg})`,
         backgroundSize: "cover",

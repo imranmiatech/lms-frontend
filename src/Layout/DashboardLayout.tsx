@@ -129,8 +129,11 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
     <div className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}>
       {/* Sidebar — Desktop only, width transitions smoothly */}
       <div
-        className="hidden md:flex flex-shrink-0 transition-all duration-300 ease-in-out"
-        style={{ width: collapsed ? "72px" : "240px" }}
+        className={`hidden md:flex flex-shrink-0 transition-all duration-300 ease-in-out ${
+          collapsed
+            ? "w-[68px] lg:w-[72px]"
+            : "w-[210px] lg:w-[240px]"
+        }`}
       >
         <Sidebar
           links={links}
