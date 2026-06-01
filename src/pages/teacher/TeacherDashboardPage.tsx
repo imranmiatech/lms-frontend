@@ -40,7 +40,7 @@ export default function TeacherDashboardPage() {
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
                 <img
-                  src="/public/photo.jpg"
+                  src="/photo.jpg"
                   alt="Turjo"
                   className="w-full h-full object-cover"
                 />
@@ -78,7 +78,7 @@ export default function TeacherDashboardPage() {
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
                 <img
-                  src="/public/photo.jpg"
+                  src="/photo.jpg"
                   alt="Turjo"
                   className="w-full h-full object-cover"
                 />
