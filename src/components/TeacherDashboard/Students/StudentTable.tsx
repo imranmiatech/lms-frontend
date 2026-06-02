@@ -110,9 +110,7 @@ function StudentRow({
 }) {
   return (
     <tr
-      className={`hover:bg-gray-50 transition-colors ${
-        !isLast ? "border-b border-gray-100" : ""
-      }`}
+      className={`hover:bg-gray-50 transition-colors ${!isLast ? "border-b border-gray-100" : ""}`}
     >
       <td className="px-3 md:px-5 py-3 md:py-4">
         <div className="flex items-center gap-2 md:gap-3">
@@ -149,17 +147,14 @@ function StudentRow({
       </td>
       <td className="px-3 md:px-5 py-3 md:py-4">
         <div className="flex items-center gap-1 md:gap-2">
-          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors">
-            <Eye size={15} className="md:hidden" />
-            <Eye size={17} className="hidden md:block" />
+          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors cursor-pointer">
+            <Eye size={17} />
           </button>
-          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors">
-            <MessageSquare size={15} className="md:hidden" />
-            <MessageSquare size={17} className="hidden md:block" />
+          <button className="text-gray-500 hover:text-gray-700 p-1 transition-colors cursor-pointer">
+            <MessageSquare size={17} />
           </button>
-          <button className="text-red-400 hover:text-red-600 p-1 transition-colors">
-            <Trash2 size={15} className="md:hidden" />
-            <Trash2 size={17} className="hidden md:block" />
+          <button className="text-red-400 hover:text-red-600 p-1 transition-colors cursor-pointer">
+            <Trash2 size={17} />
           </button>
         </div>
       </td>
@@ -170,22 +165,18 @@ function StudentRow({
 function Pagination({ current, total }: { current: number; total: number }) {
   return (
     <div className="flex items-center gap-1 md:gap-1.5">
-      <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg border border-gray-200 text-[11px] md:text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
+      <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg border border-gray-200 text-[11px] md:text-[13px] text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
         Previous
       </button>
       {Array.from({ length: total }, (_, i) => i + 1).map((p) => (
         <button
           key={p}
-          className={`w-7 h-7 md:w-8 md:h-8 rounded-lg text-[11px] md:text-[13px] font-medium transition-colors ${
-            p === current
-              ? "bg-[#1A3C34] text-white"
-              : "border border-gray-200 text-gray-600 hover:bg-gray-50"
-          }`}
+          className={`w-7 h-7 md:w-8 md:h-8 rounded-lg text-[11px] md:text-[13px] font-medium transition-colors cursor-pointer ${p === current ? "bg-[#1A3C34] text-white" : "border border-gray-200 text-gray-600 hover:bg-gray-50"}`}
         >
           {p}
         </button>
       ))}
-      <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg border border-gray-200 text-[11px] md:text-[13px] text-gray-600 hover:bg-gray-50 transition-colors">
+      <button className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg border border-gray-200 text-[11px] md:text-[13px] text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
         Next
       </button>
     </div>
@@ -200,7 +191,7 @@ export default function StudentTable() {
   );
 
   return (
-    <div className=" bg-[#F9FAFB] min-h-full">
+    <div className="bg-[#F9FAFB] min-h-full">
       {/* Header */}
       <div className="mb-4 md:mb-6">
         <h1 className="text-[20px] md:text-[28px] font-medium text-gray-900">
@@ -211,25 +202,38 @@ export default function StudentTable() {
         </p>
       </div>
 
-      {/* Search + Filter */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-3 md:p-4 flex items-center gap-2 md:gap-3 mb-4 md:mb-5">
-        <Search size={16} className="text-gray-400 shrink-0" />
-        <input
-          type="text"
-          placeholder="Search by student name"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 text-[12px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 min-w-0"
-        />
-        <div className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-2.5 md:px-4 py-1.5 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap shrink-0">
-          All courses <ChevronDown size={14} className="text-gray-500" />
+      {/* Search & Filter Section - Responsive Layout */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-4 md:mb-6">
+        {/* Box 1: Search Box */}
+        <div className="w-full sm:flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center">
+          <div className="flex-1 flex items-center gap-2 md:gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
+            <Search size={16} className="text-gray-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Search by student name"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="flex-1 text-[12px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
+            />
+          </div>
+        </div>
+
+        {/* Box 2: Filter Button - Moves below on mobile, smaller size */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center w-fit">
+          <div className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors group">
+            All courses
+            <ChevronDown
+              size={14}
+              className="text-gray-500 group-hover:translate-y-0.5 transition-transform"
+            />
+          </div>
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden mb-4 md:mb-5">
-        <div className="student-table-scroll">
-          <table className="w-full min-w-[640px]">
+      {/* Table Section */}
+      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden mb-4 md:mb-5 shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
                 {[
@@ -242,7 +246,7 @@ export default function StudentTable() {
                 ].map((h) => (
                   <th
                     key={h}
-                    className="text-left text-[11px] md:text-[13px] font-semibold text-gray-900 px-3 md:px-5 py-3 md:py-3.5 whitespace-nowrap"
+                    className="text-left text-[11px] md:text-[13px] font-semibold text-gray-900 px-3 md:px-5 py-3 md:py-4 whitespace-nowrap"
                   >
                     {h}
                   </th>
@@ -263,9 +267,13 @@ export default function StudentTable() {
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
         <span className="text-[11px] md:text-[13px] text-gray-500">
-          Showing 7 to 10 of 35 users
+          Showing{" "}
+          <span className="font-semibold text-gray-900">{filtered.length}</span>{" "}
+          of{" "}
+          <span className="font-semibold text-gray-900">{STUDENTS.length}</span>{" "}
+          users
         </span>
         <Pagination current={1} total={3} />
       </div>
