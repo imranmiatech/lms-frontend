@@ -43,7 +43,10 @@ const INITIAL_COURSES: Course[] = [
     durationMin: "90 min",
     schedule: "Mon & Wed • 4:00 PM – 5:30 PM (EST)",
     language: "English",
-    features: ["6 interactive session hours weekly", "Advanced workbook & PDF problems"],
+    features: [
+      "6 interactive session hours weekly",
+      "Advanced workbook & PDF problems",
+    ],
   },
   {
     id: "course-3",
@@ -124,7 +127,9 @@ export default function ClassesCoursesPage() {
   const [selectedSort, setSelectedSort] = useState<SortOption>("starting-soon");
   const [selectedCourseId, setSelectedCourseId] = useState<string>("course-1");
   const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
-  const [currentActiveModal, setCurrentActiveModal] = useState<Course | null>(null);
+  const [currentActiveModal, setCurrentActiveModal] = useState<Course | null>(
+    null,
+  );
 
   const processedCourses = useMemo(() => {
     let list = [...INITIAL_COURSES];
@@ -139,12 +144,15 @@ export default function ClassesCoursesPage() {
         (c) =>
           c.title.toLowerCase().includes(qs) ||
           c.category.toLowerCase().includes(qs) ||
-          c.instructor.toLowerCase().includes(qs)
+          c.instructor.toLowerCase().includes(qs),
       );
     }
 
     list.sort((a, b) => {
-      if (selectedSort === "starting-soon") return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+      if (selectedSort === "starting-soon")
+        return (
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+        );
       if (selectedSort === "this-week") {
         const now = new Date();
         const weekFromNow = new Date(now);
@@ -152,7 +160,9 @@ export default function ClassesCoursesPage() {
         const aInWeek = new Date(a.startDate) <= weekFromNow ? 0 : 1;
         const bInWeek = new Date(b.startDate) <= weekFromNow ? 0 : 1;
         if (aInWeek !== bInWeek) return aInWeek - bInWeek;
-        return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+        return (
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+        );
       }
       if (selectedSort === "this-month") {
         const now = new Date();
@@ -161,7 +171,9 @@ export default function ClassesCoursesPage() {
         const aInMonth = new Date(a.startDate) <= monthFromNow ? 0 : 1;
         const bInMonth = new Date(b.startDate) <= monthFromNow ? 0 : 1;
         if (aInMonth !== bInMonth) return aInMonth - bInMonth;
-        return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+        return (
+          new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+        );
       }
       return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
     });
@@ -170,7 +182,9 @@ export default function ClassesCoursesPage() {
   }, [searchTerm, selectedSubject, selectedSort, enrolledCourseIds]);
 
   const handleConfirmEnrollment = (courseId: string) => {
-    setEnrolledCourseIds((prev) => (prev.includes(courseId) ? prev : [...prev, courseId]));
+    setEnrolledCourseIds((prev) =>
+      prev.includes(courseId) ? prev : [...prev, courseId],
+    );
     setCurrentActiveModal(null);
   };
 
@@ -224,7 +238,7 @@ export default function ClassesCoursesPage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.25 }}
-      className="space-y-10 md:space-y-12 pt-[186px] px-10 bg-[#F5F9FA]"
+      className="pt-32 pb-12 px-4 sm:px-0 space-y-6 max-w-7xl mx-auto"
     >
       <motion.div
         initial="hidden"
@@ -265,7 +279,7 @@ export default function ClassesCoursesPage() {
               variants={staggerContainer}
               initial="hidden"
               animate="visible"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 pb-[100px]"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pb-[100px]"
             >
               {processedCourses.map((course) => (
                 <motion.div
@@ -294,9 +308,12 @@ export default function ClassesCoursesPage() {
               <div className="p-4 bg-neutral-100 text-neutral-400 rounded-2xl mb-4">
                 <RefreshCcw className="w-8 h-8" />
               </div>
-              <h3 className="text-lg font-bold text-neutral-800">No courses match your filter</h3>
+              <h3 className="text-lg font-bold text-neutral-800">
+                No courses match your filter
+              </h3>
               <p className="text-sm text-neutral-400 font-medium mt-1 mb-6">
-                Try adjusting your search terms or selecting a different subject filter.
+                Try adjusting your search terms or selecting a different subject
+                filter.
               </p>
               <button
                 id="reset-all-filters-btn"
@@ -314,43 +331,48 @@ export default function ClassesCoursesPage() {
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             className="py-[40px] px-[48px]"
           >
-                <motion.div
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.2 }}
-                  className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2e7a40] via-[#1c662e] to-[#0e4f1f] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8 | bg-[url('/src/assets/fa2dbce137bf82ba7e694bdef70d4441ef409789.jpg')] bg-no-repeat bg-[length:-100%_-169.75%]  bg-[color:lightgray]"
-                >
-                  
-                  {/* Inner Content Block */}
-                  <motion.div variants={sectionVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.5 }} className="relative z-10 max-w-2xl mx-auto space-y-3">
-                    <h2 className="text-3xl sm:text-4xl md:text-[38px] font-extrabold text-white tracking-tight leading-none">
-                      Can't Find the Right Course?
-                    </h2>
-                    <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-xl mx-auto font-medium">
-                      Request a custom group class or suggest a new topic you'd like to learn
-                    </p>
-                  </motion.div>
-
-                  {/* Primary Button CTA wrapper */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.7 }}
-                    transition={{ delay: 0.1, duration: 0.4 }}
-                    className="relative z-10 flex items-center justify-center"
-                  >
-                    <motion.button
-                      id="cta-contact-us-btn"
-                      // onClick={() => navigate("/contact")}
-                      className="px-8 py-3.5 bg-[#ccf347] hover:bg-[#bde838] text-[#0c4030] font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 active:scale-98 transition duration-150 cursor-pointer text-center"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.98 }}
-                    >
-                      Contact with us
-                    </motion.button>
-                  </motion.div>
-
-                </motion.div>
+            <motion.div
+              whileHover={{ y: -2 }}
+              transition={{ duration: 0.2 }}
+              className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2e7a40] via-[#1c662e] to-[#0e4f1f] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8 | bg-[url('/src/assets/fa2dbce137bf82ba7e694bdef70d4441ef409789.jpg')] bg-no-repeat bg-[length:-100%_-169.75%]  bg-[color:lightgray]"
+            >
+              {/* Inner Content Block */}
+              <motion.div
+                variants={sectionVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.5 }}
+                className="relative z-10 max-w-2xl mx-auto space-y-3"
+              >
+                <h2 className="text-3xl sm:text-4xl md:text-[38px] font-extrabold text-white tracking-tight leading-none">
+                  Can't Find the Right Course?
+                </h2>
+                <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-xl mx-auto font-medium">
+                  Request a custom group class or suggest a new topic you'd like
+                  to learn
+                </p>
               </motion.div>
+
+              {/* Primary Button CTA wrapper */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.7 }}
+                transition={{ delay: 0.1, duration: 0.4 }}
+                className="relative z-10 flex items-center justify-center"
+              >
+                <motion.button
+                  id="cta-contact-us-btn"
+                  // onClick={() => navigate("/contact")}
+                  className="px-8 py-3.5 bg-[#ccf347] hover:bg-[#bde838] text-[#0c4030] font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 active:scale-98 transition duration-150 cursor-pointer text-center"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  Contact with us
+                </motion.button>
+              </motion.div>
+            </motion.div>
+          </motion.div>
         </AnimatePresence>
       </div>
 
