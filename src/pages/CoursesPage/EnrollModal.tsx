@@ -1,7 +1,7 @@
     import React, { useState, useEffect } from "react";
 import { Course } from "./types";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Calendar, Clock, Sparkles, Check, ChevronRight, ArrowLeft, ArrowRight, User, Mail } from "lucide-react";
+import { X, Calendar, Clock, Sparkles, Check, ChevronRight, ArrowLeft, ArrowRight, User, Mail, Globe } from "lucide-react";
 
 interface EnrollModalProps {
   course: Course | null;
@@ -18,6 +18,43 @@ export default function EnrollModal({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+
+  const backdropVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" as const } },
+    exit: { opacity: 0, transition: { duration: 0.16, ease: "easeIn" as const } },
+  };
+
+  const modalVariants = {
+    hidden: { opacity: 0, scale: 0.96, y: 24 },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      y: 0,
+      transition: { type: "spring" as const, damping: 24, stiffness: 300, mass: 0.9 },
+    },
+    exit: {
+      opacity: 0,
+      scale: 0.98,
+      y: 12,
+      transition: { duration: 0.18, ease: "easeInOut" as const },
+    },
+  };
+
+  const contentVariants = {
+    hidden: { opacity: 0, y: 12 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.24, ease: "easeOut" as const, staggerChildren: 0.04 },
+    },
+    exit: { opacity: 0, y: -8, transition: { duration: 0.16, ease: "easeIn" as const } },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: "easeOut" as const } },
+  };
 
   // Whenever course changes, reset step to review and clear errors
   useEffect(() => {
@@ -71,19 +108,20 @@ export default function EnrollModal({
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
         {/* Backdrop overlay */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           onClick={onClose}
           className="fixed inset-0 bg-neutral-900/50 backdrop-blur-xs"
         />
 
         {/* Modal Main container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ type: "spring", damping: 26, stiffness: 340 }}
+          variants={modalVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           className="relative bg-white w-full max-w-[500px] rounded-[24px] overflow-hidden shadow-2xl z-55 border border-neutral-100 flex flex-col my-8"
         >
           {/* Header row with absolute close button */}
@@ -100,14 +138,14 @@ export default function EnrollModal({
             {step === "review" ? (
               <motion.div
                 key="step-review"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                transition={{ duration: 0.18 }}
+                variants={contentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 className="p-6 sm:p-7 space-y-6"
               >
                 {/* Course core layout with thumbnail on left */}
-                <div className="flex gap-4 items-start pr-8">
+                <motion.div variants={itemVariants} className="flex gap-4 items-start pr-8">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden flex-shrink-0 bg-neutral-100 border border-neutral-150 relative">
                     {course.imageUrl ? (
                       <img
@@ -143,10 +181,10 @@ export default function EnrollModal({
                       </span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Enrolled meter matching the requested design */}
-                <div className="space-y-1.5">
+                <motion.div variants={itemVariants} className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs font-bold text-neutral-500">
                     <span className="flex items-center gap-1.5">
                       <svg className="w-4 h-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -163,32 +201,44 @@ export default function EnrollModal({
                       className="bg-[#0f4d3a] h-full rounded-full transition-all duration-500"
                     />
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Specification parameters */}
-                <div className="space-y-2.5 border-t border-neutral-100/80 pt-4 pb-1">
+                <motion.div variants={itemVariants} className="space-y-3 border-t border-neutral-100/80 pt-4 pb-1">
                   <div className="flex justify-between items-center text-sm font-medium">
-                    <span className="text-neutral-500">Starts</span>
-                    <span className="text-neutral-800 font-semibold">{course.starts}</span>
+                    <span className="text-neutral-500 flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-neutral-400 stroke-[1.8]" />
+                      Starts
+                    </span>
+                    <span className="text-[#374151] font-semibold">{course.starts}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm font-medium">
-                    <span className="text-neutral-500">Duration</span>
-                    <span className="text-neutral-800 font-semibold">{course.duration}</span>
+                    <span className="text-neutral-500 flex items-center gap-2.5">
+                      <Clock className="w-4 h-4 text-neutral-400 stroke-[1.8]" />
+                      Duration
+                    </span>
+                    <span className="text-[#374151] font-semibold">{course.duration}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm font-medium">
-                    <span className="text-neutral-500">Schedule</span>
-                    <span className="text-neutral-800 font-semibold text-right max-w-[280px] truncate sm:overflow-visible sm:whitespace-normal">
+                    <span className="text-neutral-500 flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-neutral-400 stroke-[1.8]" />
+                      Schedule
+                    </span>
+                    <span className="text-[#374151] font-semibold text-right max-w-[280px] truncate sm:overflow-visible sm:whitespace-normal">
                       {course.schedule || "Tue & Thu • 6:00 PM – 8:00 PM (EDT)"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center text-sm font-medium">
-                    <span className="text-neutral-500">Language</span>
-                    <span className="text-neutral-800 font-semibold">{course.language || "English"}</span>
+                    <span className="text-neutral-500 flex items-center gap-2.5">
+                      <Globe className="w-4 h-4 text-neutral-400 stroke-[1.8]" />
+                      Language
+                    </span>
+                    <span className="text-[#374151] font-semibold">{course.language || "English"}</span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Total pricing container */}
-                <div className="flex justify-between items-center border-t border-b border-neutral-100/80 py-4">
+                <motion.div variants={itemVariants} className="flex justify-between items-center border-t border-b border-neutral-100/80 py-4">
                   <span className="text-xl font-bold text-neutral-900">Total:</span>
                   <div className="flex flex-col items-end">
                     <span className="text-2xl sm:text-3xl font-extrabold text-[#0f4d3a] leading-tight">
@@ -198,10 +248,10 @@ export default function EnrollModal({
                       course fee
                     </span>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Perks list */}
-                <div className="space-y-3">
+                <motion.div variants={itemVariants} className="space-y-3">
                   {featuresList.map((perk, idx) => (
                     <div key={idx} className="flex items-center gap-3">
                       <div className="w-[18px] h-[18px] rounded-full border border-orange-500 flex items-center justify-center text-orange-500 bg-orange-50/50 flex-shrink-0">
@@ -210,10 +260,10 @@ export default function EnrollModal({
                       <span className="text-sm font-semibold text-neutral-700">{perk}</span>
                     </div>
                   ))}
-                </div>
+                </motion.div>
 
                 {/* Modal footer view */}
-                <div className="flex items-center gap-3 pt-4">
+                <motion.div variants={itemVariants} className="flex items-center gap-3 pt-4">
                   <button
                     id="cancel-modal-btn"
                     onClick={onClose}
@@ -229,34 +279,35 @@ export default function EnrollModal({
                     <span>Continue payment</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                </div>
+                </motion.div>
               </motion.div>
             ) : (
               <motion.div
                 key="step-checkout"
-                initial={{ opacity: 0, x: 10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -10 }}
-                transition={{ duration: 0.18 }}
+                variants={contentVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 className="p-6 sm:p-7"
               >
                 {/* Back Link */}
-                <button
+                <motion.button
+                  variants={itemVariants}
                   id="back-to-review-btn"
                   onClick={() => setStep("review")}
                   className="inline-flex items-center gap-1 text-xs font-bold text-neutral-400 hover:text-neutral-700 transition uppercase tracking-wide mb-6 cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" /> Back to details
-                </button>
+                </motion.button>
 
-                <div className="mb-6">
+                <motion.div variants={itemVariants} className="mb-6">
                   <h3 className="text-xl font-bold text-neutral-900 tracking-tight">Complete Registration</h3>
                   <p className="text-xs text-neutral-400 mt-0.5 font-medium">
                     You are registering for <strong className="text-neutral-700 font-semibold">{course.title}</strong> of ${course.price} tuitionfee.
                   </p>
-                </div>
+                </motion.div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-4">
                   {/* Name Input */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
@@ -329,7 +380,7 @@ export default function EnrollModal({
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
-                </form>
+                </motion.form>
               </motion.div>
             )}
           </AnimatePresence>
