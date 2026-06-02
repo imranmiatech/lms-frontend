@@ -111,58 +111,66 @@ export default function GroupClassesPage() {
             Manage your courses and sessions
           </p>
         </div>
+
+        {/* Create New Button - Fixed for SM devices */}
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center cursor-pointer justify-center gap-2 bg-[#1A3C34] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto shadow-sm"
+          className="flex items-center cursor-pointer justify-center gap-2 bg-[#1A3C34] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[12px] sm:text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 whitespace-nowrap w-fit self-start sm:self-auto shadow-sm"
         >
           Create New <Plus size={16} />
         </button>
       </div>
 
-      {/* Search & Filter Section */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 mb-8">
-        <div className="flex-1 flex items-center gap-3 bg-white border border-gray-200 rounded-xl px-4 py-2.5 shadow-sm focus-within:ring-2 focus-within:ring-[#1A3C34]/10 transition-all">
-          <Search size={18} className="text-gray-400 shrink-0" />
-          <input
-            type="text"
-            placeholder="Search by name..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 text-[14px] outline-none bg-transparent text-gray-700 w-full"
-          />
+      {/* Search & Filter Section - Separated into Two Boxes */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-8">
+        {/* Box 1: Search Box */}
+        <div className="w-full sm:flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2 sm:p-2.5 shadow-sm flex items-center">
+          <div className="flex-1 flex items-center gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
+            <Search size={18} className="text-gray-400 shrink-0" />
+            <input
+              type="text"
+              placeholder="Search by name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="flex-1 text-[13px] sm:text-[14px] outline-none bg-transparent text-gray-700 w-full"
+            />
+          </div>
         </div>
 
-        <div className="relative">
-          <button
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-[14px] text-gray-700 min-w-[140px] justify-between shadow-sm hover:bg-gray-50 transition-colors"
-          >
-            {statusFilter}
-            <ChevronDown
-              size={16}
-              className={`text-gray-400 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
-            />
-          </button>
-
-          {isDropdownOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-10"
-                onClick={() => setIsDropdownOpen(false)}
+        {/* Box 2: Status Dropdown Box */}
+        <div className="bg-white border border-gray-200 rounded-xl px-4 py-2 sm:p-2.5 shadow-sm flex items-center w-fit">
+          <div className="relative">
+            <button
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 sm:py-2.5 text-[12px] sm:text-[14px] text-gray-700 min-w-[120px] sm:min-w-[140px] justify-between hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              {statusFilter}
+              <ChevronDown
+                size={16}
+                className={`text-gray-400 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
               />
-              <div className="absolute top-full right-0 lg:left-0 mt-2 w-full lg:w-[180px] bg-white border border-gray-200 rounded-xl shadow-xl z-20 py-1.5 overflow-hidden border-t-0">
-                {statusOptions.map((opt) => (
-                  <button
-                    key={opt}
-                    onClick={() => handleStatusSelect(opt)}
-                    className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors ${statusFilter === opt ? "bg-orange-50 text-orange-600 font-bold" : "text-gray-700 hover:bg-gray-50"}`}
-                  >
-                    {opt}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+            </button>
+
+            {isDropdownOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setIsDropdownOpen(false)}
+                />
+                <div className="absolute top-full left-0 sm:right-0 mt-2 w-full lg:w-[180px] bg-white border border-gray-200 rounded-xl shadow-xl z-20 py-1.5 overflow-hidden">
+                  {statusOptions.map((opt) => (
+                    <button
+                      key={opt}
+                      onClick={() => handleStatusSelect(opt)}
+                      className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors cursor-pointer ${statusFilter === opt ? "bg-orange-50 text-orange-600 font-bold" : "text-gray-700 hover:bg-gray-50"}`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -195,7 +203,7 @@ export default function GroupClassesPage() {
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500"
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -265,13 +273,13 @@ export default function GroupClassesPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-colors text-sm"
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-colors text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-3 rounded-xl bg-[#1A3C34] text-white font-semibold hover:bg-[#14302a] shadow-lg shadow-[#1A3C34]/20 transition-all active:scale-[0.98] text-sm"
+                  className="flex-1 px-4 py-3 rounded-xl bg-[#1A3C34] text-white font-semibold hover:bg-[#14302a] shadow-lg shadow-[#1A3C34]/20 transition-all active:scale-[0.98] text-sm cursor-pointer"
                 >
                   Create Course
                 </button>
