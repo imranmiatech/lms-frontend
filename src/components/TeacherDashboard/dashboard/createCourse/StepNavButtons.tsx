@@ -23,9 +23,10 @@ const StepNavButtons: React.FC<StepNavButtonsProps> = ({
       {prevPath ? (
         <button
           onClick={() => navigate(prevPath + search)}
-          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+          className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Previous
+          <ArrowLeft className="w-3.5 h-3.5 cursor-pointer sm:w-4 sm:h-4" />{" "}
+          Previous
         </button>
       ) : (
         <div />
@@ -36,9 +37,10 @@ const StepNavButtons: React.FC<StepNavButtonsProps> = ({
           onNext?.();
           navigate(nextPath + search);
         }}
-        className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors"
+        className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gray-900 text-white text-xs sm:text-sm font-medium hover:bg-gray-800 transition-colors"
       >
-        {nextLabel} <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        {nextLabel}{" "}
+        <ArrowRight className="w-3.5 h-3.5 cursor-pointer sm:w-4 sm:h-4" />
       </button>
     </div>
   );

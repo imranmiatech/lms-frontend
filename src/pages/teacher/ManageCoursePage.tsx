@@ -32,11 +32,11 @@ export default function ManageCoursePage() {
     : DEFAULT_COURSE;
 
   return (
-    <div className="p-6 lg:p-8 bg-[#F9FAFB] min-h-full">
+    <div className=" bg-[#F9FAFB] min-h-full">
       {/* Back Link */}
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-1.5 text-[14px] text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+        className="flex cursor-pointer items-center gap-1.5 text-[14px] text-blue-400 hover:text-blue-600 mb-6 transition-colors"
       >
         <ArrowLeft size={16} />
         Back to the course

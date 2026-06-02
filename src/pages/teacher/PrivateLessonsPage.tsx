@@ -189,11 +189,11 @@ export default function PrivateLessonsPage() {
 
   return (
     <div className="flex-1 bg-[#F5F9FA] min-h-screen">
-      <main className="px-4 py-6 sm:px-6 md:px-8 md:py-8">
+      <main>
         {/* Header Section: Responsive Heading & Button */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 md:mb-8 gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold text-gray-900 leading-tight">
+            <h1 className="text-xl sm:text-2xl md:text-[28px] font-medium text-gray-900 leading-tight">
               Private Lessons
             </h1>
             <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
@@ -204,7 +204,7 @@ export default function PrivateLessonsPage() {
             onClick={() =>
               navigate("/teacher/create-course/basic-info?from=private-lessons")
             }
-            className="flex items-center justify-center gap-2 bg-[#1A3C34] hover:bg-[#14302a] text-white text-[12px] sm:text-[13px] md:text-[14px] font-semibold px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl transition-all w-full sm:w-fit active:scale-95"
+            className="flex items-center cursor-pointer justify-center gap-2 bg-[#1A3C34] hover:bg-[#14302a] text-white text-[12px] sm:text-[13px] md:text-[14px] font-semibold px-4 py-2.5 md:px-6 md:py-3.5 rounded-xl transition-all w-full sm:w-fit active:scale-95"
           >
             Create Course
             <Plus size={16} className="md:w-[18px]" strokeWidth={2.5} />
@@ -228,7 +228,7 @@ export default function PrivateLessonsPage() {
           <div className="relative">
             <button
               onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-              className="flex items-center gap-1.5 sm:gap-2 border border-gray-200 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-[11px] sm:text-[13px] md:text-[14px] text-gray-600 font-medium hover:bg-gray-50 transition-all min-w-[95px] sm:min-w-[140px] justify-between"
+              className="flex cursor-pointer items-center gap-1.5 sm:gap-2 border border-gray-200 rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 text-[11px] sm:text-[13px] md:text-[14px] text-gray-600 font-medium hover:bg-gray-50 transition-all min-w-[95px] sm:min-w-[140px] justify-between"
             >
               <span className="truncate">{statusFilter}</span>
               <ChevronDown
@@ -286,7 +286,7 @@ export default function PrivateLessonsPage() {
             <button
               onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-[11px] sm:text-[13px] font-medium text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+              className="px-3 py-1.5 cursor-pointer rounded-lg border border-gray-200 text-[11px] sm:text-[13px] font-medium text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
             >
               Prev
             </button>
@@ -310,7 +310,7 @@ export default function PrivateLessonsPage() {
                 setCurrentPage((prev) => Math.min(prev + 1, totalPages))
               }
               disabled={currentPage === totalPages || totalPages === 0}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-[11px] sm:text-[13px] font-medium text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+              className="px-3 py-1.5 cursor-pointer rounded-lg border border-gray-200 text-[11px] sm:text-[13px] font-medium text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
             >
               Next
             </button>

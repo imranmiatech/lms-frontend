@@ -19,7 +19,7 @@ export default function CourseSearchBar({
         onChange={(e) => onSearchChange(e.target.value)}
         className="flex-1 text-[14px] text-gray-700 outline-none placeholder-gray-400"
       />
-      <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-4 py-2 cursor-pointer text-[14px] text-gray-700 whitespace-nowrap">
+      <div className="flex items-center cursor-pointer gap-2 border border-gray-200 rounded-xl px-4 py-2 text-[14px] text-gray-700 whitespace-nowrap">
         All Status <ChevronDown size={16} className="text-gray-500" />
       </div>
     </div>

@@ -88,11 +88,11 @@ export default function UploadResourceModal({
         <div className="flex items-center gap-3 mt-6">
           <button
             onClick={onClose}
-            className="flex-1 border border-gray-300 text-gray-700 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors"
+            className="flex-1 cursor-pointer border border-gray-300 text-gray-700 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors"
           >
             Cancel
           </button>
-          <button className="flex-1 bg-[#1A3C34] text-white py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-colors">
+          <button className="flex-1 cursor-pointer bg-[#1A3C34] text-white py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-colors">
             Confirm upload
           </button>
         </div>

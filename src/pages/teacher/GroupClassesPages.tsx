@@ -21,7 +21,7 @@ interface GroupCourse extends Omit<Course, "status"> {
 const COURSES: GroupCourse[] = [
   {
     id: 1,
-    title: "Data Science Bootcamp",
+    title: "Web Development Bootcamp",
     enrolled: 8,
     total: 15,
     nextClass: "May 24, 2:20 pm",
@@ -100,11 +100,11 @@ export default function GroupClassesPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-[#F9FAFB] min-h-full max-w-[1600px] mx-auto">
+    <div className=" bg-[#F9FAFB] min-h-full max-w-[1600px] mx-auto">
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold text-gray-900 leading-tight">
+          <h1 className="text-xl sm:text-2xl md:text-[28px] font-medium text-gray-900 leading-tight">
             Group Classes
           </h1>
           <p className="text-[12px] sm:text-[14px] text-gray-500 mt-1">
@@ -113,7 +113,7 @@ export default function GroupClassesPage() {
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center justify-center gap-2 bg-[#1A3C34] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto shadow-sm"
+          className="flex items-center cursor-pointer justify-center gap-2 bg-[#1A3C34] text-white px-5 py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto shadow-sm"
         >
           Create New <Plus size={16} />
         </button>

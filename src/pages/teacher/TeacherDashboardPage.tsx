@@ -40,7 +40,7 @@ export default function TeacherDashboardPage() {
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
                 <img
-                  src="/photo.jpg"
+                  src="/public/p1.jpg"
                   alt="Turjo"
                   className="w-full h-full object-cover"
                 />
@@ -78,7 +78,7 @@ export default function TeacherDashboardPage() {
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
                 <img
-                  src="/photo.jpg"
+                  src="/public/p1.jpg"
                   alt="Turjo"
                   className="w-full h-full object-cover"
                 />
@@ -129,7 +129,7 @@ export default function TeacherDashboardPage() {
               <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
                 Upcoming Lessons
               </h3>
-              <button className="text-[12px] sm:text-[13px] font-medium text-orange-500 hover:underline transition-opacity hover:opacity-75">
+              <button className="text-[12px] sm:text-[13px] font-medium text-orange-500 cursor-pointer hover:underline transition-opacity hover:opacity-75">
                 View all
               </button>
             </div>

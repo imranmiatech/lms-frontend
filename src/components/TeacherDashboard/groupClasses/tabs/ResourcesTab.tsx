@@ -113,7 +113,7 @@ export default function ResourcesTab() {
         {/* Add Button */}
         <button
           onClick={() => setShowModal(true)}
-          className="order-2 sm:order-1 flex items-center gap-2 bg-[#F97316] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[12px] sm:text-[14px] font-semibold hover:bg-orange-600 transition-all active:scale-95 shadow-sm"
+          className="order-2 cursor-pointer sm:order-1 flex items-center gap-2 bg-[#F97316] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[12px] sm:text-[14px] font-semibold hover:bg-orange-600 transition-all active:scale-95 shadow-sm"
         >
           Add resources <Plus size={16} />
         </button>

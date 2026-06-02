@@ -17,9 +17,9 @@ export default function CourseTabs({
         <button
           key={tab}
           onClick={() => onTabChange(tab)}
-          className={`px-6 py-2 rounded-xl text-[14px] font-medium transition-colors ${
+          className={`px-6 py-2 cursor-pointer rounded-xl text-[14px] font-medium transition-colors ${
             activeTab === tab
-              ? "bg-gray-100 text-gray-900 font-semibold"
+              ? "bg-[#EAEAEA] text-gray-900 font-semibold"
               : "text-gray-500 hover:text-gray-700"
           }`}
         >
