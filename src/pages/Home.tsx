@@ -9,13 +9,13 @@ import UpcomingGroupClasses from "@/components/Home/Hero/UpcomingGroupClasses";
 
 const Home = () => {
   return (
-    <div>
+    <div className="bg-[#0C211D]">
       <HeroSection />
       <FeaturedTeachers />
       <HowItWorks />
       <LiveLearningFeatures />
       <IntroductionVideo />
-      <UpcomingGroupClasses/>
+      <UpcomingGroupClasses />
       <TestimonialSection />
       <CTASection />
     </div>
