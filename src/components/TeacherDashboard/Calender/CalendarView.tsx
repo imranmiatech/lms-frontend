@@ -64,11 +64,11 @@ export default function CalendarView() {
   ];
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-[#F9FAFB] min-h-screen">
+    <div className=" bg-[#F9FAFB] min-h-screen">
       {/* 1. Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold text-gray-900 leading-tight">
+          <h1 className="text-xl sm:text-2xl md:text-[20px] font-light text-gray-900 leading-tight">
             My Calendar
           </h1>
           <p className="text-[12px] sm:text-[14px] text-gray-500 mt-1">
@@ -127,10 +127,16 @@ export default function CalendarView() {
             </h2>
             <div className="flex items-center gap-1">
               <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                <ChevronLeft size={18} className="text-gray-600" />
+                <ChevronLeft
+                  size={18}
+                  className="text-gray-600 cursor-pointer"
+                />
               </button>
-              <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                <ChevronRight size={18} className="text-gray-600" />
+              <button className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                <ChevronRight
+                  size={18}
+                  className="text-gray-600 cursor-pointer"
+                />
               </button>
             </div>
           </div>

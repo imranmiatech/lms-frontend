@@ -129,7 +129,7 @@ export default function TeacherDashboardPage() {
               <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
                 Upcoming Lessons
               </h3>
-              <button className="text-[12px] sm:text-[13px] font-medium text-orange-500 hover:underline transition-opacity hover:opacity-75">
+              <button className="text-[12px] sm:text-[13px] font-medium text-orange-500 cursor-pointer hover:underline transition-opacity hover:opacity-75">
                 View all
               </button>
             </div>

@@ -72,7 +72,13 @@ export default function PaymentBillingTab() {
         </div>
 
         <div className="pt-2">
-          <button className="bg-gray-800 hover:bg-gray-700 text-white px-7 py-3 rounded-xl text-[13px] md:text-[14px] font-semibold transition-colors cursor-pointer">
+          <button
+            className="bg-gray-800 hover:bg-gray-700 text-white
+  px-3 py-1.5 text-[11px]
+  sm:px-4 sm:py-2 sm:text-[12px]
+  md:px-5 md:py-2.5 md:text-[13px]
+  rounded-xl font-semibold transition-colors cursor-pointer"
+          >
             Save bank account
           </button>
         </div>

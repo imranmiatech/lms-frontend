@@ -124,7 +124,11 @@ export default function NotificationTab() {
       <div className="mt-6">
         <button
           onClick={handleSave}
-          className="bg-[#0E3128] hover:bg-black text-white px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl text-[13px] sm:text-[14px] font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
+          className="bg-[#0E3128] hover:bg-black text-white
+    px-3 py-1.5 text-[11px]
+    sm:px-4 sm:py-2 sm:text-[12px]
+    md:px-5 md:py-2.5 md:text-[13px]
+    rounded-xl lg:font-bold md:font-medium sm:font-light transition-all active:scale-95 cursor-pointer shadow-sm"
         >
           Save bank account
         </button>

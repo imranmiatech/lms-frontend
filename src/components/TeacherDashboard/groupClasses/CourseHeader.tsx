@@ -27,7 +27,7 @@ export default function CourseHeader({
           - Tablet (sm): text-xl (~20px)
           - Desktop (md): text-[24px]
         */}
-        <h1 className="text-lg sm:text-xl md:text-[24px] font-bold text-gray-900 leading-tight truncate sm:whitespace-normal">
+        <h1 className="text-lg sm:text-xl md:text-[24px] font-medium text-gray-900 leading-tight truncate sm:whitespace-normal">
           {title}
         </h1>
         {/* 

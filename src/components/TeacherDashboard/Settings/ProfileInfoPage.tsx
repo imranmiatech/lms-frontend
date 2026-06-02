@@ -158,7 +158,7 @@ export default function ProfileInfoPage({
         <div>
           <button
             onClick={() => photoInputRef.current?.click()}
-            className="px-4 py-2 rounded-lg bg-gray-600 text-white text-[13px] font-medium hover:bg-gray-500 transition-colors"
+            className="px-4 cursor-pointer py-2 rounded-lg bg-gray-600 text-white text-[13px] font-medium hover:bg-gray-500 transition-colors"
           >
             Change Photo
           </button>
@@ -250,7 +250,7 @@ export default function ProfileInfoPage({
                   passingYear: "",
                 });
               }}
-              className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white text-[13px] font-medium rounded-xl transition-colors"
+              className="px-5 py-2.5 cursor-pointer bg-gray-700 hover:bg-gray-600 text-white text-[13px] font-medium rounded-xl transition-colors"
             >
               Add Education
             </button>
@@ -365,13 +365,13 @@ export default function ProfileInfoPage({
       <div className="flex justify-between">
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
-          className="border border-gray-200 text-gray-700 px-7 py-3 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
+          className="border cursor-pointer border-gray-200 text-gray-700 px-7 py-3 rounded-xl text-[14px] font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
         >
           ← Previous
         </button>
         <button
           onClick={handleNext}
-          className="bg-gray-800 hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[14px] font-semibold transition-colors flex items-center gap-2"
+          className="bg-gray-800 cursor-pointer hover:bg-gray-700 text-white px-8 py-3 rounded-xl text-[14px] font-semibold transition-colors flex items-center gap-2"
         >
           Next →
         </button>

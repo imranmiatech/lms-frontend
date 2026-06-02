@@ -134,12 +134,12 @@ export default function MessageLayout() {
   const isListView = selectedId === null;
 
   return (
-    <div className="p-3 sm:p-5 md:p-6 lg:p-8 bg-[#F9FAFB] h-screen flex flex-col">
+    <div className=" bg-[#F9FAFB] h-screen flex flex-col">
       {/* Header - Hidden on Mobile/Tablet when chat is open */}
       <div
         className={`mb-4 lg:mb-6 ${!isListView ? "hidden lg:block" : "block"}`}
       >
-        <h1 className="text-[22px] md:text-[26px] lg:text-[28px] font-bold text-gray-900 leading-tight">
+        <h1 className="text-[22px] md:text-[26px] lg:text-[28px] font-medium text-gray-900 leading-tight">
           Messages
         </h1>
         <p className="text-[13px] lg:text-[14px] text-gray-500 mt-1">

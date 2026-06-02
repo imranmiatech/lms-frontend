@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import BasicInfoPage from "../../components/TeacherDashboard/Settings/BasicInfoPage";
 import ProfileInfoPage from "../../components/TeacherDashboard/Settings/ProfileInfoPage";
@@ -118,16 +118,13 @@ function ProfileTabContent({
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6">
-      {/* ── Left Profile Card ── */}
+      {/* Left Profile Card */}
       <div className="w-full lg:w-[240px] xl:w-[260px] shrink-0 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col items-center text-center self-start">
-        {/* Avatar */}
         <img
           src={profileInfo.photoUrl || "https://i.pravatar.cc/200?img=47"}
           alt="Profile"
           className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl object-cover mb-3 sm:mb-4"
         />
-
-        {/* Name + verified */}
         <div className="flex items-center justify-center gap-1.5 mb-1">
           <span className="text-[14px] sm:text-[15px] md:text-[16px] font-bold text-gray-900">
             {basicInfo.name || "Sarah John"}
@@ -136,19 +133,13 @@ function ProfileTabContent({
             ✓
           </span>
         </div>
-
-        {/* Bio */}
         <p className="text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3 leading-snug">
           {basicInfo.bio || "Senior Software Engineer & Programming Instructor"}
         </p>
-
-        {/* Location */}
         <div className="flex items-center justify-center gap-1 text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3">
           <span className="text-[12px] sm:text-[13px]">📍</span>
           <span>San Francisco, CA, USA</span>
         </div>
-
-        {/* Rating */}
         <div className="flex items-center justify-center gap-1 mb-4 sm:mb-5">
           <span className="text-[#D08B17] text-[12px] sm:text-[13px] tracking-tight">
             ★★★★★
@@ -160,8 +151,6 @@ function ProfileTabContent({
             (112 reviews)
           </span>
         </div>
-
-        {/* Stats */}
         <div className="w-full space-y-1.5 sm:space-y-2 text-left mb-4 sm:mb-5">
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
             <span className="text-[13px] sm:text-[14px]">🎓</span>
@@ -180,8 +169,6 @@ function ProfileTabContent({
             </span>
           </div>
         </div>
-
-        {/* Price */}
         <div className="w-full mb-4 sm:mb-5 text-left">
           <p className="text-[10px] sm:text-[11px] text-gray-400 mb-0.5">
             From
@@ -190,8 +177,6 @@ function ProfileTabContent({
             $29/hr
           </p>
         </div>
-
-        {/* Edit Profile Button */}
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
           className="w-full bg-[#0E3128] hover:bg-[#0a2420] text-white py-2.5 sm:py-3 rounded-xl text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer"
@@ -200,9 +185,8 @@ function ProfileTabContent({
         </button>
       </div>
 
-      {/* ── Right Content Card ── */}
+      {/* Right Content Card */}
       <div className="flex-1 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6">
-        {/* About / Availability sub-tabs */}
         <div className="flex border-b border-gray-200 mb-4 sm:mb-6">
           {(["About", "Availability"] as const).map((t) => (
             <button
@@ -224,7 +208,6 @@ function ProfileTabContent({
           ))}
         </div>
 
-        {/* ── About Tab ── */}
         {subTab === "About" && (
           <>
             <h3 className="text-[15px] sm:text-[16px] md:text-[18px] font-bold text-gray-900 mb-2 sm:mb-3">
@@ -236,7 +219,6 @@ function ProfileTabContent({
                 __html: basicInfo.aboutYou || defaultAbout,
               }}
             />
-
             <h3 className="text-[15px] sm:text-[16px] md:text-[18px] font-bold text-gray-900 mb-2 sm:mb-3">
               Teaching Skill
             </h3>
@@ -255,7 +237,6 @@ function ProfileTabContent({
                 </div>
               ))}
             </div>
-
             <h3 className="text-[15px] sm:text-[16px] md:text-[18px] font-bold text-gray-900 mb-2 sm:mb-3">
               Credentials & Experience
             </h3>
@@ -274,8 +255,6 @@ function ProfileTabContent({
                 </div>
               ))}
             </div>
-
-            {/* Intro Video */}
             <div className="relative rounded-xl overflow-hidden h-40 sm:h-48 md:h-52 flex items-center justify-center bg-gray-900">
               <img
                 src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=900&auto=format&fit=crop&q=70"
@@ -291,7 +270,6 @@ function ProfileTabContent({
           </>
         )}
 
-        {/* ── Availability Tab ── */}
         {subTab === "Availability" && (
           <div>
             <h3 className="text-[15px] sm:text-[16px] font-bold text-gray-900 mb-2 sm:mb-3">
@@ -335,7 +313,6 @@ function ProfileTabContent({
   );
 }
 
-// ─── Default Data ─────────────────────────────────────────────────────────────
 const DEFAULT_BASIC_INFO: BasicInfoData = {
   name: "Sarah John",
   email: "sofia@gmail.com",
@@ -380,7 +357,6 @@ const DEFAULT_PROFILE_INFO: ProfileInfoData = {
   availability: { days: ["Saturday", "Friday"], from: "12:00", to: "14:00" },
 };
 
-// ─── Main SettingsPage ────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const location = useLocation();
   const isEditFlow = location.pathname.includes("/teacher/settings/edit");
@@ -393,31 +369,27 @@ export default function SettingsPage() {
   };
 
   const [activeTab, setActiveTab] = useState<MainTab>(getInitialTab());
-
   const [basicInfo, setBasicInfo] = useState<BasicInfoData>(DEFAULT_BASIC_INFO);
   const [profileInfo, setProfileInfo] =
     useState<ProfileInfoData>(DEFAULT_PROFILE_INFO);
 
-  const updateBasicInfo = (d: BasicInfoData) => {
-    setBasicInfo(d);
-  };
-
-  const updateProfileInfo = (d: ProfileInfoData) => {
-    setProfileInfo(d);
-  };
+  const updateBasicInfo = (d: BasicInfoData) => setBasicInfo(d);
+  const updateProfileInfo = (d: ProfileInfoData) => setProfileInfo(d);
 
   const editStep = location.pathname.split("/").pop();
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-[#F9FAFB] min-h-full">
-      <div className="mb-4 sm:mb-6">
-        <h1 className="text-[22px] sm:text-[25px] md:text-[28px] font-bold text-gray-900">
-          Settings
-        </h1>
-        <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
-          Manage your account and preferences
-        </p>
-      </div>
+    <div className="bg-[#F9FAFB] min-h-full">
+      {!isEditFlow && (
+        <div className="mb-4 sm:mb-6">
+          <h1 className="text-[22px] sm:text-[25px] md:text-[28px] font-medium text-gray-900">
+            Settings
+          </h1>
+          <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
+            Manage your account and preferences
+          </p>
+        </div>
+      )}
 
       {isEditFlow ? (
         <>

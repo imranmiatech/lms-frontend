@@ -151,13 +151,13 @@ const PublishPreview: React.FC = () => {
           onClick={() =>
             navigate("/teacher/create-course/pricing-capacity" + search)
           }
-          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors whitespace-nowrap"
+          className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Previous
         </button>
         <button
           onClick={() => setIsPublished(true)} // Modal ওপেন করবে
-          className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
+          className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
           Publish courses{" "}

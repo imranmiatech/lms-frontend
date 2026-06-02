@@ -1,3 +1,4 @@
+// CourseStepper.tsx
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
@@ -13,94 +14,100 @@ const CourseStepper: React.FC = () => {
   };
 
   return (
-    // px-1 ব্যবহার করা হয়েছে যাতে সাইড থেকে জায়গা কম নষ্ট হয়
-    <div className="flex items-start justify-between w-full px-1 py-3 overflow-hidden">
-      {COURSE_STEPS.map((step, idx) => {
-        const completed = idx < currentIndex;
-        const active = idx === currentIndex;
+    <div className="w-full px-2 py-3 overflow-hidden">
+      <div className="flex items-start justify-between w-full">
+        {COURSE_STEPS.map((step, idx) => {
+          const completed = idx < currentIndex;
+          const active = idx === currentIndex;
 
-        return (
-          <React.Fragment key={step.id}>
-            <div
-              className="flex flex-col items-center flex-shrink-0 cursor-pointer"
-              style={{ width: "fit-content" }}
-              onClick={() => handleStepClick(step.path)}
-            >
-              {/* Outer glow ring */}
+          return (
+            <React.Fragment key={step.id}>
+              {/* Step Item */}
               <div
-                style={{
-                  borderRadius: "50%",
-                  padding: active ? "2px" : "0px",
-                  backgroundColor: active ? "#FDDCB5" : "transparent",
-                  transition: "all 0.3s ease",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-                className="sm:p-[3px] md:p-[5px]"
+                className="flex flex-col items-center flex-shrink-0 cursor-pointer group"
+                onClick={() => handleStepClick(step.path)}
               >
+                {/* Circle */}
                 <div
                   style={{
                     borderRadius: "50%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "700",
-                    backgroundColor:
-                      completed || active ? "#f97316" : "#e5e7eb",
-                    color: completed || active ? "#ffffff" : "#9ca3af",
+                    padding: active ? "2px" : "0px",
+                    backgroundColor: active ? "#FDDCB5" : "transparent",
                     transition: "all 0.3s ease",
                   }}
-                  // সাইজ আরও কমিয়ে w-5/h-5 করা হয়েছে মোবাইল স্ক্রিনের জন্য
-                  className="w-5 h-5 text-[9px] sm:w-7 sm:h-7 sm:text-[11px] md:w-9 md:h-9 md:text-[13px]"
+                  className="flex items-center justify-center"
                 >
-                  {completed ? (
-                    <Check
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-[15px] md:h-[15px]"
-                      style={{ strokeWidth: 4 }}
-                    />
-                  ) : (
-                    step.id
-                  )}
+                  <div
+                    style={{
+                      borderRadius: "50%",
+                      backgroundColor:
+                        completed || active ? "#f97316" : "#e5e7eb",
+                      color: completed || active ? "#ffffff" : "#9ca3af",
+                      transition: "all 0.3s ease",
+                    }}
+                    className="
+                      flex items-center justify-center font-bold
+                      w-5 h-5 text-[9px]
+                      sm:w-6 sm:h-6 sm:text-[10px]
+                      md:w-7 md:h-7 md:text-[11px]
+                      lg:w-8 lg:h-8 lg:text-[12px]
+                      xl:w-9 xl:h-9 xl:text-[13px]
+                    "
+                  >
+                    {completed ? (
+                      <Check
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-4 lg:h-4"
+                        style={{ strokeWidth: 4 }}
+                      />
+                    ) : (
+                      step.id
+                    )}
+                  </div>
                 </div>
+
+                {/* Label */}
+                <span
+                  style={{
+                    color: completed || active ? "#f97316" : "#9ca3af",
+                    fontWeight: 600,
+                    transition: "all 0.3s ease",
+                    maxWidth: "60px",
+                    textAlign: "center",
+                    wordBreak: "break-word",
+                    whiteSpace: "normal",
+                    lineHeight: 1.2,
+                  }}
+                  className="
+                    mt-1
+                    text-[7px]
+                    sm:text-[8px]
+                    md:text-[9px]
+                    lg:text-[10px]
+                    xl:text-[11px]
+                  "
+                >
+                  {step.label}
+                </span>
               </div>
 
-              {/* Label */}
-              <span
-                style={{
-                  color: completed || active ? "#f97316" : "#9ca3af",
-                  transition: "color 0.3s ease",
-                  whiteSpace: "nowrap",
-                  fontWeight: 600,
-                }}
-                // ফন্ট সাইজ কমিয়ে text-[7px] করা হয়েছে যাতে ৫টি একসাথে আটে
-                className="mt-1 text-[7px] xs:text-[8px] sm:text-[10px] md:text-[11px]"
-              >
-                {step.label}
-              </span>
-            </div>
-
-            {/* Connector line */}
-            {idx < COURSE_STEPS.length - 1 && (
-              <div
-                style={{
-                  flex: 1,
-                  height: "2px",
-                  borderRadius: "2px",
-                  alignSelf: "center",
-                  backgroundColor: idx < currentIndex ? "#f97316" : "#e5e7eb",
-                  transition: "background-color 0.5s ease",
-                  // মার্জিন কমানো হয়েছে
-                  marginBottom: "16px",
-                  marginLeft: "2px",
-                  marginRight: "2px",
-                }}
-                className="sm:mx-[4px] sm:mb-[20px] md:mx-[6px] md:mb-[22px]"
-              />
-            )}
-          </React.Fragment>
-        );
-      })}
+              {/* Connector Line */}
+              {idx < COURSE_STEPS.length - 1 && (
+                <div
+                  className="flex-1 mx-0.5 sm:mx-1 md:mx-1.5 lg:mx-2"
+                  style={{
+                    height: "2px",
+                    alignSelf: "flex-start",
+                    marginTop: "11px",
+                    backgroundColor: idx < currentIndex ? "#f97316" : "#e5e7eb",
+                    transition: "all 0.5s ease",
+                    minWidth: "6px",
+                  }}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 };

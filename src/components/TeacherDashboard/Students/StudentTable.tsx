@@ -200,10 +200,10 @@ export default function StudentTable() {
   );
 
   return (
-    <div className="p-4 md:p-8 bg-[#F9FAFB] min-h-full">
+    <div className=" bg-[#F9FAFB] min-h-full">
       {/* Header */}
       <div className="mb-4 md:mb-6">
-        <h1 className="text-[20px] md:text-[28px] font-bold text-gray-900">
+        <h1 className="text-[20px] md:text-[28px] font-medium text-gray-900">
           Students
         </h1>
         <p className="text-[12px] md:text-[14px] text-gray-500 mt-1">
@@ -242,7 +242,7 @@ export default function StudentTable() {
                 ].map((h) => (
                   <th
                     key={h}
-                    className="text-left text-[11px] md:text-[13px] font-semibold text-gray-600 px-3 md:px-5 py-3 md:py-3.5 whitespace-nowrap"
+                    className="text-left text-[11px] md:text-[13px] font-semibold text-gray-900 px-3 md:px-5 py-3 md:py-3.5 whitespace-nowrap"
                   >
                     {h}
                   </th>

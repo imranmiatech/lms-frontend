@@ -115,7 +115,7 @@ export default function CourseCard({ course }: CourseCardProps) {
         <div className="flex items-center gap-2 mt-1">
           <button
             onClick={handleManageCourse}
-            className="flex-1 bg-[#1A3C34] text-white py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-colors"
+            className="flex-1 cursor-pointer bg-[#1A3C34] text-white py-2.5 rounded-xl text-[14px] font-semibold hover:bg-[#14302a] transition-colors"
           >
             Manage Course
           </button>

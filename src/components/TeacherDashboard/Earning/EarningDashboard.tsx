@@ -149,7 +149,8 @@ function StatCard({
           {label}
         </span>
       </div>
-      <div className="text-[20px] sm:text-[24px] md:text-[28px] font-bold text-gray-900 leading-tight">
+      {/* Changed font-bold to font-medium here */}
+      <div className="text-[20px] sm:text-[24px] md:text-[28px] font-medium text-gray-900 leading-tight">
         {value}
       </div>
       <div
@@ -200,7 +201,6 @@ function RevenueChart() {
             dataKey="value"
             stroke="#F97316"
             strokeWidth={2.5}
-            // ডটগুলো একদম ছোট করা হয়েছে (r: 2.5)
             dot={{ r: 2.5, fill: "#000", strokeWidth: 0 }}
             activeDot={{ r: 4, fill: "#000", strokeWidth: 0 }}
           />
@@ -220,10 +220,10 @@ export default function EarningDashboard() {
   const currentData = TRANSACTIONS.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <div className="p-3 sm:p-5 md:p-6 lg:p-8 bg-[#F9FAFB] min-h-full">
-      {/* Header - Responsive text based on device */}
+    <div className=" bg-[#F9FAFB] min-h-full">
+      {/* Header */}
       <div className="mb-5 sm:mb-6">
-        <h1 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] font-bold text-gray-900 leading-tight">
+        <h1 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] font-medium text-gray-900 leading-tight">
           Earnings & Payouts
         </h1>
         <p className="text-[11px] sm:text-[13px] md:text-[14px] text-gray-500 mt-0.5">
@@ -231,7 +231,7 @@ export default function EarningDashboard() {
         </p>
       </div>
 
-      {/* Stat Cards - Responsive Grid */}
+      {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6">
         <StatCard
           icon="💰"
@@ -337,7 +337,7 @@ export default function EarningDashboard() {
                     key={txn.id}
                     className="hover:bg-gray-50/50 transition-colors"
                   >
-                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-500">
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
                       {txn.id}
                     </td>
                     <td className="px-4 sm:px-5 py-3 sm:py-4">
@@ -348,16 +348,16 @@ export default function EarningDashboard() {
                           alt=""
                         />
                         <div className="min-w-0">
-                          <div className="font-semibold text-gray-900 text-[11px] sm:text-[13px] truncate">
+                          <div className="font-light text-gray-900 text-[11px] sm:text-[13px] truncate">
                             {txn.name}
                           </div>
-                          <div className="text-[9px] sm:text-[11px] text-gray-400 truncate">
+                          <div className="text-[9px] sm:text-[11px] text-gray-600 truncate">
                             {txn.email}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 sm:px-5 py-3 sm:py-4 font-bold text-gray-900 text-[11px] sm:text-[13px]">
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 font-medium text-gray-900 text-[11px] sm:text-[13px]">
                       {txn.amount}
                     </td>
                     <td className="px-4 sm:px-5 py-3 sm:py-4">
@@ -367,7 +367,7 @@ export default function EarningDashboard() {
                         {txn.type}
                       </span>
                     </td>
-                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-500">
+                    <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
                       {txn.date}
                     </td>
                     <td className="px-4 sm:px-5 py-3 sm:py-4 text-right sm:text-left">
@@ -383,7 +383,7 @@ export default function EarningDashboard() {
         </div>
       </div>
 
-      {/* Pagination - Optimized for Small Devices */}
+      {/* Pagination */}
       <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1">
         <span className="text-[10px] sm:text-[12px] md:text-[13px] text-gray-500 font-medium">
           Showing {startIndex + 1}-
@@ -394,7 +394,7 @@ export default function EarningDashboard() {
           <button
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
-            className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
+            className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
           >
             Prev
           </button>
@@ -402,7 +402,11 @@ export default function EarningDashboard() {
             <button
               key={p}
               onClick={() => setCurrentPage(p)}
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] sm:text-[12px] font-bold transition-all ${p === currentPage ? "bg-[#1A3C34] text-white shadow-md shadow-[#1A3C34]/20" : "border border-gray-200 text-gray-500 hover:bg-gray-50"}`}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] sm:text-[12px] font-bold transition-all ${
+                p === currentPage
+                  ? "bg-[#1A3C34] text-white shadow-md shadow-[#1A3C34]/20"
+                  : "border border-gray-200 text-gray-500 hover:bg-gray-50"
+              }`}
             >
               {p}
             </button>
@@ -410,7 +414,7 @@ export default function EarningDashboard() {
           <button
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
-            className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
+            className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
           >
             Next
           </button>
