@@ -1,8 +1,15 @@
 import React, { useState } from "react";
-import { Users, Clock, Globe, Star,  Check,  Calendar, Shield } from "lucide-react";
+import {
+  Users,
+  Clock,
+  Globe,
+  Star,
+  Check,
+  Calendar,
+  Shield,
+} from "lucide-react";
 import phone_code_iamge from "../../assets/phone_code_image.png";
 import sample_profile_photo from "../../assets/sample_profile_photo.png";
-
 
 // interface BootcampPageProps {
 //   onBack: () => void;
@@ -11,7 +18,9 @@ import sample_profile_photo from "../../assets/sample_profile_photo.png";
 // }
 
 export default function CourseDetailsPage(): React.JSX.Element {
-  const [activeTab, setActiveTab] = useState<"overview" | "curriculum">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "curriculum">(
+    "overview",
+  );
   const [isEnrolled] = useState(false);
 
   // Feature specifications list
@@ -25,7 +34,7 @@ export default function CourseDetailsPage(): React.JSX.Element {
   ];
 
   return (
-    <div className="w-full space-y-6 mx-auto px-4 sm:px-6 lg:px-8 bg-[#F5F9FA] py-4 ">
+    <div className="w-full space-y-6 mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl max-auto">
       {/* Back button link */}
       {/* <div className="flex items-center marker-class">
         <button
@@ -63,7 +72,11 @@ export default function CourseDetailsPage(): React.JSX.Element {
             </div>
 
             <p className=" max-w-5xl | text-[#475569] text-base font-normal leading-[140%]">
-              A comprehensive, project-driven bootcamp covering the full web development stack. You'll build real-world applications from scratch — from HTML/CSS foundations to React and Node.js backends. Every week ends with a deployable project you can add to your portfolio.
+              A comprehensive, project-driven bootcamp covering the full web
+              development stack. You'll build real-world applications from
+              scratch — from HTML/CSS foundations to React and Node.js backends.
+              Every week ends with a deployable project you can add to your
+              portfolio.
             </p>
 
             {/* Micro stats table */}
@@ -134,14 +147,18 @@ export default function CourseDetailsPage(): React.JSX.Element {
             <>
               {/* Box 1: What you'll get */}
               <div className="bg-white rounded-2xl p-6 sm:p-7 space-y-4">
-                <h3 className="text-[17px] font-bold text-neutral-900">What you'll get</h3>
+                <h3 className="text-[17px] font-bold text-neutral-900">
+                  What you'll get
+                </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
                   {features.map((feature, idx) => (
                     <div key={idx} className="flex items-center gap-3">
                       <div className="w-[18px] h-[18px] rounded-full border border-[#FF7A00] flex items-center justify-center text-[#FF7A00] bg-[#FFF8F2] flex-shrink-0">
                         <Check className="w-2.5 h-2.5 stroke-[3]" />
                       </div>
-                      <span className="text-sm font-semibold text-neutral-700">{feature}</span>
+                      <span className="text-sm font-semibold text-neutral-700">
+                        {feature}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -149,22 +166,28 @@ export default function CourseDetailsPage(): React.JSX.Element {
 
               {/* Box 2: Topics covered */}
               <div className="bg-white rounded-2xl p-6 sm:p-7 space-y-4">
-                <h3 className="text-[17px] font-bold text-neutral-900">Topics covered</h3>
+                <h3 className="text-[17px] font-bold text-neutral-900">
+                  Topics covered
+                </h3>
                 <div className="flex flex-wrap gap-2.5">
-                  {["HTML", "CSS", "JavaScript", "React", "Node.js"].map((topic) => (
-                    <span
-                      key={topic}
-                      className="px-4 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] transition text-xs font-bold text-neutral-500 rounded-full"
-                    >
-                      {topic}
-                    </span>
-                  ))}
+                  {["HTML", "CSS", "JavaScript", "React", "Node.js"].map(
+                    (topic) => (
+                      <span
+                        key={topic}
+                        className="px-4 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] transition text-xs font-bold text-neutral-500 rounded-full"
+                      >
+                        {topic}
+                      </span>
+                    ),
+                  )}
                 </div>
               </div>
 
               {/* Box 3: Requirements */}
               <div className="bg-white rounded-2xl p-6 sm:p-7 space-y-4">
-                <h3 className="text-[17px] font-bold text-neutral-900">Requirements</h3>
+                <h3 className="text-[17px] font-bold text-neutral-900">
+                  Requirements
+                </h3>
                 <ul className="space-y-3 text-sm font-semibold text-neutral-700">
                   <li className="flex items-start gap-2.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-neutral-800 mt-[7px] flex-shrink-0" />
@@ -194,11 +217,20 @@ export default function CourseDetailsPage(): React.JSX.Element {
                   </div>
                   <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h4 className="text-lg sm:text-xl font-bold text-neutral-900">David Don</h4>
+                      <h4 className="text-lg sm:text-xl font-bold text-neutral-900">
+                        David Don
+                      </h4>
                       {/* Certified check icon in circular badge */}
                       <span className="w-[18px] h-[18px] bg-[#2F80ED] text-white rounded-full flex items-center justify-center">
-                        <svg className="w-3 h-3 text-white fill-current" viewBox="0 0 24 24">
-                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" stroke="currentColor" strokeWidth="2.5" />
+                        <svg
+                          className="w-3 h-3 text-white fill-current"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                          />
                         </svg>
                       </span>
                     </div>
@@ -209,7 +241,8 @@ export default function CourseDetailsPage(): React.JSX.Element {
                     </span>
 
                     <p className="text-xs sm:text-xs text-neutral-500 font-semibold leading-relaxed mt-1">
-                      Passionate about making complex concepts simple. 8 years of teaching experience.
+                      Passionate about making complex concepts simple. 8 years
+                      of teaching experience.
                     </p>
 
                     <div>
@@ -220,7 +253,7 @@ export default function CourseDetailsPage(): React.JSX.Element {
                   </div>
                 </div>
               </div>
-            </> 
+            </>
           ) : (
             <div className="bg-white rounded-[20px] p-6 sm:p-7 space-y-5">
               {/* Header section matching the image */}
@@ -270,7 +303,10 @@ export default function CourseDetailsPage(): React.JSX.Element {
                 Web Development Bootcamp
               </h2>
               <p className="sm:text-[12.5px]  mt-1 | text-[#2F343A] text-base font-normal leading-[140%]">
-                with <span className="text-[#EC8936] text-base font-normal leading-[140%]">David Chen</span>
+                with{" "}
+                <span className="text-[#EC8936] text-base font-normal leading-[140%]">
+                  David Chen
+                </span>
               </p>
             </div>
 
@@ -291,10 +327,15 @@ export default function CourseDetailsPage(): React.JSX.Element {
                   <Users className="w-4 h-4" />
                   Enrolled
                 </span>
-                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">12/15 students</span>
+                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">
+                  12/15 students
+                </span>
               </div>
               <div className="w-full bg-neutral-100 h-2.5 rounded-full overflow-hidden">
-                <div className="bg-[#0f4d3a] h-full rounded-full transition-all duration-300" style={{ width: "80%" }} />
+                <div
+                  className="bg-[#0f4d3a] h-full rounded-full transition-all duration-300"
+                  style={{ width: "80%" }}
+                />
               </div>
             </div>
 
@@ -304,31 +345,39 @@ export default function CourseDetailsPage(): React.JSX.Element {
                 <span className="flex items-center gap-2 | text-[#2F343A] font-inter text-xs font-normal leading-normal">
                   <Calendar className="w-4 h-4 " /> Starts
                 </span>
-                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">May 20, 2026</span>
+                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">
+                  May 20, 2026
+                </span>
               </div>
               <div className="flex justify-between items-center font-semibold">
                 <span className="flex items-center gap-2 | text-[#2F343A] font-inter text-xs font-normal leading-normal">
                   <Clock className="w-4 h-4" /> Duration
                 </span>
-                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">6 week</span>
+                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">
+                  6 week
+                </span>
               </div>
               <div className="flex justify-between items-center font-semibold">
                 <span className="flex items-center gap-2 | text-[#2F343A] font-inter text-xs font-normal leading-normal">
                   <Calendar className="w-4 h-4 " /> Schedule
                 </span>
-                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">Tue & Thu • 6:00 PM – 8:00 PM (EDT)</span>
+                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">
+                  Tue & Thu • 6:00 PM – 8:00 PM (EDT)
+                </span>
               </div>
               <div className="flex justify-between items-center font-semibold">
                 <span className="flex items-center gap-2 | text-[#2F343A] font-inter text-xs font-normal leading-normal">
                   <Globe className="w-4 h-4" /> Language
                 </span>
-                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">English</span>
+                <span className="text-[#2F343A] text-sm font-medium leading-5 tracking-[0.224px]">
+                  English
+                </span>
               </div>
             </div>
 
             {/* CTA action button */}
             <div className="pt-2 space-y-2.5">
-                                    {/* // ${
+              {/* // ${
                     //     isEnrolled
                     //         ? "bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/10"
                     //         : "bg-[#0f4d3a] hover:bg-[#0a3226] text-white shadow-emerald-900/10"
@@ -336,11 +385,11 @@ export default function CourseDetailsPage(): React.JSX.Element {
               <button
                 id="sidebar-pay-btn"
                 // onClick={onEnroll}
-                className={`w-full py-3.5 px-4 transition shadow-lg flex items-center justify-center gap-2 cursor-pointer  | bg-[#0E3128] text-[#FEFEFE] text-center text-base font-medium leading-[150%] tracking-[0.08px] rounded-xl`
-            
-            }
+                className={`w-full py-3.5 px-4 transition shadow-lg flex items-center justify-center gap-2 cursor-pointer  | bg-[#0E3128] text-[#FEFEFE] text-center text-base font-medium leading-[150%] tracking-[0.08px] rounded-xl`}
               >
-                <span>{isEnrolled ? "Cancel Enrollment" : "Continue payment"}</span>
+                <span>
+                  {isEnrolled ? "Cancel Enrollment" : "Continue payment"}
+                </span>
                 <span className="font-semibold">→</span>
               </button>
 
@@ -354,7 +403,10 @@ export default function CourseDetailsPage(): React.JSX.Element {
           {/* Checklist footer block section */}
           <div className="border-t border-neutral-100 bg-neutral-50/55 px-6 py-5 space-y-3">
             {features.map((perk, idx) => (
-              <div key={idx} className="flex items-center gap-2.5 text-[12.5px] font-semibold">
+              <div
+                key={idx}
+                className="flex items-center gap-2.5 text-[12.5px] font-semibold"
+              >
                 <div className="w-4 h-4 rounded-full border border-[#FF7A00] flex items-center justify-center text-[#FF7A00] bg-[#FFF8F2] flex-shrink-0">
                   <Check className="w-2.5 h-2.5 stroke-[3.5]" />
                 </div>
