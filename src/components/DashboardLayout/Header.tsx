@@ -1,6 +1,7 @@
 import { Bell, Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Sheet,
   SheetContent,
@@ -109,7 +110,6 @@ export default function Header({
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
-  // Outside click logic
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -128,10 +128,9 @@ export default function Header({
   return (
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
       <div className="flex items-center gap-4">
-        {/* Mobile Menu Trigger — Sheet */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <button className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors">
+            <button className="md:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer">
               <Menu size={24} />
             </button>
           </SheetTrigger>
@@ -146,7 +145,6 @@ export default function Header({
           </SheetContent>
         </Sheet>
 
-        {/* Dynamic Breadcrumb Title */}
         <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">
           {displayTitle}
         </h1>
@@ -160,58 +158,84 @@ export default function Header({
             if (!showNotifications && bellBtnRef.current) {
               const rect = bellBtnRef.current.getBoundingClientRect();
               setDropdownPos({
-                top: rect.bottom + 8,
+                top: rect.bottom + 12,
                 right: window.innerWidth - rect.right,
               });
             }
             setShowNotifications((prev) => !prev);
           }}
-          className="relative text-gray-500 hover:text-orange-400 transition-colors cursor-pointer"
+          className="relative text-gray-500 hover:text-orange-400 transition-colors cursor-pointer p-1"
         >
           <Bell size={22} strokeWidth={2} />
-          <span className="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
+          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
         </button>
 
-        {/* Notifications Dropdown — fixed to viewport */}
-        {showNotifications && (
-          <div
-            ref={dropdownRef}
-            style={{
-              position: "fixed",
-              top: dropdownPos.top,
-              right: dropdownPos.right,
-              zIndex: 9999,
-            }}
-            className="w-72 bg-white border border-gray-200 rounded-xl shadow-2xl py-2"
-          >
-            <div className="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
-              <span className="font-bold text-sm text-gray-800">
-                Notifications
-              </span>
-              <span className="text-xs text-blue-600 font-medium cursor-pointer hover:underline">
-                Mark all read
-              </span>
-            </div>
-            <div className="max-h-[340px] overflow-y-auto">
-              {notifications.map((n) => (
-                <div
-                  key={n.id}
-                  className="px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-colors"
-                >
-                  <p className="text-[12px] font-semibold text-gray-900">
-                    {n.title}
-                  </p>
-                  <p className="text-[11px] text-gray-500">{n.message}</p>
-                  <p className="text-[9px] text-gray-400 mt-1">{n.time}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {/* --- Animated & Responsive Notifications Dropdown --- */}
+        <AnimatePresence>
+          {showNotifications && (
+            <motion.div
+              ref={dropdownRef}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              style={{
+                position: "fixed",
+                top: dropdownPos.top,
+                // মোবাইলে স্ক্রিনের মাঝখানে রাখার জন্য লজিক
+                right:
+                  window.innerWidth < 640 ? "16px" : `${dropdownPos.right}px`,
+                zIndex: 9999,
+              }}
+              className="w-[calc(100vw-32px)] sm:w-80 md:w-96 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-gray-50 flex items-center justify-between bg-gray-50/50">
+                <span className="font-bold text-[15px] text-gray-800 italic">
+                  Notifications
+                </span>
+                <button className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline">
+                  Mark all read
+                </button>
+              </div>
+
+              <div className="max-h-[380px] overflow-y-auto custom-scrollbar">
+                {notifications.length > 0 ? (
+                  notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      className="px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group"
+                    >
+                      <div className="flex justify-between items-start mb-1">
+                        <p className="text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors">
+                          {n.title}
+                        </p>
+                        <p className="text-[10px] text-gray-400 font-medium">
+                          {n.time}
+                        </p>
+                      </div>
+                      <p className="text-[12px] text-gray-500 leading-relaxed">
+                        {n.message}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="py-10 text-center text-gray-400 text-sm">
+                    No new notifications
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3 border-t border-gray-50 text-center">
+                <button className="text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1">
+                  View all activity
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Profile Info */}
         <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
-          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 shrink-0">
+          <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
             {user.image ? (
               <img
                 src={user.image}
@@ -219,14 +243,14 @@ export default function Header({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-500 text-lg font-medium">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg font-bold">
                 {user.name.charAt(0)}
               </div>
             )}
           </div>
           <div className="hidden sm:flex flex-col">
             <span className="text-sm font-bold text-gray-900">{user.name}</span>
-            <span className="text-xs text-gray-500 capitalize">
+            <span className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
               {user.role}
             </span>
           </div>

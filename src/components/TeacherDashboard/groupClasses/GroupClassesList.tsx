@@ -142,7 +142,7 @@ export default function GroupClassesList() {
             className="flex-1 text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
           />
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 justify-center md:justify-start">
+        <div className="flex items-center gap-1.5 sm:gap-2 bg-white border border-gray-100 rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 justify-center md:justify-start">
           All Status <ChevronDown size={14} className="text-gray-500" />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { CheckCircle2 } from "lucide-react";
 
 interface ProfileViewPageProps {
   profileData: {
@@ -24,158 +25,256 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
   return (
     <div className="flex gap-6 p-6">
       {/* Left Card */}
-      <div className="w-72 shrink-0 bg-white rounded-2xl border border-gray-200 p-6 flex flex-col items-center text-center">
+      <div className="w-[320px] shrink-0 bg-white rounded-3xl border border-gray-100 p-8 flex flex-col items-center text-center shadow-sm">
+        {/* Profile Image */}
         <img
-          src={profileData.photoUrl || "https://i.pravatar.cc/120?img=47"}
+          src={
+            profileData.photoUrl ||
+            "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=60"
+          }
           alt="Profile"
-          className="w-28 h-28 rounded-xl object-cover mb-4"
+          className="w-32 h-32 rounded-2xl object-cover mb-6"
         />
-        <div className="flex items-center gap-1.5 mb-1">
-          <span className="text-[17px] font-bold text-gray-900">
+
+        {/* Name + Verified Badge */}
+        <div className="flex items-center gap-1.5 mb-2">
+          <span className="text-[22px] font-bold text-[#0E3128]">
             {profileData.name || "Sarah John"}
           </span>
-          <span className="text-blue-500">✓</span>
+          {/* Solid blue filled circle with white checkmark */}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle cx="12" cy="12" r="12" fill="#3B82F6" />
+            <path
+              d="M7 12.5L10.5 16L17 9"
+              stroke="white"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
-        <p className="text-[13px] text-gray-500 mb-3">
+
+        {/* Bio */}
+        <p className="text-[14px] text-gray-500 leading-snug mb-4 px-2">
           {profileData.bio ||
             "Senior Software Engineer & Programming Instructor"}
         </p>
-        <div className="flex items-center gap-1 text-[13px] text-gray-500 mb-3">
-          <span>📍</span>
+
+        {/* Location */}
+        <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-4">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
           <span>{profileData.location || "San Francisco, CA, USA"}</span>
         </div>
-        <div className="flex items-center gap-1 mb-5">
-          <span className="text-[#EC8936] text-[14px]">★★★★★</span>
-          <span className="text-[14px] font-bold text-[#EC8936]">
+
+        {/* Rating */}
+        <div className="flex items-center gap-1 mb-6">
+          <div className="flex items-center" style={{ color: "#EC8936" }}>
+            {[...Array(5)].map((_, i) => (
+              <svg
+                key={i}
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="#EC8936"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            ))}
+          </div>
+          <span
+            className="text-[14px] font-bold ml-1"
+            style={{ color: "#EC8936" }}
+          >
             {profileData.rating || "4.8"}
           </span>
           <span className="text-[13px] text-gray-400">
             ({profileData.reviews || "112"} reviews)
           </span>
         </div>
-        <div className="w-full space-y-2.5 text-left mb-5">
-          <div className="flex items-center gap-2 text-[13px] text-gray-600">
-            <span>🎓</span>
+
+        {/* Info List */}
+        <div className="w-full space-y-3.5 text-left mb-6">
+          {/* Experience - Graduation Cap */}
+          <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
             <span>{profileData.experience || "8 Years of experience"}</span>
           </div>
-          <div className="flex items-center gap-2 text-[13px] text-gray-600">
-            <span>📚</span>
+
+          {/* Lessons - File/Doc icon */}
+          <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
             <span>
               {profileData.lessonsCompleted || "200+ Lessons completed"}
             </span>
           </div>
-          <div className="flex items-center gap-2 text-[13px] text-gray-600">
-            <span>🌐</span>
+
+          {/* Languages - Translate/Aあ icon */}
+          <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 5h9" />
+              <path d="M9 3v2" />
+              <path d="M11.5 13a5 5 0 0 1-5-5" />
+              <path d="M4 9s1 2 4 3" />
+              <path d="M14 19l2-5 2 5" />
+              <path d="M14.8 17h2.4" />
+            </svg>
             <span>{profileData.languages || "English, Hindi, Arabic"}</span>
           </div>
         </div>
-        <div className="w-full mb-5 text-left">
-          <p className="text-[12px] text-gray-400 mb-1">From</p>
-          <p className="text-[22px] font-bold text-gray-900">
+
+        {/* Price */}
+        <div className="w-full mb-6 text-left">
+          <p className="text-[12px] text-gray-400 font-medium mb-1 uppercase tracking-wider">
+            From
+          </p>
+          <p className="text-[28px] font-bold text-[#0E3128]">
             {profileData.price || "$29/hr"}
           </p>
         </div>
+
+        {/* Edit Button */}
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
-          className="w-full bg-gray-800 hover:bg-gray-700 text-white py-3 rounded-xl text-[14px] font-semibold transition-colors"
+          className="w-full bg-[#0E3128] hover:bg-[#0a251e] text-white py-3.5 rounded-xl text-[14px] font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
         >
           Edit Profile
         </button>
       </div>
 
       {/* Right Content */}
-      <div className="flex-1 bg-white rounded-2xl border border-gray-200 p-6">
-        {/* About / Availability tabs */}
-        <div className="flex gap-6 border-b border-gray-200 mb-6">
-          <button className="pb-3 text-[15px] font-semibold text-gray-900 border-b-2 border-gray-900 -mb-px">
+      <div className="flex-1 bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
+        {/* Tabs */}
+        <div className="flex gap-8 border-b border-gray-100 mb-8">
+          <button className="pb-3 text-[15px] font-bold text-[#0E3128] border-b-2 border-[#0E3128] -mb-px">
             About
           </button>
-          <button className="pb-3 text-[15px] font-medium text-gray-400 hover:text-gray-600 transition-colors">
+          <button className="pb-3 text-[15px] font-medium text-gray-400 hover:text-gray-600 transition-colors cursor-pointer">
             Availability
           </button>
         </div>
 
-        {/* About Me */}
-        <h3 className="text-[18px] font-bold text-gray-900 mb-3">About Me</h3>
-        <p className="text-[14px] text-gray-600 leading-relaxed mb-4">
+        <h3 className="text-[18px] font-bold text-[#0E3128] mb-4">About Me</h3>
+        <p className="text-[14px] text-gray-600 leading-relaxed mb-6">
           {profileData.aboutMe ||
-            "Hi! I'm David, a full-stack developer with over 10 years of experience in the tech industry. I've worked at companies like Google and Microsoft, and I'm passionate about teaching others to code. I specialize in JavaScript, React, Node.js, and Python. My teaching style is hands-on and project-based - we'll build real applications together while learning fundamental concepts. Whether you're a complete beginner or looking to level up your skills, I'll create a personalized learning plan tailored to your goals and pace."}
+            "Hi! I'm Sarah, a full-stack developer with over 10 years of experience..."}
         </p>
-        <ul className="list-disc list-inside space-y-1 mb-6 text-[14px] text-gray-600">
-          <li>Project-based learning with real-world applications</li>
-          <li>Step-by-step explanations with visual diagrams</li>
-          <li>Code reviews and best practices feedback</li>
-        </ul>
 
-        {/* Teaching Skills */}
-        <h3 className="text-[18px] font-bold text-gray-900 mb-3">
+        <h3 className="text-[18px] font-bold text-[#0E3128] mb-4">
           Teaching Skill
         </h3>
-        <div className="grid grid-cols-2 gap-2 mb-6">
+        <div className="grid grid-cols-2 gap-3 mb-8">
           {(profileData.skills.length > 0
             ? profileData.skills
-            : [
-                "JavaScript & ES6+",
-                "React & Next.js",
-                "Node.js & Express",
-                "Python & Django",
-                "Database Design (SQL & NoSQL)",
-                "Git & Version Control",
-                "API Development",
-                "Algorithm & Data Structures",
-              ]
+            : ["React", "JavaScript", "Python"]
           ).map((skill) => (
             <div
               key={skill}
-              className="flex items-center gap-2 bg-green-50 rounded-lg px-3 py-2.5"
+              className="flex items-center gap-2 bg-[#F0FDF4] rounded-xl px-4 py-3"
             >
-              <span className="text-green-500 text-[14px]">✓</span>
-              <span className="text-[13px] text-gray-700 font-medium">
+              <CheckCircle2 size={14} className="text-[#16A34A]" />
+              <span className="text-[13px] text-gray-700 font-semibold">
                 {skill}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Credentials */}
-        <h3 className="text-[18px] font-bold text-gray-900 mb-3">
+        <h3 className="text-[18px] font-bold text-[#0E3128] mb-4">
           Credentials & Experience
         </h3>
-        <div className="space-y-2 mb-6">
+        <div className="space-y-3 mb-8">
           {(profileData.credentials.length > 0
             ? profileData.credentials
-            : [
-                {
-                  degree: "BS Computer Science",
-                  school: "Stanford University",
-                },
-                {
-                  degree: "MS Computer Science",
-                  school: "Stanford University",
-                },
-              ]
+            : []
           ).map((c, i) => (
             <div
               key={i}
-              className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-3"
+              className="flex items-center gap-3 bg-gray-50 rounded-xl px-4 py-4"
             >
-              <span className="text-gray-500">🎓</span>
-              <span className="text-[14px] text-gray-700 font-medium">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#9CA3AF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <span className="text-[14px] text-gray-700 font-semibold">
                 {c.degree}, {c.school}
               </span>
             </div>
           ))}
         </div>
 
-        {/* Intro Video */}
-        <div className="relative rounded-xl overflow-hidden bg-gray-800 h-48 flex items-center justify-center">
+        {/* Video Placeholder */}
+        <div className="relative rounded-2xl overflow-hidden bg-gray-900 h-56 flex items-center justify-center">
           <img
-            src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800&auto=format&fit=crop&q=60"
-            alt="Intro Video"
-            className="absolute inset-0 w-full h-full object-cover opacity-70"
+            src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800"
+            alt="Intro"
+            className="absolute inset-0 w-full h-full object-cover opacity-60"
           />
-          <button className="relative z-10 w-14 h-14 bg-white/90 rounded-full flex items-center justify-center hover:bg-white transition-colors">
-            <span className="text-gray-800 text-xl ml-1">▶</span>
+          <button className="relative z-10 w-16 h-16 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform cursor-pointer">
+            <span className="text-[#0E3128] text-xl ml-1">▶</span>
           </button>
         </div>
       </div>

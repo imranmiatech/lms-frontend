@@ -1,4 +1,4 @@
-import { ElementType } from "react";
+import { ElementType, useState, useEffect, useRef } from "react";
 import { LucideProps } from "lucide-react";
 
 interface StatsCardProps {
@@ -6,12 +6,46 @@ interface StatsCardProps {
   label: string;
   value: string;
   change?: string;
-  /** Pass either a Lucide icon component OR leave undefined and use iconSrc */
   icon?: ElementType<LucideProps>;
-  /** Public image URL — takes priority over `icon` when provided */
   iconSrc?: string;
   iconBg: string;
   iconColor?: string;
+}
+
+// value string থেকে prefix/number/suffix আলাদা করে count-up করে
+function AnimatedNumber({ text }: { text: string }) {
+  const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
+  const prefix = text.match(/^[^0-9]*/)?.[0] ?? "";
+  const suffix = text.match(/[0-9]([^0-9]*)$/)?.[1] ?? "";
+
+  const [count, setCount] = useState(0);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const duration = 1000;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      setCount(Math.round(numeric * eased));
+      if (progress < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [numeric]);
+
+  return (
+    <>
+      {prefix}
+      {count.toLocaleString()}
+      {suffix}
+    </>
+  );
 }
 
 export default function StatsCard({
@@ -23,6 +57,9 @@ export default function StatsCard({
   iconBg,
   iconColor = "text-gray-600",
 }: StatsCardProps) {
+  // value-এ number আছে কিনা চেক করে — না থাকলে সরাসরি দেখাবে
+  const hasNumber = /[0-9]/.test(value);
+
   return (
     <div
       className="
@@ -58,9 +95,9 @@ export default function StatsCard({
         </span>
       </div>
 
-      {/* Value */}
-      <p className="text-[24px] sm:text-[28px] lg:text-[30px] font-bold text-gray-900 leading-none">
-        {value}
+      {/* Value — count-up যদি number থাকে */}
+      <p className="text-[24px] sm:text-[28px] lg:text-[30px] font-medium text-gray-900 leading-none">
+        {hasNumber ? <AnimatedNumber text={value} /> : value}
       </p>
 
       {/* Change */}

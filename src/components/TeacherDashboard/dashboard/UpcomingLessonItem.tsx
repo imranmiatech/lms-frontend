@@ -32,7 +32,7 @@ export default function UpcomingLessonItem({
           />
         </div>
         <div className="min-w-0">
-          <p className="text-[13px] sm:text-[14px] font-semibold text-gray-900 truncate">
+          <p className="text-[13px] sm:text-[14px] font-medium text-gray-900 truncate">
             {title}
           </p>
           <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 truncate">

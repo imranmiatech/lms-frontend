@@ -94,7 +94,8 @@ export default function StudentsTab() {
               <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider">
                 Student Name
               </th>
-              <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider">
+              {/* এখানে pl-20 যোগ করা হয়েছে যাতে লেখাটি ডানদিকে সরে যায় */}
+              <th className="px-6 py-4 pl-100 text-[13px] font-medium text-gray-500 uppercase tracking-wider">
                 Enrolled
               </th>
               <th className="px-6 py-4 text-[13px] font-medium text-gray-500 uppercase tracking-wider text-right">
@@ -125,7 +126,8 @@ export default function StudentsTab() {
                     </div>
                   </div>
                 </td>
-                <td className="px-6 py-4">
+                {/* এখানেও pl-20 যোগ করা হয়েছে হেডার এর সাথে সামঞ্জস্য রাখতে */}
+                <td className="px-6 py-4 pl-100">
                   <p className="text-[14px] text-gray-700">
                     {student.enrolledDate}
                   </p>

@@ -125,58 +125,154 @@ function ProfileTabContent({
           alt="Profile"
           className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl object-cover mb-3 sm:mb-4"
         />
+
+        {/* Name + Verified Badge */}
         <div className="flex items-center justify-center gap-1.5 mb-1">
-          <span className="text-[14px] sm:text-[15px] md:text-[16px] font-bold text-gray-900">
+          <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
             {basicInfo.name || "Sarah John"}
           </span>
-          <span className="text-blue-500 text-[13px] sm:text-[14px] md:text-[15px]">
-            ✓
-          </span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle cx="12" cy="12" r="12" fill="#3B82F6" />
+            <path
+              d="M7 12.5L10.5 16L17 9"
+              stroke="white"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
+
         <p className="text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3 leading-snug">
           {basicInfo.bio || "Senior Software Engineer & Programming Instructor"}
         </p>
+
+        {/* Location */}
         <div className="flex items-center justify-center gap-1 text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3">
-          <span className="text-[12px] sm:text-[13px]">📍</span>
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
           <span>San Francisco, CA, USA</span>
         </div>
+
+        {/* Rating */}
         <div className="flex items-center justify-center gap-1 mb-4 sm:mb-5">
-          <span className="text-[#D08B17] text-[12px] sm:text-[13px] tracking-tight">
-            ★★★★★
-          </span>
-          <span className="text-[12px] sm:text-[13px] font-bold text-[#D08B17]">
+          <div className="flex">
+            {[...Array(5)].map((_, i) => (
+              <svg
+                key={i}
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="#EC8936"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+              </svg>
+            ))}
+          </div>
+          <span className="text-[12px] sm:text-[13px] font-bold text-[#EC8936]">
             4.8
           </span>
           <span className="text-[11px] sm:text-[12px] text-gray-400">
             (112 reviews)
           </span>
         </div>
+
+        {/* Info List */}
         <div className="w-full space-y-1.5 sm:space-y-2 text-left mb-4 sm:mb-5">
+          {/* Experience */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
-            <span className="text-[13px] sm:text-[14px]">🎓</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
             <span>
               {basicInfo.yearsOfExperience || "8"} Years of experience
             </span>
           </div>
+
+          {/* Lessons */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
-            <span className="text-[13px] sm:text-[14px]">📚</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
             <span>200+ Lessons completed</span>
           </div>
+
+          {/* Languages */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
-            <span className="text-[13px] sm:text-[14px]">🌐</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#EC8936"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 5h9" />
+              <path d="M9 3v2" />
+              <path d="M11.5 13a5 5 0 0 1-5-5" />
+              <path d="M4 9s1 2 4 3" />
+              <path d="M14 19l2-5 2 5" />
+              <path d="M14.8 17h2.4" />
+            </svg>
             <span>
               {basicInfo.languages.join(", ") || "English, Hindi, Arabic"}
             </span>
           </div>
         </div>
+
+        {/* Price */}
         <div className="w-full mb-4 sm:mb-5 text-left">
           <p className="text-[10px] sm:text-[11px] text-gray-400 mb-0.5">
             From
           </p>
-          <p className="text-[20px] sm:text-[22px] font-bold text-gray-900">
+          <p className="text-[20px] sm:text-[22px] font-bold text-green-900">
             $29/hr
           </p>
         </div>
+
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
           className="w-full bg-[#0E3128] hover:bg-[#0a2420] text-white py-2.5 sm:py-3 rounded-xl text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer"
@@ -219,6 +315,7 @@ function ProfileTabContent({
                 __html: basicInfo.aboutYou || defaultAbout,
               }}
             />
+
             <h3 className="text-[15px] sm:text-[16px] md:text-[18px] font-bold text-gray-900 mb-2 sm:mb-3">
               Teaching Skill
             </h3>
@@ -228,15 +325,27 @@ function ProfileTabContent({
                   key={skill}
                   className="flex items-center gap-1.5 sm:gap-2 bg-[#F0FAF4] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5"
                 >
-                  <span className="text-green-500 text-[13px] sm:text-[15px] font-bold flex-shrink-0">
-                    ✓
-                  </span>
+                  {/* Badge/seal checkmark icon — matches screenshot */}
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#16A34A"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
                   <span className="text-[11px] sm:text-[12px] md:text-[13px] text-gray-700 font-medium">
                     {skill}
                   </span>
                 </div>
               ))}
             </div>
+
             <h3 className="text-[15px] sm:text-[16px] md:text-[18px] font-bold text-gray-900 mb-2 sm:mb-3">
               Credentials & Experience
             </h3>
@@ -246,15 +355,26 @@ function ProfileTabContent({
                   key={i}
                   className="flex items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3"
                 >
-                  <span className="text-gray-500 text-[14px] sm:text-[16px]">
-                    🎓
-                  </span>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9CA3AF"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
                   <span className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-700 font-medium">
                     {c.degree}, {c.school}
                   </span>
                 </div>
               ))}
             </div>
+
             <div className="relative rounded-xl overflow-hidden h-40 sm:h-48 md:h-52 flex items-center justify-center bg-gray-900">
               <img
                 src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=900&auto=format&fit=crop&q=70"
