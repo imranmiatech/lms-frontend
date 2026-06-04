@@ -184,7 +184,7 @@ const PublishPreview: React.FC = () => {
             <div className="flex flex-col w-full gap-3">
               <button
                 onClick={() => navigate("/teacher/dashboard")}
-                className="w-full py-3 rounded-xl text-white font-semibold transition-transform active:scale-95"
+                className="w-full cursor-pointer py-3 rounded-xl text-white font-semibold transition-transform active:scale-95"
                 style={{
                   background: "linear-gradient(135deg, #0E3128, #185D4B)",
                 }}
@@ -193,7 +193,7 @@ const PublishPreview: React.FC = () => {
               </button>
               <button
                 onClick={() => setIsPublished(false)}
-                className="w-full py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
+                className="w-full cursor-pointer py-3 rounded-xl border border-gray-200 text-gray-600 font-medium hover:bg-gray-50 transition-colors"
               >
                 Close
               </button>

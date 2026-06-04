@@ -104,7 +104,7 @@ const LessonsForm: React.FC = () => {
           <button
             onClick={addLesson}
             className="
-              group flex items-center gap-1.5 sm:gap-2
+              group flex cursor-pointer items-center gap-1.5 sm:gap-2
               px-3 sm:px-4 py-2 sm:py-2.5
               border border-dashed border-gray-200
               rounded-xl text-xs sm:text-sm text-gray-400 font-medium
@@ -114,7 +114,7 @@ const LessonsForm: React.FC = () => {
               active:scale-95
             "
           >
-            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-200 group-hover:rotate-90" />
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform cursor-pointer duration-200 group-hover:rotate-90" />
             Add Lesson
           </button>
         </div>

@@ -235,11 +235,13 @@ const BasicInfoForm: React.FC = () => {
                 />
                 <button
                   onClick={addBenefit}
-                  className="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0 whitespace-nowrap"
+                  className="px-3 cursor-pointer sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0 whitespace-nowrap"
                   style={{ backgroundColor: "#C6CAD1" }}
                 >
                   Add{" "}
-                  <span className="text-sm sm:text-base leading-none">+</span>
+                  <span className="text-sm cursor-pointer sm:text-base leading-none">
+                    +
+                  </span>
                 </button>
               </div>
             </div>
@@ -275,11 +277,13 @@ const BasicInfoForm: React.FC = () => {
                 />
                 <button
                   onClick={addTopic}
-                  className="px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0"
+                  className="px-3 cursor-pointer sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 hover:brightness-90 transition-all duration-200 flex items-center gap-1 shrink-0"
                   style={{ backgroundColor: "#C6CAD1" }}
                 >
                   Add{" "}
-                  <span className="text-sm sm:text-base leading-none">+</span>
+                  <span className="text-sm cursor-pointer sm:text-base leading-none">
+                    +
+                  </span>
                 </button>
               </div>
             </div>

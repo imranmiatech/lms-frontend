@@ -181,7 +181,7 @@ export default function Header({
               style={{
                 position: "fixed",
                 top: dropdownPos.top,
-                // মোবাইলে স্ক্রিনের মাঝখানে রাখার জন্য লজিক
+
                 right:
                   window.innerWidth < 640 ? "16px" : `${dropdownPos.right}px`,
                 zIndex: 9999,
@@ -250,7 +250,7 @@ export default function Header({
           </div>
           <div className="hidden sm:flex flex-col">
             <span className="text-sm font-bold text-gray-900">{user.name}</span>
-            <span className="text-[11px] text-gray-400 font-bold uppercase tracking-wider">
+            <span className="text-[11px] text-gray-500 font-medium">
               {user.role}
             </span>
           </div>
