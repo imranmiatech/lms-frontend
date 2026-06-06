@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRegisterMutation } from "@/redux/features/auth/authApi";
 import { Link, useNavigate } from "react-router-dom";
 import brandLogo from "@/assets/brand_logo.png";
 import createAccountImg from "@/assets/auth/registration/createAccountImg.png";
@@ -9,6 +10,12 @@ const Signup = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedRole, setSelectedRole] = useState<"student" | "teacher" | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [privacyChecked, setPrivacyChecked] = useState(false);
+  const [register, { isLoading }] = useRegisterMutation();
   
   // Step 2 state
   const [showPassword, setShowPassword] = useState(false);
@@ -22,12 +29,39 @@ const Signup = () => {
 
   const handleCreateAccount = (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedRole === "teacher") {
-      navigate("/teacher-setup");
-    } else {
-      // Proceed with student logic
-      console.log("Student account created successfully");
+    if (!privacyChecked) {
+      console.log("Please accept the privacy policy");
+      return;
     }
+
+    if (!fullName || !email || !password) {
+      console.log("Please fill all required fields");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      console.log("Password and confirm password do not match");
+      return;
+    }
+
+    const roleValue = selectedRole === "teacher" ? "teacher" : "student";
+
+    register({ fullName: fullName, email, password, role: roleValue })
+      .unwrap()
+      .then((res) => {
+        console.log("Registration success", res);
+        if (selectedRole === "teacher") {
+          navigate("/teacher-setup");
+        } else {
+          navigate("/login");
+        }
+      })
+      .catch((err: any) => {
+        // Log full error details for debugging and show a user-facing message
+        console.error("Registration failed", err);
+        const serverMessage = err?.data?.message || err?.error || JSON.stringify(err);
+        alert(`Registration failed: ${serverMessage}`);
+      });
   };
 
   if (step === 1) {
@@ -157,6 +191,8 @@ const Signup = () => {
               </label>
               <input 
                 type="text" 
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
                 placeholder="Istiak Turjo"
                 className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
@@ -168,6 +204,8 @@ const Signup = () => {
               </label>
               <input 
                 type="email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="ia.turjo18@gmial.com"
                 className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
@@ -180,6 +218,8 @@ const Signup = () => {
               <div className="relative">
                 <input 
                   type={showPassword ? "text" : "password"} 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="********"
                   className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
@@ -200,6 +240,8 @@ const Signup = () => {
               <div className="relative">
                 <input 
                   type={showConfirmPassword ? "text" : "password"} 
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="********"
                   className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
@@ -217,6 +259,8 @@ const Signup = () => {
               <input 
                 type="checkbox" 
                 id="privacy"
+                checked={privacyChecked}
+                onChange={(e) => setPrivacyChecked(e.target.checked)}
                 className="w-4 h-4 rounded-[4px] border-gray-300 text-[#0B2117] focus:ring-[#0B2117]"
               />
               <label htmlFor="privacy" className="text-[14px] text-[#6B7280]">
@@ -224,8 +268,8 @@ const Signup = () => {
               </label>
             </div>
 
-            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer">
-              Create account
+            <button disabled={isLoading} className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer">
+              {isLoading ? "Creating..." : "Create account"}
             </button>
           </form>
 

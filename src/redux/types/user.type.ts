@@ -2,7 +2,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "client" | "distributor" | "accountant";
+  role: "admin" | "client" | "distributor" | "accountant" | "student" | "teacher" | "tutor";
   status: "ACTIVE" | "BLOCKED";
   businessName?: string;
   address_Pickup_Location?: string;
@@ -31,7 +31,7 @@ export interface UserResponse {
 }
 
 export interface ChangeRolePayload {
-  role: "admin" | "client" | "distributor" | "accountant";
+  role: "admin" | "client" | "distributor" | "accountant" | "student" | "teacher" | "tutor";
 }
 
 export interface ChangeStatusPayload {
