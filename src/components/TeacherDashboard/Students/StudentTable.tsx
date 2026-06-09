@@ -248,7 +248,7 @@ export default function StudentTable() {
                       </button>
                       <button
                         onClick={() => handleDeleteClick(s)}
-                        className="text-red-400 hover:text-red-600 p-1 !cursor-pointer transition-colors"
+                        className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
                       >
                         <Trash2 size={17} />
                       </button>
@@ -261,10 +261,9 @@ export default function StudentTable() {
         </div>
       </div>
 
-      {/* --- Confirmation Modal --- */}
       <AnimatePresence>
         {studentToDelete && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -295,13 +294,13 @@ export default function StudentTable() {
               <div className="flex gap-3">
                 <button
                   onClick={() => setStudentToDelete(null)}
-                  className="flex-1 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-bold !cursor-pointer hover:bg-gray-100 transition-all"
+                  className="flex-1 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-bold cursor-pointer hover:bg-gray-100 transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmDelete}
-                  className="flex-1 py-2.5 bg-red-500 text-white rounded-xl font-bold !cursor-pointer hover:bg-red-600 transition-all shadow-lg shadow-red-200"
+                  className="flex-1 py-2.5 bg-red-500 text-white rounded-xl font-bold cursor-pointer hover:bg-red-600 transition-all shadow-lg shadow-red-200"
                 >
                   Yes, Delete
                 </button>
@@ -311,7 +310,6 @@ export default function StudentTable() {
         )}
       </AnimatePresence>
 
-      {/* --- Success Modal --- */}
       <AnimatePresence>
         {showSuccess && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
@@ -344,7 +342,7 @@ export default function StudentTable() {
               </p>
               <button
                 onClick={() => setShowSuccess(false)}
-                className="w-full py-3 bg-[#1A3C34] text-white rounded-xl font-bold !cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
+                className="w-full py-3 bg-[#1A3C34] text-white rounded-xl font-bold cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
               >
                 Done
               </button>

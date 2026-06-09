@@ -33,7 +33,6 @@ export default function ManageCoursePage() {
 
   return (
     <div className=" bg-[#F9FAFB] min-h-full">
-      {/* Back Link */}
       <button
         onClick={() => navigate(-1)}
         className="flex cursor-pointer items-center gap-1.5 text-[14px] text-blue-400 hover:text-blue-600 mb-6 transition-colors"
@@ -42,7 +41,6 @@ export default function ManageCoursePage() {
         Back to the course
       </button>
 
-      {/* Course Header */}
       <div className="mb-6">
         <CourseHeader
           title={course.title}
@@ -51,7 +49,6 @@ export default function ManageCoursePage() {
         />
       </div>
 
-      {/* Stats Cards */}
       <div className="mb-6">
         <CourseStatsCards
           enrolledStudents={course.enrolled}
@@ -60,12 +57,10 @@ export default function ManageCoursePage() {
         />
       </div>
 
-      {/* Tab Navigation */}
       <div className="mb-6">
         <CourseTabs activeTab={activeTab} onTabChange={setActiveTab} />
       </div>
 
-      {/* Tab Content */}
       {activeTab === "Students" && <StudentsTab />}
       {activeTab === "Lessons" && <LessonsTab />}
       {activeTab === "Resources" && <ResourcesTab />}

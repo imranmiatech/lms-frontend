@@ -22,12 +22,10 @@ const CourseStepper: React.FC = () => {
 
           return (
             <React.Fragment key={step.id}>
-              {/* Step Item */}
               <div
                 className="flex flex-col items-center flex-shrink-0 cursor-pointer group"
                 onClick={() => handleStepClick(step.path)}
               >
-                {/* Circle */}
                 <div
                   style={{
                     borderRadius: "50%",
@@ -90,7 +88,6 @@ const CourseStepper: React.FC = () => {
                 </span>
               </div>
 
-              {/* Connector Line */}
               {idx < COURSE_STEPS.length - 1 && (
                 <div
                   className="flex-1 mx-0.5 sm:mx-1 md:mx-1.5 lg:mx-2"

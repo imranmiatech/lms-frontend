@@ -34,7 +34,7 @@ interface Transaction {
   status: string;
 }
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+
 const REVENUE_DATA = [
   { month: "Jan", value: 7200 },
   { month: "Feb", value: 7800 },
@@ -109,7 +109,7 @@ const TYPE_STYLE: Record<string, string> = {
   Group: "bg-orange-50 text-orange-500",
 };
 
-// ─── Sub-Components ───────────────────────────────────────────────────────────
+
 
 function AnimatedValue({ text }: { text: string }) {
   const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
@@ -253,7 +253,7 @@ export default function EarningDashboard() {
 
   return (
     <div className="bg-[#F9FAFB] min-h-full">
-      {/* Header */}
+     
       <div className="mb-5 sm:mb-6">
         <h1 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] font-medium text-gray-900 leading-tight">
           Earnings & Payouts
@@ -263,7 +263,7 @@ export default function EarningDashboard() {
         </p>
       </div>
 
-      {/* Animated Stat Cards Section */}
+     
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -299,7 +299,7 @@ export default function EarningDashboard() {
         />
       </motion.div>
 
-      {/* Charts Grid */}
+     
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
         <div className="lg:col-span-2">
           <RevenueChart />
@@ -415,7 +415,7 @@ export default function EarningDashboard() {
         </table>
       </div>
 
-      {/* Pagination */}
+      
       <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1 pb-10">
         <span className="text-[10px] sm:text-[12px] md:text-[13px] text-gray-500 font-medium">
           Showing {startIndex + 1}-

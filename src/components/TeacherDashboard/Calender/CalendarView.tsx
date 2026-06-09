@@ -307,12 +307,12 @@ export default function CalendarView() {
                         e.stopPropagation();
                         alert(`Viewing details for ${ev.title}`);
                       }}
-                      className="mt-3 relative z-10 !cursor-pointer text-[12px] font-semibold text-gray-400 hover:text-orange-600 transition-colors flex items-center gap-1 group/btn"
+                      className="mt-3 relative z-10 cursor-pointer text-[12px] font-semibold text-gray-400 hover:text-orange-600 transition-colors flex items-center gap-1 group/btn"
                     >
                       View details
                       <ArrowRight
                         size={12}
-                        className="transition-transform group-hover/btn:translate-x-1"
+                        className="cursor-pointer transition-transform group-hover/btn:translate-x-1"
                       />
                     </button>
                   </div>
@@ -324,10 +324,9 @@ export default function CalendarView() {
               )}
             </div>
 
-            {/* View All Lessons Button - FIXED CURSOR */}
             <button
               type="button"
-              className="w-full relative z-10 mt-6 py-2.5 text-[13px] font-semibold text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-xl !cursor-pointer transition-all border border-dashed border-gray-200 flex items-center justify-center gap-2"
+              className="w-full relative z-10 mt-6 py-2.5 text-[13px] font-semibold text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-xl cursor-pointer transition-all border border-dashed border-gray-200 flex items-center justify-center gap-2"
             >
               View all lessons <ArrowRight size={14} />
             </button>

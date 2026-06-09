@@ -74,9 +74,7 @@ const ScheduleForm: React.FC = () => {
         </h2>
 
         <div className="border border-gray-200 rounded-2xl p-5 flex flex-col gap-5">
-          {/* Row 1 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Start Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Start Date
@@ -98,7 +96,6 @@ const ScheduleForm: React.FC = () => {
               </div>
             </div>
 
-            {/* Time */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Time
@@ -121,7 +118,6 @@ const ScheduleForm: React.FC = () => {
             </div>
           </div>
 
-          {/* Row 2 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <SelectField
               label="Time Zone"
@@ -137,7 +133,6 @@ const ScheduleForm: React.FC = () => {
             />
           </div>
 
-          {/* Row 3 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <SelectField
               label="Language"

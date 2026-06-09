@@ -62,7 +62,7 @@ const AdminLayout = () => {
         isAllProduct ||
         isAllOrder ||
         isInquiries ||
-        isInvoice
+        isInvoice,
     );
   }, [pathname]);
 
@@ -96,7 +96,6 @@ const AdminLayout = () => {
           </div>
         )}
 
-        {/* Mobile Sidebar */}
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <div className="hidden" />
@@ -106,7 +105,6 @@ const AdminLayout = () => {
           </SheetContent>
         </Sheet>
 
-        {/* Scrollable Page Content */}
         <main
           className={`flex-1 overflow-y-auto mt-16 text-black bg-[#EBE8E3] ${
             isSidebarOpen ? "pt-4 md:pt-10" : "p-4 md:p-10"

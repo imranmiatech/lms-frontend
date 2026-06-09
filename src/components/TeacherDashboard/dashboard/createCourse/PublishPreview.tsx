@@ -1,4 +1,4 @@
-import React, { useState } from "react"; // useState যোগ করা হয়েছে
+import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   CheckCircle2,
@@ -9,7 +9,7 @@ import {
   Globe,
   ArrowLeft,
   ArrowRight,
-  PartyPopper, // নতুন আইকন
+  PartyPopper,
 } from "lucide-react";
 
 const BENEFITS_LEFT = [
@@ -27,7 +27,6 @@ const PublishPreview: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  // Modal এর জন্য state
   const [isPublished, setIsPublished] = useState(false);
 
   const detailRows = [
@@ -71,7 +70,6 @@ const PublishPreview: React.FC = () => {
   return (
     <>
       <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 md:p-8">
-        {/* Ready to Publish header */}
         <div className="flex flex-col items-center mb-6">
           <div
             className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-4"
@@ -88,9 +86,7 @@ const PublishPreview: React.FC = () => {
           </p>
         </div>
 
-        {/* Summary card */}
         <div className="border border-gray-200 rounded-2xl p-4 sm:p-5">
-          {/* Price */}
           <div className="mb-4">
             <p
               className="text-xl sm:text-2xl font-bold"
@@ -101,7 +97,6 @@ const PublishPreview: React.FC = () => {
             <p className="text-xs text-gray-700 mt-0.5">Per student</p>
           </div>
 
-          {/* Detail rows */}
           <div className="flex flex-col gap-3 mb-5">
             {detailRows.map((row, i) => (
               <div
@@ -119,7 +114,6 @@ const PublishPreview: React.FC = () => {
             ))}
           </div>
 
-          {/* Benefits */}
           <div className="border-t border-gray-100 pt-4 flex flex-col md:grid md:grid-cols-2 gap-x-6 gap-y-2">
             <div className="flex flex-col gap-2">
               {BENEFITS_LEFT.map((b, i) => (
@@ -145,7 +139,6 @@ const PublishPreview: React.FC = () => {
         </div>
       </div>
 
-      {/* Nav buttons */}
       <div className="flex items-center justify-between mt-4 sm:mt-6 gap-3">
         <button
           onClick={() =>
@@ -156,7 +149,7 @@ const PublishPreview: React.FC = () => {
           <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Previous
         </button>
         <button
-          onClick={() => setIsPublished(true)} // Modal ওপেন করবে
+          onClick={() => setIsPublished(true)}
           className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
@@ -165,7 +158,6 @@ const PublishPreview: React.FC = () => {
         </button>
       </div>
 
-      {/* --- SUCCESS MODAL --- */}
       {isPublished && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white rounded-3xl p-6 sm:p-10 max-w-sm w-full shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-300">

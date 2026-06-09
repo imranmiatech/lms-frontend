@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Upload, X, CheckCircle } from "lucide-react"; // CheckCircle যোগ করা হয়েছে
-import { motion, AnimatePresence } from "framer-motion"; // অ্যানিমেশনের জন্য
+import { Upload, X, CheckCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface UploadResourceModalProps {
   onClose: () => void;
@@ -11,7 +11,7 @@ export default function UploadResourceModal({
 }: UploadResourceModalProps) {
   const [dragging, setDragging] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false); // সাকসেস স্টেট
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -33,7 +33,7 @@ export default function UploadResourceModal({
       alert("Please select a file first!");
       return;
     }
-    // এখানে সার্ভার আপলোড লজিক হবে, আপাতত সাকসেস দেখাচ্ছি
+
     setIsSuccess(true);
   };
 
@@ -55,13 +55,11 @@ export default function UploadResourceModal({
       >
         <AnimatePresence mode="wait">
           {!isSuccess ? (
-            /* --- Upload View --- */
             <motion.div
               key="upload-view"
               exit={{ x: -20, opacity: 0 }}
               className="p-6"
             >
-              {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-gray-50">
                 <h2 className="text-[18px] font-bold text-gray-900 italic">
                   Upload Resources
@@ -74,7 +72,6 @@ export default function UploadResourceModal({
                 </button>
               </div>
 
-              {/* Upload Area */}
               <div className="mt-5">
                 <p className="text-[13px] font-semibold text-gray-600 mb-3">
                   Select PDF File
@@ -126,7 +123,6 @@ export default function UploadResourceModal({
                 </label>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex items-center gap-3 mt-8">
                 <button
                   onClick={onClose}
@@ -147,7 +143,6 @@ export default function UploadResourceModal({
               </div>
             </motion.div>
           ) : (
-            /* --- Success View --- */
             <motion.div
               key="success-view"
               initial={{ scale: 0.8, opacity: 0 }}

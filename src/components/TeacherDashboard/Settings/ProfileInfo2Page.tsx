@@ -117,10 +117,9 @@ export default function ProfileInfo2Page({
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 max-w-3xl">
-      {/* Success Popup */}
       {showSuccessPopup && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20">
-          <div className="bg-white rounded-2xl shadow-xl px-8 py-7 flex flex-col items-center gap-3 min-w-[240px]">
+          <div className="bg-white rounded-2xl shadow-xl px-8 py-7 flex flex-col items-center gap-3 min-w-60">
             <div className="w-14 h-14 rounded-full bg-green-50 flex items-center justify-center">
               <svg
                 className="w-7 h-7 text-green-500"
@@ -150,7 +149,6 @@ export default function ProfileInfo2Page({
         Profile Information
       </h2>
 
-      {/* Photo */}
       <div className="flex items-center gap-4 mb-6">
         <img
           src={form.photoUrl || "https://i.pravatar.cc/80?img=60"}
@@ -169,7 +167,6 @@ export default function ProfileInfo2Page({
 
       <div className="border-t border-gray-100 mb-6" />
 
-      {/* Upload Intro Video */}
       <div className="mb-6">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-2">
           Upload intro video
@@ -193,13 +190,11 @@ export default function ProfileInfo2Page({
         </p>
       </div>
 
-      {/* Education */}
       <div className="mb-6">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-2">
           Education
         </label>
 
-        {/* Education List */}
         {form.education.length > 0 && (
           <div className="border border-gray-200 rounded-xl overflow-hidden mb-3">
             <div className="divide-y divide-gray-100">
@@ -234,7 +229,6 @@ export default function ProfileInfo2Page({
           </div>
         )}
 
-        {/* Add/Edit Education Form */}
         <div className="border border-gray-200 rounded-xl p-5 bg-white">
           <div className="mb-4">
             <label className="block text-[12px] md:text-[13px] font-medium text-gray-700 mb-1.5">
@@ -337,7 +331,6 @@ export default function ProfileInfo2Page({
         </div>
       </div>
 
-      {/* Footer */}
       <div className="flex justify-between">
         <button
           onClick={() => navigate("/teacher/settings/edit/profile-info")}

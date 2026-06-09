@@ -22,7 +22,6 @@ export default function UpcomingLessonItem({
         cursor-default
       "
     >
-      {/* Left: thumbnail + text */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-[44px] h-[44px] sm:w-[52px] sm:h-[52px] rounded-xl overflow-hidden shrink-0 bg-gray-100">
           <img
@@ -41,7 +40,6 @@ export default function UpcomingLessonItem({
         </div>
       </div>
 
-      {/* Status badge */}
       <div className="flex items-center gap-1.5 shrink-0 ml-2">
         <div className="w-1.5 h-1.5 rounded-full bg-purple-400" />
         <span className="text-[11px] sm:text-[12px] text-purple-500 font-medium whitespace-nowrap">

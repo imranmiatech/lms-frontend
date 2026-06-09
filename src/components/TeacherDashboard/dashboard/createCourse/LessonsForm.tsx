@@ -55,7 +55,6 @@ const LessonsForm: React.FC = () => {
                   boxShadow: isHovered ? "0 2px 8px rgba(0,0,0,0.06)" : "none",
                 }}
               >
-                {/* Lesson label */}
                 <span
                   className="text-xs sm:text-sm font-medium shrink-0 transition-colors duration-200"
                   style={{
@@ -67,7 +66,6 @@ const LessonsForm: React.FC = () => {
                   {isFirst ? "*:" : ":"}
                 </span>
 
-                {/* Input */}
                 <input
                   type="text"
                   value={lesson.title}
@@ -79,7 +77,6 @@ const LessonsForm: React.FC = () => {
                   }}
                 />
 
-                {/* Delete icon — only visible on hover, hidden for first lesson */}
                 <div
                   className="shrink-0 transition-all duration-200"
                   style={{
@@ -100,7 +97,6 @@ const LessonsForm: React.FC = () => {
             );
           })}
 
-          {/* Add Lesson button */}
           <button
             onClick={addLesson}
             className="

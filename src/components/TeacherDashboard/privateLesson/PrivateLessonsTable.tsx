@@ -1,5 +1,5 @@
-import { useState } from "react"; // useState ইম্পোর্ট করা হয়েছে
-import { Eye, Pencil, Trash2 } from "lucide-react"; // X আইকন যোগ করা হয়েছে
+import { useState } from "react";
+import { Eye, Pencil, Trash2, CheckCircle } from "lucide-react";
 import type { Lesson } from "@/pages/teacher/PrivateLessonsPage";
 import StatusBadge from "../privateLesson/StatusBadge";
 
@@ -10,15 +10,14 @@ interface PrivateLessonsTableProps {
 export default function PrivateLessonsTable({
   lessons,
 }: PrivateLessonsTableProps) {
-  // পপ-আপ স্টেট
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [joinedLessons, setJoinedLessons] = useState<Set<number>>(new Set());
 
   const closeConfirmModal = () => setSelectedLesson(null);
 
   const handleJoinConfirm = () => {
     if (selectedLesson) {
-      console.log("Joining lesson:", selectedLesson.id);
-      // এখানে জয়েন করার লজিক লিখতে পারেন
+      setJoinedLessons((prev) => new Set(prev).add(selectedLesson.id));
       closeConfirmModal();
     }
   };
@@ -60,97 +59,107 @@ export default function PrivateLessonsTable({
                 </td>
               </tr>
             ) : (
-              lessons.map((lesson, index) => (
-                <tr
-                  key={lesson.id}
-                  className={`border-b border-gray-100 hover:bg-[#FAFBFC] transition-colors ${
-                    index === lessons.length - 1 ? "border-b-0" : ""
-                  }`}
-                >
-                  <td className="px-4 sm:px-6 py-3 sm:py-4">
-                    <div>
-                      <p className="text-[12px] sm:text-[14px] font-semibold text-gray-900 leading-tight whitespace-nowrap">
-                        {lesson.userName}
-                      </p>
-                      <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.email}
-                      </p>
-                    </div>
-                  </td>
+              lessons.map((lesson, index) => {
+                const isJoined = joinedLessons.has(lesson.id);
 
-                  <td className="px-4 py-3 sm:py-4">
-                    <div>
-                      <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                        {lesson.lessonName}
-                      </p>
-                      <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.lessonType}
-                      </p>
-                    </div>
-                  </td>
+                return (
+                  <tr
+                    key={lesson.id}
+                    className={`border-b border-gray-100 hover:bg-[#FAFBFC] transition-colors ${
+                      index === lessons.length - 1 ? "border-b-0" : ""
+                    }`}
+                  >
+                    <td className="px-4 sm:px-6 py-3 sm:py-4">
+                      <div>
+                        <p className="text-[12px] sm:text-[14px] font-semibold text-gray-900 leading-tight whitespace-nowrap">
+                          {lesson.userName}
+                        </p>
+                        <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
+                          {lesson.email}
+                        </p>
+                      </div>
+                    </td>
 
-                  <td className="px-4 py-3 sm:py-4">
-                    <div>
-                      <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                        {lesson.date}
-                      </p>
-                      <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.time}
-                      </p>
-                    </div>
-                  </td>
+                    <td className="px-4 py-3 sm:py-4">
+                      <div>
+                        <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
+                          {lesson.lessonName}
+                        </p>
+                        <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
+                          {lesson.lessonType}
+                        </p>
+                      </div>
+                    </td>
 
-                  <td className="px-4 py-3 sm:py-4">
-                    <span className="text-[12px] sm:text-[14px] font-medium text-gray-800 whitespace-nowrap">
-                      {lesson.duration}
-                    </span>
-                  </td>
+                    <td className="px-4 py-3 sm:py-4">
+                      <div>
+                        <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
+                          {lesson.date}
+                        </p>
+                        <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
+                          {lesson.time}
+                        </p>
+                      </div>
+                    </td>
 
-                  <td className="px-4 py-3 sm:py-4">
-                    <StatusBadge
-                      status={lesson.status}
-                      isLive={lesson.isLive}
-                    />
-                  </td>
+                    <td className="px-4 py-3 sm:py-4">
+                      <span className="text-[12px] sm:text-[14px] font-medium text-gray-800 whitespace-nowrap">
+                        {lesson.duration}
+                      </span>
+                    </td>
 
-                  <td className="px-4 py-3 sm:py-4">
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <button
-                        title="View"
-                        className="cursor-pointer text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
-                      >
-                        <Eye size={16} strokeWidth={1.75} />
-                      </button>
-                      <button
-                        title="Edit"
-                        className="cursor-pointer text-blue-400 hover:text-blue-600 transition-colors p-1 rounded-lg hover:bg-blue-50"
-                      >
-                        <Pencil size={15} strokeWidth={1.75} />
-                      </button>
-                      <button
-                        title="Delete"
-                        className="cursor-pointer text-red-400 hover:text-red-600 transition-colors p-1 rounded-lg hover:bg-red-50"
-                      >
-                        <Trash2 size={15} strokeWidth={1.75} />
-                      </button>
-                      {lesson.isLive && (
+                    <td className="px-4 py-3 sm:py-4">
+                      <StatusBadge
+                        status={lesson.status}
+                        isLive={lesson.isLive}
+                      />
+                    </td>
+
+                    <td className="px-4 py-3 sm:py-4">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         <button
-                          onClick={() => setSelectedLesson(lesson)} // পপ-আপ ট্রিগার
-                          className="ml-1 bg-[#F97316] hover:bg-[#ea6c0c] text-white text-[11px] sm:text-[13px] font-semibold px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl cursor-pointer transition-colors whitespace-nowrap"
+                          title="View"
+                          className="cursor-pointer text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
                         >
-                          Join
+                          <Eye size={16} strokeWidth={1.75} />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
+                        <button
+                          title="Edit"
+                          className="cursor-pointer text-blue-400 hover:text-blue-600 transition-colors p-1 rounded-lg hover:bg-blue-50"
+                        >
+                          <Pencil size={15} strokeWidth={1.75} />
+                        </button>
+                        <button
+                          title="Delete"
+                          className="cursor-pointer text-red-400 hover:text-red-600 transition-colors p-1 rounded-lg hover:bg-red-50"
+                        >
+                          <Trash2 size={15} strokeWidth={1.75} />
+                        </button>
+
+                        {lesson.isLive &&
+                          (isJoined ? (
+                            <div className="ml-1 flex items-center gap-1.5 bg-green-50 text-green-600 text-[11px] sm:text-[13px] font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-green-200 whitespace-nowrap">
+                              <CheckCircle size={13} strokeWidth={2} />
+                              You're In!
+                            </div>
+                          ) : (
+                            <button
+                              onClick={() => setSelectedLesson(lesson)}
+                              className="ml-1 bg-[#F97316] hover:bg-[#ea6c0c] text-white text-[11px] sm:text-[13px] font-semibold px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl cursor-pointer transition-colors whitespace-nowrap"
+                            >
+                              Join
+                            </button>
+                          ))}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
       </div>
 
-      {/* Want to Join Pop-up Modal */}
       {selectedLesson && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in duration-200">
@@ -167,7 +176,6 @@ export default function PrivateLessonsTable({
                   {selectedLesson.lessonName}
                 </span>
               </p>
-
               <div className="flex gap-3">
                 <button
                   onClick={closeConfirmModal}

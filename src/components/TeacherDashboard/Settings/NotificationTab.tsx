@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle } from "lucide-react"; // পপ-আপে আইকন ব্যবহারের জন্য
+import { CheckCircle } from "lucide-react";
 
 interface NotificationItem {
   id: string;
@@ -74,7 +74,7 @@ export default function NotificationTab() {
   const [notifications, setNotifications] = useState<NotificationItem[]>(
     INITIAL_NOTIFICATIONS,
   );
-  const [isSaved, setIsSaved] = useState(false); // পপ-আপের জন্য স্টেট
+  const [isSaved, setIsSaved] = useState(false);
 
   const toggle = (id: string) => {
     setNotifications((prev) =>
@@ -83,13 +83,11 @@ export default function NotificationTab() {
   };
 
   const handleSave = () => {
-    // এখানে চাইলে সেভ লজিক অ্যাড করতে পারেন
     setIsSaved(true);
   };
 
   return (
     <>
-      {/* 1. মেইন নোটিফিকেশন বক্স (Wrapper) */}
       <div className="bg-white rounded-2xl border border-gray-200 p-5 md:p-6 shadow-sm">
         <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-1">
           Notification
@@ -120,7 +118,6 @@ export default function NotificationTab() {
         </div>
       </div>
 
-      {/* 2. বক্সের বাইরের বাটন */}
       <div className="mt-6">
         <button
           onClick={handleSave}
@@ -134,7 +131,6 @@ export default function NotificationTab() {
         </button>
       </div>
 
-      {/* 3. সাকসেস পপ-আপ (Modal) */}
       {isSaved && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300">
           <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-300">

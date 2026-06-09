@@ -62,7 +62,7 @@ const ClientLayout = () => {
         isAllProduct ||
         isAllOrder ||
         isInquiries ||
-        isInvoice
+        isInvoice,
     );
   }, [pathname]);
 
@@ -71,21 +71,18 @@ const ClientLayout = () => {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-r from-[#052318] via-[#0A1C19] to-[#0F131B]">
-      {/* Sidebar - Fixed on Desktop */}
+    <div className="flex h-screen overflow-hidden bg-linear-to-r from-[#052318] via-[#0A1C19] to-[#0F131B]">
       {!shouldHideSidebar() && (
         <div className="hidden lg:flex w-72 flex-col fixed inset-y-0 z-30  bg-[#052218]">
           <AdminSidebar />
         </div>
       )}
 
-      {/* Main Content */}
       <div
         className={`flex flex-col flex-1 transition-all duration-200 ease-in-out ${
           !shouldHideSidebar() ? "lg:ml-72" : ""
         }`}
       >
-        {/* Navbar */}
         {!shouldHideNavbar && (
           <div className="fixed top-0 left-0 right-0 z-20 bg-white ">
             <AdminDashboardNavBar
@@ -96,7 +93,6 @@ const ClientLayout = () => {
           </div>
         )}
 
-        {/* Mobile Sidebar */}
         <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
           <SheetTrigger asChild>
             <div className="hidden" />
@@ -106,7 +102,6 @@ const ClientLayout = () => {
           </SheetContent>
         </Sheet>
 
-        {/* Scrollable Page Content */}
         <main
           className={`flex-1 overflow-y-auto mt-16 text-black bg-[#EBE8E3] ${
             isSidebarOpen ? "pt-4 md:pt-10" : "p-4 md:p-10"
@@ -118,7 +113,5 @@ const ClientLayout = () => {
     </div>
   );
 };
-
-
 
 export default ClientLayout;

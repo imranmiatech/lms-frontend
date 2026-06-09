@@ -89,7 +89,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         Basic Information
       </h2>
 
-      {/* Name + Email */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
         <div>
           <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
@@ -115,7 +114,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         </div>
       </div>
 
-      {/* Teaching Category + Years */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
         <div>
           <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
@@ -151,7 +149,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         </div>
       </div>
 
-      {/* Bio */}
       <div className="mb-5">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Bio{" "}
@@ -166,7 +163,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         />
       </div>
 
-      {/* Language Expert */}
       <div className="mb-5">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Language Expert
@@ -218,7 +214,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         </div>
       </div>
 
-      {/* About You */}
       <div className="mb-5">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           About You
@@ -291,7 +286,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         </div>
       </div>
 
-      {/* Teaching Skill */}
       <div className="mb-8">
         <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
           Teaching Skill
@@ -333,7 +327,6 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
         </div>
       </div>
 
-      {/* Footer */}
       <div className="flex justify-end">
         <button
           onClick={handleNext}

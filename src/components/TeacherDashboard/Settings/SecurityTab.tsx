@@ -10,13 +10,11 @@ export default function SecurityTab() {
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleUpdate = () => {
-    // Alert er poriborte state update
     setShowSuccess(true);
     setCurrentPwd("");
     setNewPwd("");
     setConfirmPwd("");
 
-    // 3 second por message ta chole jabe
     setTimeout(() => {
       setShowSuccess(false);
     }, 3000);
@@ -24,9 +22,8 @@ export default function SecurityTab() {
 
   return (
     <div className="space-y-5 relative">
-      {/* Success Notification Popup */}
       {showSuccess && (
-        <div className="fixed top-5 right-5 z-[100] bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="fixed top-5 right-5 z-100 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-300">
           <span className="text-lg">✅</span>
           <span className="text-[13px] md:text-[14px] font-medium">
             Password updated successfully!

@@ -125,7 +125,6 @@ export default function MessageLayout() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [input, setInput] = useState("");
 
-  // ১০২৪ পিএক্স এর উপরে গেলে অটোমেটিক প্রথম কন্টাক্ট সিলেক্ট হবে
   useEffect(() => {
     if (window.innerWidth >= 1024) setSelectedId(1);
   }, []);
@@ -135,7 +134,6 @@ export default function MessageLayout() {
 
   return (
     <div className=" bg-[#F9FAFB] h-screen flex flex-col">
-      {/* Header - Hidden on Mobile/Tablet when chat is open */}
       <div
         className={`mb-4 lg:mb-6 ${!isListView ? "hidden lg:block" : "block"}`}
       >
@@ -148,8 +146,6 @@ export default function MessageLayout() {
       </div>
 
       <div className="flex-1 flex gap-0 lg:gap-5 min-h-0">
-        {/* Contact List Panel */}
-        {/* 'lg' এর নিচে এটি কেবল তখনই দেখাবে যখন কোনো চ্যাট সিলেক্ট করা নেই */}
         <div
           className={`
           bg-white rounded-2xl border border-gray-200 flex flex-col overflow-hidden
@@ -179,7 +175,6 @@ export default function MessageLayout() {
           </div>
         </div>
 
-        {/* Chat Window Panel */}
         <div
           className={`
           bg-white rounded-2xl border border-gray-200 flex flex-col overflow-hidden flex-1 min-w-0
@@ -188,7 +183,6 @@ export default function MessageLayout() {
         >
           {activeContact ? (
             <>
-              {/* Chat Header */}
               <div className="flex items-center gap-3 px-4 md:px-6 py-3.5 border-b border-gray-100 bg-white">
                 <button
                   className="lg:hidden p-2 -ml-2 text-gray-500 hover:bg-gray-50 rounded-full transition-colors"
@@ -214,14 +208,12 @@ export default function MessageLayout() {
                 </div>
               </div>
 
-              {/* Messages Area */}
               <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 space-y-5 bg-[#fafafa]/30">
                 {MESSAGES.map((msg) => (
                   <MessageBubble key={msg.id} msg={msg} />
                 ))}
               </div>
 
-              {/* Input Area */}
               <div className="p-4 bg-white border-t border-gray-100">
                 <div className="flex items-center gap-2 max-w-[1000px] mx-auto">
                   <button className="p-2.5 text-gray-400 hover:bg-gray-100 rounded-xl transition-colors shrink-0">

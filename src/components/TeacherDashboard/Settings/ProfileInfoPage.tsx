@@ -177,7 +177,6 @@ export default function ProfileInfoPage({
 
       <div className="border-t border-gray-100 mb-6" />
 
-      {/* Upload Intro Video */}
       <div className="mb-6">
         <label className="block text-[14px] font-medium text-gray-700 mb-2">
           Upload intro video
@@ -206,7 +205,6 @@ export default function ProfileInfoPage({
         </p>
       </div>
 
-      {/* Education */}
       <div className="mb-6">
         <label className="block text-[14px] font-medium text-gray-700 mb-2">
           Education
@@ -258,7 +256,6 @@ export default function ProfileInfoPage({
         </div>
       </div>
 
-      {/* Availability */}
       <div className="mb-8">
         <label className="block text-[14px] font-medium text-gray-700 mb-2">
           Availability
@@ -361,7 +358,6 @@ export default function ProfileInfoPage({
         </div>
       </div>
 
-      {/* Footer */}
       <div className="flex justify-between">
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
@@ -377,7 +373,6 @@ export default function ProfileInfoPage({
         </button>
       </div>
 
-      {/* Add Education Modal */}
       {showAddEdu && (
         <div className="fixed inset-0 bg-black/20 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-gray-200 p-6 w-full max-w-xl">

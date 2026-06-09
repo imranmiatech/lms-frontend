@@ -7,12 +7,11 @@ export default function PaymentBillingTab() {
   const [accountNumber, setAccountNumber] = useState("***********5946");
   const [routingNumber, setRoutingNumber] = useState("***********2569");
 
-  // Pop up message state
   const [showPopup, setShowPopup] = useState(false);
 
   const handleSave = () => {
     setShowPopup(true);
-    // 3 second por pop up ta chole jabe
+
     setTimeout(() => {
       setShowPopup(false);
     }, 3000);
@@ -20,7 +19,6 @@ export default function PaymentBillingTab() {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 relative">
-      {/* Pop up Message */}
       {showPopup && (
         <div className="absolute top-4 right-6 bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded-lg text-sm font-medium animate-bounce">
           ✅ Account saved successfully!

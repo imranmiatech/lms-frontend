@@ -24,9 +24,7 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
 
   return (
     <div className="flex gap-6 p-6">
-      {/* Left Card */}
-      <div className="w-[320px] shrink-0 bg-white rounded-3xl border border-gray-100 p-8 flex flex-col items-center text-center shadow-sm">
-        {/* Profile Image */}
+      <div className="w-[320px] lg:w-[380px] shrink-0 bg-white rounded-3xl border border-gray-100 p-8 flex flex-col items-center text-center shadow-sm">
         <img
           src={
             profileData.photoUrl ||
@@ -35,13 +33,11 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
           alt="Profile"
           className="w-32 h-32 rounded-2xl object-cover mb-6"
         />
-
-        {/* Name + Verified Badge */}
         <div className="flex items-center gap-1.5 mb-2">
           <span className="text-[22px] font-bold text-[#0E3128]">
             {profileData.name || "Sarah John"}
           </span>
-          {/* Solid blue filled circle with white checkmark */}
+
           <svg
             width="20"
             height="20"
@@ -59,14 +55,10 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             />
           </svg>
         </div>
-
-        {/* Bio */}
         <p className="text-[14px] text-gray-500 leading-snug mb-4 px-2">
           {profileData.bio ||
             "Senior Software Engineer & Programming Instructor"}
         </p>
-
-        {/* Location */}
         <div className="flex items-center gap-1.5 text-[13px] text-gray-500 mb-4">
           <svg
             width="14"
@@ -83,8 +75,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
           </svg>
           <span>{profileData.location || "San Francisco, CA, USA"}</span>
         </div>
-
-        {/* Rating */}
         <div className="flex items-center gap-1 mb-6">
           <div className="flex items-center" style={{ color: "#EC8936" }}>
             {[...Array(5)].map((_, i) => (
@@ -110,10 +100,9 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             ({profileData.reviews || "112"} reviews)
           </span>
         </div>
-
-        {/* Info List */}
+        =
         <div className="w-full space-y-3.5 text-left mb-6">
-          {/* Experience - Graduation Cap */}
+          =
           <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
             <svg
               width="18"
@@ -130,8 +119,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             </svg>
             <span>{profileData.experience || "8 Years of experience"}</span>
           </div>
-
-          {/* Lessons - File/Doc icon */}
           <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
             <svg
               width="18"
@@ -153,8 +140,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
               {profileData.lessonsCompleted || "200+ Lessons completed"}
             </span>
           </div>
-
-          {/* Languages - Translate/Aあ icon */}
           <div className="flex items-center gap-3 text-[14px] text-gray-700 font-medium">
             <svg
               width="18"
@@ -176,8 +161,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             <span>{profileData.languages || "English, Hindi, Arabic"}</span>
           </div>
         </div>
-
-        {/* Price */}
         <div className="w-full mb-6 text-left">
           <p className="text-[12px] text-gray-400 font-medium mb-1 uppercase tracking-wider">
             From
@@ -186,8 +169,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             {profileData.price || "$29/hr"}
           </p>
         </div>
-
-        {/* Edit Button */}
         <button
           onClick={() => navigate("/teacher/settings/edit/basic-info")}
           className="w-full bg-[#0E3128] hover:bg-[#0a251e] text-white py-3.5 rounded-xl text-[14px] font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
@@ -196,9 +177,7 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
         </button>
       </div>
 
-      {/* Right Content */}
       <div className="flex-1 bg-white rounded-3xl border border-gray-100 p-8 shadow-sm">
-        {/* Tabs */}
         <div className="flex gap-8 border-b border-gray-100 mb-8">
           <button className="pb-3 text-[15px] font-bold text-[#0E3128] border-b-2 border-[#0E3128] -mb-px">
             About
@@ -266,7 +245,6 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
           ))}
         </div>
 
-        {/* Video Placeholder */}
         <div className="relative rounded-2xl overflow-hidden bg-gray-900 h-56 flex items-center justify-center">
           <img
             src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800"

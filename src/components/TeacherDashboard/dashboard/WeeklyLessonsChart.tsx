@@ -14,7 +14,6 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
   return (
     <div className="flex flex-col">
       <div className="flex gap-2">
-        {/* Y-axis numbers */}
         <div
           className="flex flex-col justify-between text-[10px] text-gray-400 text-right shrink-0 w-4"
           style={{ height: CHART_HEIGHT }}
@@ -26,9 +25,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
           ))}
         </div>
 
-        {/* Bars grid */}
         <div className="flex-1 relative" style={{ height: CHART_HEIGHT }}>
-          {/* Horizontal grid lines */}
           {Y_LABELS.map((_, i) => (
             <div
               key={i}
@@ -37,18 +34,14 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
             />
           ))}
 
-          {/* Bar columns */}
           <div className="absolute inset-0 flex items-end justify-around">
             {data.map((d) => {
-              // Use group height as the total bar height for all bars
               const groupH = Math.round((d.group / MAX_VALUE) * CHART_HEIGHT);
               const privateH = Math.round(
                 (d.private / MAX_VALUE) * CHART_HEIGHT,
               );
               const totalH = groupH;
 
-              // Only Thu gets the split: top half dark, bottom half light
-              // All other bars: fully light (#C7C9F5)
               const isThu = d.day === "Thu";
 
               return (
@@ -63,7 +56,6 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                   >
                     {isThu ? (
                       <>
-                        {/* TOP: dark indigo — private portion */}
                         <div
                           style={{
                             height: privateH,
@@ -71,7 +63,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                             flexShrink: 0,
                           }}
                         />
-                        {/* BOTTOM: light periwinkle — remaining */}
+
                         <div
                           style={{
                             height: Math.max(totalH - privateH, 0),
@@ -81,7 +73,6 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                         />
                       </>
                     ) : (
-                      /* All other days: fully light */
                       <div
                         style={{
                           height: totalH,
@@ -98,7 +89,6 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
         </div>
       </div>
 
-      {/* X-axis day labels */}
       <div className="flex justify-around pl-6 mt-1.5">
         {data.map((d) => (
           <span
@@ -111,7 +101,6 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
         ))}
       </div>
 
-      {/* Legend */}
       <div className="flex items-center gap-4 mt-4 pl-1">
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-[#6366F1]" />

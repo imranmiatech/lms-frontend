@@ -12,7 +12,6 @@ interface StatsCardProps {
   iconColor?: string;
 }
 
-// value string থেকে prefix/number/suffix আলাদা করে count-up করে
 function AnimatedNumber({ text }: { text: string }) {
   const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
   const prefix = text.match(/^[^0-9]*/)?.[0] ?? "";
@@ -57,7 +56,6 @@ export default function StatsCard({
   iconBg,
   iconColor = "text-gray-600",
 }: StatsCardProps) {
-  // value-এ number আছে কিনা চেক করে — না থাকলে সরাসরি দেখাবে
   const hasNumber = /[0-9]/.test(value);
 
   return (
@@ -71,7 +69,6 @@ export default function StatsCard({
         group
       "
     >
-      {/* Icon + Label */}
       <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
         <div
           className={`
@@ -95,12 +92,10 @@ export default function StatsCard({
         </span>
       </div>
 
-      {/* Value — count-up যদি number থাকে */}
       <p className="text-[24px] sm:text-[28px] lg:text-[30px] font-medium text-gray-900 leading-none">
         {hasNumber ? <AnimatedNumber text={value} /> : value}
       </p>
 
-      {/* Change */}
       {change && (
         <p className="text-[11px] sm:text-[12px] text-gray-400 mt-1.5 sm:mt-2">
           {change}

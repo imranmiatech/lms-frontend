@@ -13,9 +13,8 @@ export default function RevenueChart({ data }: RevenueChartProps) {
   const Y_MIN = 0;
 
   const points = data.map((d, i) => {
-    // xPct: percentage position left→right (0–100)
     const xPct = (i / (data.length - 1)) * 100;
-    // yPx: pixel position top→bottom within CHART_HEIGHT
+
     const yPx =
       CHART_HEIGHT - ((d.value - Y_MIN) / (Y_MAX - Y_MIN)) * CHART_HEIGHT;
     return { xPct, yPx, ...d };
@@ -33,7 +32,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
   return (
     <div className="mt-3 sm:mt-4">
       <div className="flex gap-2 sm:gap-3">
-        {/* Y-axis labels */}
         <div
           className="flex flex-col justify-between text-[10px] sm:text-[11px] text-gray-400 text-right shrink-0 w-8 sm:w-9"
           style={{ height: CHART_HEIGHT }}
@@ -45,9 +43,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
           ))}
         </div>
 
-        {/* Chart area — position:relative so both SVGs stack */}
         <div className="flex-1 relative" style={{ height: CHART_HEIGHT }}>
-          {/* Grid lines */}
           {Y_VALUES.map((val) => {
             const topPct = 100 - ((val - Y_MIN) / (Y_MAX - Y_MIN)) * 100;
             return (
@@ -59,7 +55,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             );
           })}
 
-          {/* SVG 1: area fill + line — preserveAspectRatio none so it fills width */}
           <svg
             className="absolute inset-0 w-full"
             viewBox={`0 0 100 ${CHART_HEIGHT}`}
@@ -84,10 +79,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
             />
           </svg>
 
-          {/*
-            SVG 2: dots only — uses % positions via CSS left/top on absolutely
-            placed tiny divs so they are ALWAYS perfect circles, never stretched.
-          */}
           {points.map((p, i) => (
             <div
               key={i}
@@ -111,7 +102,6 @@ export default function RevenueChart({ data }: RevenueChartProps) {
         </div>
       </div>
 
-      {/* X-axis month labels */}
       <div className="flex justify-between mt-2 pl-10 sm:pl-12">
         {data.map((d) => (
           <span

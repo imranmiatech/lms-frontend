@@ -32,7 +32,6 @@ export default function CourseCard({ course }: CourseCardProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col">
-      {/* Course Image */}
       <div className="relative">
         <img
           src={course.image}
@@ -55,13 +54,11 @@ export default function CourseCard({ course }: CourseCardProps) {
         </div>
       </div>
 
-      {/* Card Body */}
       <div className="p-5 flex flex-col gap-3 flex-1">
         <h3 className="text-[16px] font-semibold text-gray-900">
           {course.title}
         </h3>
 
-        {/* Completion Bar */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-[12px] text-gray-500">Course Completion</span>
@@ -85,7 +82,6 @@ export default function CourseCard({ course }: CourseCardProps) {
           </div>
         </div>
 
-        {/* Meta Info */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[13px]">
             <span className="flex items-center gap-2 text-gray-500">
@@ -111,7 +107,6 @@ export default function CourseCard({ course }: CourseCardProps) {
           </div>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex items-center gap-2 mt-1">
           <button
             onClick={handleManageCourse}

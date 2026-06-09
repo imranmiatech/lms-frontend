@@ -22,7 +22,6 @@ export default function TeacherDashboardPage() {
   return (
     <div className="flex flex-col min-h-screen bg-[#F9FAFB]">
       <main className="flex-1 space-y-4 sm:space-y-5 lg:space-y-6">
-        {/* ── Welcome Banner ── */}
         <div
           className="
             bg-[#EDEEF0] rounded-2xl
@@ -35,7 +34,6 @@ export default function TeacherDashboardPage() {
           "
           style={{ animation: "floatBanner 4s ease-in-out infinite" }}
         >
-          {/* lg devices: normal layout */}
           <div className="hidden lg:flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
@@ -73,7 +71,6 @@ export default function TeacherDashboardPage() {
             </button>
           </div>
 
-          {/* sm & md devices: button below the paragraph */}
           <div className="block lg:hidden">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
@@ -101,7 +98,7 @@ export default function TeacherDashboardPage() {
                 </p>
               </div>
             </div>
-            {/* Button - below the paragraph with reduced width */}
+
             <div className="mt-3">
               <button
                 onClick={() =>
@@ -115,14 +112,12 @@ export default function TeacherDashboardPage() {
           </div>
         </div>
 
-        {/* ── Stats Cards ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {statsData.map((stat: StatItem) => (
             <StatsCard key={stat.id} {...stat} />
           ))}
         </div>
 
-        {/* ── Upcoming Lessons + Weekly Lessons ── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
           <div className="w-full lg:w-[50%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-center justify-between mb-4 sm:mb-5">
@@ -148,7 +143,6 @@ export default function TeacherDashboardPage() {
           </div>
         </div>
 
-        {/* ── Revenue Overview + Recent Activity ── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
           <div className="w-full lg:w-[60%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-start justify-between mb-1">

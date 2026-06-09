@@ -118,7 +118,6 @@ function ProfileTabContent({
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6">
-      {/* Left Profile Card */}
       <div className="w-full lg:w-[240px] xl:w-[260px] shrink-0 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col items-center text-center self-start">
         <img
           src={profileInfo.photoUrl || "https://i.pravatar.cc/200?img=47"}
@@ -126,7 +125,6 @@ function ProfileTabContent({
           className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl object-cover mb-3 sm:mb-4"
         />
 
-        {/* Name + Verified Badge */}
         <div className="flex items-center justify-center gap-1.5 mb-1">
           <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
             {basicInfo.name || "Sarah John"}
@@ -153,7 +151,6 @@ function ProfileTabContent({
           {basicInfo.bio || "Senior Software Engineer & Programming Instructor"}
         </p>
 
-        {/* Location */}
         <div className="flex items-center justify-center gap-1 text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3">
           <svg
             width="12"
@@ -171,7 +168,6 @@ function ProfileTabContent({
           <span>San Francisco, CA, USA</span>
         </div>
 
-        {/* Rating */}
         <div className="flex items-center justify-center gap-1 mb-4 sm:mb-5">
           <div className="flex">
             {[...Array(5)].map((_, i) => (
@@ -195,9 +191,7 @@ function ProfileTabContent({
           </span>
         </div>
 
-        {/* Info List */}
         <div className="w-full space-y-1.5 sm:space-y-2 text-left mb-4 sm:mb-5">
-          {/* Experience */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
             <svg
               width="15"
@@ -217,7 +211,6 @@ function ProfileTabContent({
             </span>
           </div>
 
-          {/* Lessons */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
             <svg
               width="15"
@@ -238,7 +231,6 @@ function ProfileTabContent({
             <span>200+ Lessons completed</span>
           </div>
 
-          {/* Languages */}
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
             <svg
               width="15"
@@ -263,7 +255,6 @@ function ProfileTabContent({
           </div>
         </div>
 
-        {/* Price */}
         <div className="w-full mb-4 sm:mb-5 text-left">
           <p className="text-[10px] sm:text-[11px] text-gray-400 mb-0.5">
             From
@@ -281,7 +272,6 @@ function ProfileTabContent({
         </button>
       </div>
 
-      {/* Right Content Card */}
       <div className="flex-1 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6">
         <div className="flex border-b border-gray-200 mb-4 sm:mb-6">
           {(["About", "Availability"] as const).map((t) => (
@@ -325,7 +315,6 @@ function ProfileTabContent({
                   key={skill}
                   className="flex items-center gap-1.5 sm:gap-2 bg-[#F0FAF4] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5"
                 >
-                  {/* Badge/seal checkmark icon — matches screenshot */}
                   <svg
                     width="16"
                     height="16"

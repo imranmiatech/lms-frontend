@@ -19,15 +19,14 @@ const ForgotPassword = () => {
           <img
             src={forgotPasswordImg}
             alt="Forgot Password"
-            className="w-full h-full object-cover rounded-[16px]"
+            className="w-full h-full object-cover rounded-2xl"
           />
         </MotionWrapper>
 
-        {/* Right Side - Form */}
         <MotionWrapper
           direction="left"
           delay={0.2}
-          className="w-full bg-[#FAFAFA] border border-gray-200 rounded-[16px] p-8 lg:p-10 flex flex-col justify-center"
+          className="w-full bg-[#FAFAFA] border border-gray-200 rounded-2xl p-8 lg:p-10 flex flex-col justify-center"
         >
           <h2 className="text-[28px] lg:text-[32px] font-semibold text-[#111111] mb-8">
             Forgot Password
@@ -44,13 +43,11 @@ const ForgotPassword = () => {
               />
             </div>
 
-            {/* Submit Button */}
             <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer">
               Send an email
             </button>
           </form>
 
-          {/* Links */}
           <div className="mt-8 text-center text-[14.5px] text-[#6B7280]">
             Have an account?{" "}
             <Link

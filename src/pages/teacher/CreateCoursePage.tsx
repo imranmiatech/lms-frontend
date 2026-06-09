@@ -6,7 +6,6 @@ export default function CreateCoursePage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F9FAFB]">
-      {/* Top Navbar */}
       <header className="h-[72px] bg-white border-b border-gray-100 flex items-center justify-between px-8 sticky top-0 z-10">
         <h1 className="text-[20px] font-semibold text-gray-900">
           Create course
@@ -16,7 +15,7 @@ export default function CreateCoursePage() {
             <Bell size={20} className="text-gray-600" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-[40px] h-[40px] rounded-full overflow-hidden bg-gray-200">
+            <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200">
               <img
                 src="https://i.pravatar.cc/40?img=12"
                 alt="Istiak Turjo"
@@ -35,9 +34,7 @@ export default function CreateCoursePage() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 p-8">
-        {/* Welcome Banner */}
         <div className="bg-[#F3F4F6] rounded-2xl p-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="w-[72px] h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">

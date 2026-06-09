@@ -57,7 +57,6 @@ const PricingCapacityForm: React.FC = () => {
         </h2>
 
         <div className="border border-gray-200 rounded-2xl p-5 flex flex-col gap-5">
-          {/* Row 1 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <NumberInput
               label="Price per student"
@@ -72,7 +71,6 @@ const PricingCapacityForm: React.FC = () => {
             />
           </div>
 
-          {/* Row 2 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <NumberInput
               label="Minimum student"
@@ -80,7 +78,6 @@ const PricingCapacityForm: React.FC = () => {
               onChange={setMinimumStudent}
             />
 
-            {/* Enrolment deadline */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Enrolment deadline

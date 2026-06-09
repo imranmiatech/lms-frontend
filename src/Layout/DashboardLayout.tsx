@@ -104,7 +104,6 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
-  // ── Sidebar collapse state ──
   const [collapsed, setCollapsed] = useState(false);
 
   const displayUser = {
@@ -127,12 +126,9 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
 
   return (
     <div className={`flex h-screen bg-[#F5F9FA] overflow-hidden ${themeClass}`}>
-      {/* Sidebar — Desktop only, width transitions smoothly */}
       <div
-        className={`hidden md:flex flex-shrink-0 transition-all duration-300 ease-in-out ${
-          collapsed
-            ? "w-[68px] lg:w-[72px]"
-            : "w-[210px] lg:w-[240px]"
+        className={`hidden md:flex shrink-0 transition-all duration-300 ease-in-out ${
+          collapsed ? "w-[68px] lg:w-[72px]" : "w-[210px] lg:w-60"
         }`}
       >
         <Sidebar
@@ -144,9 +140,7 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
         />
       </div>
 
-      {/* Main Content Area — flex-1 so it fills remaining space */}
       <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-        {/* Header */}
         <Header
           user={displayUser}
           title={getPageTitle()}
@@ -154,7 +148,6 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
           themeClass={themeClass}
         />
 
-        {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6 md:p-8">
           <div className="h-full">
             <Outlet />
