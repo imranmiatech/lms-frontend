@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import Cookies from "js-cookie";
-import { User, TAuth, LoginResponse } from "@/redux/types/auth.type";
+import { User, TAuth } from "@/redux/types/auth.type";
 import { authApi } from "./authApi";
 import { AppRootState } from "@/redux/store";
 
