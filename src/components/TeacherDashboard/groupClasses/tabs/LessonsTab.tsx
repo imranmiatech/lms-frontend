@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Video, X, CheckCircle2 } from "lucide-react"; // CheckCircle2 আইকন যোগ করা হয়েছে
 
 interface Lesson {
