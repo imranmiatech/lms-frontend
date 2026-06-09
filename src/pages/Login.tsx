@@ -1,11 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useLoginMutation } from "@/redux/features/auth/authApi";
 import loginImg from "@/assets/auth/login/loginimg.png";
 import { EyeOff, Eye } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [login, { isLoading }] = useLoginMutation();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center p-4 sm:p-8 font-sans overflow-hidden">
@@ -26,7 +31,29 @@ const Login = () => {
             Log in your account
           </h2>
 
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form
+            className="space-y-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!email || !password) return;
+              login({ email, password })
+                .unwrap()
+                .then((res) => {
+                  const user = res?.user;
+                  const userRole = (user?.role || "").toString().toLowerCase();
+                  if (userRole.includes("student")) {
+                    navigate("/student");
+                  } else if (userRole.includes("teacher") || userRole.includes("tutor")) {
+                    navigate("/teacher-setup");
+                  } else {
+                    navigate("/");
+                  }
+                })
+                .catch((err) => {
+                  console.error("Login failed", err);
+                });
+            }}
+          >
             
             {/* Email */}
             <div className="space-y-2">
@@ -35,6 +62,8 @@ const Login = () => {
               </label>
               <input 
                 type="email" 
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="ia.turjo18@gmial.com"
                 className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
               />
@@ -48,6 +77,8 @@ const Login = () => {
               <div className="relative">
                 <input 
                   type={showPassword ? "text" : "password"} 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="********"
                   className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
@@ -72,8 +103,8 @@ const Login = () => {
             </div>
 
             {/* Submit Button */}
-            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-6 cursor-pointer">
-              Log in
+            <button disabled={isLoading} className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-6 cursor-pointer">
+              {isLoading ? "Logging in..." : "Log in"}
             </button>
           </form>
 

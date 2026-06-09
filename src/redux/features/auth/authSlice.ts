@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import Cookies from "js-cookie";
-import { User, TAuth, LoginResponse } from "@/redux/types/auth.type";
+import { User, TAuth } from "@/redux/types/auth.type";
 import { authApi } from "./authApi";
 import { AppRootState } from "@/redux/store";
 
@@ -9,7 +9,8 @@ interface DecodedToken {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "client" | "distributor" | "accountant";
+  // backend may use uppercase or lowercase role strings; accept any string here
+  role: string;
   exp: number;
   iat: number;
 }
@@ -19,14 +20,28 @@ const initialState: TAuth = {
   token: null,
 };
 
+const normalizeRole = (r: unknown): User["role"] => {
+  const s = (r || "").toString().toLowerCase();
+  if (
+    s === "admin" ||
+    s === "student" ||
+    s === "tutor"
+  ) {
+    return s as User["role"];
+  }
+  return "student";
+};
+
 const decodeToken = (token: string): User | null => {
   try {
     const decoded = jwtDecode<DecodedToken>(token);
+    const rawRole = (decoded.role || "").toString();
+
     return {
       id: decoded.id,
       name: decoded.name,
       email: decoded.email,
-      role: decoded.role,
+      role: normalizeRole(rawRole),
     };
   } catch (error) {
     console.error("Error decoding token:", error);
@@ -39,7 +54,10 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser: (state, action: PayloadAction<{ user: User; token: string }>) => {
-      state.user = action.payload.user;
+      state.user = {
+        ...action.payload.user,
+        role: normalizeRole(action.payload.user.role),
+      };
       state.token = action.payload.token;
       Cookies.set("token", action.payload.token, { expires: 1 });
     },
@@ -63,12 +81,22 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
-      (state, { payload }: PayloadAction<LoginResponse>) => {
-        const user = decodeToken(payload.data.accessToken);
+      (state, { payload }: PayloadAction<any>) => {
+        // Be defensive: backend may return different token field names or shapes.
+        const maybeToken =
+          payload?.accessToken || payload?.token || payload?.data?.accessToken || payload?.data?.token || payload?.access_token || payload?.data?.access_token;
+
+        if (!maybeToken) {
+          // No token found in response; do not crash, but log for debugging.
+          console.warn("Login fulfilled but no access token found on payload:", payload);
+          return;
+        }
+
+        const user = decodeToken(maybeToken);
         if (user) {
           state.user = user;
-          state.token = payload.data.accessToken;
-          Cookies.set("token", payload.data.accessToken, { expires: 1 });
+          state.token = maybeToken;
+          Cookies.set("token", maybeToken, { expires: 1 });
           localStorage.setItem("user", JSON.stringify(user));
         }
       }
@@ -76,7 +104,17 @@ const authSlice = createSlice({
     builder.addMatcher(
       authApi.endpoints.register.matchFulfilled,
       (state, { payload }) => {
-        state.user = payload.data;
+        const userData = payload?.data || payload;
+        if (userData) {
+          const normalizedRole = normalizeRole(userData.role);
+          // normalize fullName -> name for frontend User shape
+          const name = userData.name ?? userData.fullName ?? "";
+          state.user = {
+            ...userData,
+            name,
+            role: normalizedRole,
+          };
+        }
       }
     );
   },

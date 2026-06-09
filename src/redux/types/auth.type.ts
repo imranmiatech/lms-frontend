@@ -1,20 +1,21 @@
 export type User = {
   id: string;
   name: string;
+  fullName?: string;
   email: string;
-  role: "admin" | "client" | "distributor" | "accountant";
+  role: "admin" | "client" | "distributor" | "accountant" | "student" | "tutor" | "tutor";
   businessName?: string;
   address_Pickup_Location?: string;
   phone?: string;
 };
 
 export type LoginResponse = {
+  // Matches backend login response: tokens at top-level and user returned as `user`
   success: boolean;
   message: string;
-  data: {
-    accessToken: string;
-    user: User;
-  };
+  accessToken?: string;
+  refreshToken?: string;
+  user?: User;
 };
 
 export type RegisterResponse = {
@@ -29,10 +30,13 @@ export type TAuth = {
 };
 
 export type RegisterRequest = {
-  name: string;
-  businessName: string;
-  address_Pickup_Location: string;
-  phone: string;
+  // frontend may provide `name` or `fullName`; role is optional (converted to backend enum by api layer)
+  name?: string;
+  fullName?: string;
+  role?: string;
+  businessName?: string;
+  address_Pickup_Location?: string;
+  phone?: string;
   email: string;
   password: string;
 };

@@ -6,18 +6,15 @@ import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 export default function HeroSection() {
   return (
-    <div 
+    <div
       className="text-white pt-32 lg:pt-40 pb-20 bg-cover bg-center bg-no-repeat overflow-hidden"
       style={{ backgroundImage: `url(${heroBg})` }}
     >
       <div className="max-w-[1200px] mx-auto px-6 md:px-10 xl:px-0">
         <div className="grid lg:grid-cols-2 items-center gap-16 lg:gap-20">
-          
           {/* LEFT SIDE */}
           <MotionWrapper direction="up" delay={0.1} className="space-y-8">
-            <h1 className="text-4xl md:text-[56px] font-bold leading-[1.1] text-white tracking-tight">
-              Learn Live From <br /> Real Experts
-            </h1>
+            <h3 className="text-lg font-medium  text-[#FDFCFC]">Use Them!</h3>
 
             <p className="text-white/80 text-[17px] leading-relaxed max-w-[460px]">
               Book private lessons or join live group classes from experienced
@@ -42,7 +39,6 @@ export default function HeroSection() {
 
             {/* small stats */}
             <div className="flex flex-col gap-6 pt-10">
-              
               {/* Avatars & Users */}
               <div className="flex items-center gap-4">
                 <div className="flex -space-x-3">
@@ -88,7 +84,6 @@ export default function HeroSection() {
                   4.9 (15,008) Excellent
                 </span>
               </div>
-
             </div>
           </MotionWrapper>
 
@@ -105,7 +100,11 @@ export default function HeroSection() {
               </MotionWrapper>
 
               {/* Floating Card 1: 100+ Expert Teachers */}
-              <MotionWrapper direction="up" delay={0.4} className="absolute top-[10%] -right-4 lg:-right-20 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper
+                direction="up"
+                delay={0.4}
+                className="absolute top-[10%] -right-4 lg:-right-20 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max"
+              >
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <Users size={20} className="text-[#CCFF00]" />
                 </div>
@@ -120,7 +119,11 @@ export default function HeroSection() {
               </MotionWrapper>
 
               {/* Floating Card 2: 98% Success Rate */}
-              <MotionWrapper direction="right" delay={0.6} className="absolute top-[60%] -left-6 lg:-left-24 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper
+                direction="right"
+                delay={0.6}
+                className="absolute top-[60%] -left-6 lg:-left-24 bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max"
+              >
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <Star size={20} className="text-[#CCFF00]" />
                 </div>
@@ -135,7 +138,11 @@ export default function HeroSection() {
               </MotionWrapper>
 
               {/* Floating Card 3: 12+ Active live class */}
-              <MotionWrapper direction="up" delay={0.8} className="absolute bottom-8 right-2 lg:right-[-20px] bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max">
+              <MotionWrapper
+                direction="up"
+                delay={0.8}
+                className="absolute bottom-8 right-2 lg:right-[-20px] bg-[#29424c]/10 backdrop-blur-xl px-5 py-4 rounded-2xl border border-white/10 flex items-center gap-4 shadow-2xl pr-8 w-max"
+              >
                 <div className="w-[42px] h-[42px] bg-[#0C211D] rounded-full flex items-center justify-center shrink-0">
                   <MonitorPlay size={20} className="text-[#CCFF00]" />
                 </div>

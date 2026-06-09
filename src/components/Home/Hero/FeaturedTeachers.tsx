@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { teachers } from "@/components/Home/FindYourPerfectTeacher/teachers";
+import { useGetTutorsQuery } from "@/redux/features/user/tutorsApi";
 import {
   GraduationCap,
   Languages,
@@ -10,8 +11,35 @@ import {
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 
 const FeaturedTeachers = () => {
-  // Show only first 3 teachers as featured
-  const featuredTeachers = teachers.slice(0, 3);
+  // Try fetching featured tutors from the API (limit to 3). Fall back to local data.
+  const { data: tutorsData } = useGetTutorsQuery({ page: 1, limit: 3 });
+
+  // Normalize API tutor objects to the shape expected by this component.
+  const apiTeachers = tutorsData?.data?.map((t: any) => {
+    const profile = t.profile || {};
+    const languageField = profile.languageExpertise ?? profile.language ?? profile.languageExpertise;
+    const languageArray = Array.isArray(languageField)
+      ? languageField
+      : languageField
+      ? String(languageField).split(",").map((s) => s.trim())
+      : [];
+
+    return {
+      id: t.id,
+      image: profile.avatarUrl || profile.videoUrl || null,
+      name: t.fullName || t.email || "Tutor",
+      subject: profile.teachingCategory || "",
+      description: profile.bio || profile.aboutMe || "",
+      experience: profile.yearOfExperience || profile.sessionDuration || 0,
+      language: languageArray,
+      price: profile.pricePerHour || profile.pricePerHour || 0,
+      lessons: profile.totalLessons || 0,
+      rating: profile.averageRating || 0,
+      reviews: profile.totalReviews || 0,
+    };
+  });
+
+  const featuredTeachers = apiTeachers && apiTeachers.length > 0 ? apiTeachers.slice(0, 3) : teachers.slice(0, 3);
 
   return (
     <section className="bg-gray-50 py-16 px-4">
@@ -32,11 +60,17 @@ const FeaturedTeachers = () => {
           >
             {/* Top Section: Image and Name/Desc */}
             <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-5">
-              <img
-                src={teacher.image}
-                alt={teacher.name}
-                className="w-[120px] h-[120px] sm:w-[124px] sm:h-[124px] rounded-2xl object-cover shrink-0"
-              />
+                  {teacher.image ? (
+                    <img
+                      src={teacher.image}
+                      alt={teacher.name}
+                      className="w-[120px] h-[120px] sm:w-[124px] sm:h-[124px] rounded-2xl object-cover shrink-0"
+                    />
+                  ) : (
+                    <div className="w-[120px] h-[120px] sm:w-[124px] sm:h-[124px] rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
+                      {teacher.name?.charAt(0) ?? "T"}
+                    </div>
+                  )}
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center justify-center sm:justify-start gap-1.5 mt-1">
                   <h3 className="font-bold text-[20px] sm:text-[24px] text-[#061A14] leading-tight">
@@ -56,7 +90,7 @@ const FeaturedTeachers = () => {
                 </div>
 
                 <p className="text-xs text-gray-600 leading-snug">
-                  {teacher.description.slice(0, 85)}...
+                  {(teacher.description || "").slice(0, 85)}...
                 </p>
               </div>
             </div>
@@ -73,7 +107,7 @@ const FeaturedTeachers = () => {
                 <div className="flex items-center gap-3 text-[#E68A45]">
                   <Languages className="w-5 h-5" strokeWidth={2} />
                   <span className="text-xs text-gray-600">
-                    {teacher.language.slice(0, 3).join(", ")}
+                    {(teacher.language || []).slice(0, 3).join(", ")}
                   </span>
                 </div>
               </div>
