@@ -98,8 +98,12 @@ const router = createBrowserRouter([
         path: "/courses",
         element: <CoursesPage />,
       },
+      // {
+      //   path: "/course-details",
+      //   element: <CourseDetailsPage />,
+      // },
       {
-        path: "/course-details",
+        path: "/course-details/:courseId",
         element: <CourseDetailsPage />,
       },
       {
