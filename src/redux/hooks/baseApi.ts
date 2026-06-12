@@ -50,6 +50,6 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User", "Course", "Enrollment", "Contact"],
+  tagTypes: ["User", "Course", "Enrollment", "Contact", "Tutors", "Calendar"],
   endpoints: () => ({}),
 });
