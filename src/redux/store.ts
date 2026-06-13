@@ -3,6 +3,8 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { baseApi } from "../redux/hooks/baseApi";
 import authReducer from "@/redux/features/auth/authSlice";
 import courseFormReducer from "../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import { chatApi } from "./features/chat/chatApi";
+import chatReducer from "./features/chat/chatSlice";
 
 import {
   persistReducer,
@@ -33,8 +35,10 @@ const persistedCourseForm = persistReducer(courseFormPersistConfig, courseFormRe
 // Create a root reducer with proper typing
 const rootReducer = combineReducers({
   [baseApi.reducerPath]: baseApi.reducer,
+  [chatApi.reducerPath]: chatApi.reducer,
   auth: persistedAuth,
   courseForm: persistedCourseForm,
+  chat: chatReducer,
 });
 
 export const store = configureStore({
@@ -44,7 +48,7 @@ export const store = configureStore({
       serializableCheck: {
         ignoredActions: [PERSIST, REHYDRATE, PAUSE, FLUSH, PURGE, REGISTER],
       },
-    }).concat(baseApi.middleware),
+    }).concat(baseApi.middleware, chatApi.middleware),
 });
 
 export const persistor = persistStore(store);
