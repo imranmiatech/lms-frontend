@@ -1,11 +1,9 @@
-// redux/features/students/studentApi.ts
-
 import { baseApi } from "@/redux/hooks/baseApi";
 import type {
     GetStudentsResponse,
     GetStudentsParams,
-    GetStudentDetailResponse,
     DeleteStudentResponse,
+    GetUserDetailResponse,
 } from "./studentTypes";
 
 export const studentApi = baseApi.injectEndpoints({
@@ -30,17 +28,9 @@ export const studentApi = baseApi.injectEndpoints({
                             type: "User" as const,
                             id: studentId,
                         })),
-                        { type: "User", id: "LIST" },
+                        { type: "User" as const, id: "STUDENT_LIST" },
                     ]
-                    : [{ type: "User", id: "LIST" }],
-        }),
-
-        // GET /users/tutor/students/{studentId}
-        getStudentById: builder.query<GetStudentDetailResponse, string>({
-            query: (studentId) => `/users/tutor/students/${studentId}`,
-            providesTags: (_result, _error, studentId) => [
-                { type: "User", id: studentId },
-            ],
+                    : [{ type: "User" as const, id: "STUDENT_LIST" }],
         }),
 
         // DELETE /users/tutor/students/{studentId}
@@ -50,8 +40,16 @@ export const studentApi = baseApi.injectEndpoints({
                 method: "DELETE",
             }),
             invalidatesTags: (_result, _error, studentId) => [
-                { type: "User", id: studentId },
-                { type: "User", id: "LIST" },
+                { type: "User" as const, id: studentId },
+                { type: "User" as const, id: "STUDENT_LIST" },
+            ],
+        }),
+
+        // GET /users/{id}  — used for the message/view action on a student row
+        getUserById: builder.query<GetUserDetailResponse, string>({
+            query: (id) => `/users/${id}`,
+            providesTags: (_result, _error, id) => [
+                { type: "User" as const, id },
             ],
         }),
     }),
@@ -60,6 +58,6 @@ export const studentApi = baseApi.injectEndpoints({
 
 export const {
     useGetStudentsQuery,
-    useGetStudentByIdQuery,
     useDeleteStudentMutation,
+    useGetUserByIdQuery,
 } = studentApi;

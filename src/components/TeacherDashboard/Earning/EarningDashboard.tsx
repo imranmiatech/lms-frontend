@@ -12,108 +12,58 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import { AlertCircle, Loader2 } from "lucide-react";
+import {
+  useGetTutorDashboardMetaQuery,
+  useGetTutorDashboardTransactionsQuery,
+} from "../../../redux/features/TeacherDashApi/Earnings/earningsApi";
+import type { TutorTransaction } from "../../../redux/features/TeacherDashApi/Earnings/earningsTypes";
 
-interface StatCardProps {
-  icon: string;
-  iconBg: string;
-  label: string;
-  value: string;
-  subLabel: string;
-  subColor: string;
-  shadowColor: string;
-}
+// ─── Static config ─────────────────────────────────────────────────────────
 
-interface Transaction {
-  id: string;
-  name: string;
-  email: string;
-  avatar: string;
-  amount: string;
-  type: "Private" | "Group";
-  date: string;
-  status: string;
-}
-
-
-const REVENUE_DATA = [
-  { month: "Jan", value: 7200 },
-  { month: "Feb", value: 7800 },
-  { month: "Mar", value: 9200 },
-  { month: "Apr", value: 11000 },
-  { month: "May", value: 10500 },
-  { month: "Jun", value: 12800 },
-];
-
-const PIE_DATA = [
-  { name: "Group", value: 35 },
-  { name: "Private", value: 35 },
-  { name: "Other", value: 30 },
-];
-const PIE_COLORS = ["#F59E0B", "#3B82F6", "#E5E7EB"];
-
-const TRANSACTIONS: Transaction[] = [
-  {
-    id: "TXN001006",
-    name: "Albert Flores",
-    email: "georgia.young@example.com",
-    avatar: "https://i.pravatar.cc/40?img=11",
-    amount: "$94",
-    type: "Private",
-    date: "May 20, 2026",
-    status: "Paid",
-  },
-  {
-    id: "TXN001003",
-    name: "Jacob Jones",
-    email: "nathan.roberts@example.com",
-    avatar: "https://i.pravatar.cc/40?img=12",
-    amount: "$40",
-    type: "Private",
-    date: "Jun 1, 2026",
-    status: "Paid",
-  },
-  {
-    id: "TXN001010",
-    name: "Floyd Miles",
-    email: "debra.holt@example.com",
-    avatar: "https://i.pravatar.cc/40?img=5",
-    amount: "$120",
-    type: "Group",
-    date: "Jan 19, 2026",
-    status: "Paid",
-  },
-  {
-    id: "TXN001009",
-    name: "Robert Fox",
-    email: "sara.cruz@example.com",
-    avatar: "https://i.pravatar.cc/40?img=15",
-    amount: "$105",
-    type: "Private",
-    date: "Jan 19, 2026",
-    status: "Paid",
-  },
-  {
-    id: "TXN001008",
-    name: "Darlene Robertson",
-    email: "michelle.rivera@example.com",
-    avatar: "https://i.pravatar.cc/40?img=9",
-    amount: "$250",
-    type: "Group",
-    date: "Jan 24, 2026",
-    status: "Paid",
-  },
-];
+const PIE_COLORS = ["#F59E0B", "#3B82F6"]; // Group, Private
 
 const TYPE_STYLE: Record<string, string> = {
-  Private: "bg-blue-50 text-blue-600",
-  Group: "bg-orange-50 text-orange-500",
+  private: "bg-blue-50 text-blue-600",
+  group: "bg-orange-50 text-orange-500",
 };
 
+const STATUS_STYLE: Record<string, string> = {
+  paid: "bg-green-50 text-green-600",
+  pending: "bg-yellow-50 text-yellow-600",
+  failed: "bg-red-50 text-red-600",
+};
 
+// ─── Helpers ────────────────────────────────────────────────────────────────
 
-function AnimatedValue({ text }: { text: string }) {
-  const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
-  const prefix = text.match(/^[^0-9]*/)?.[0] ?? "";
+function formatCurrency(amount: number): string {
+  return `$${amount.toLocaleString()}`;
+}
+
+function formatDate(isoString: string): string {
+  return new Date(isoString).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+// ─── Animated number ───────────────────────────────────────────────────────
+
+function AnimatedValue({ value }: { value: number }) {
   const [count, setCount] = useState(0);
   const rafRef = useRef<number | null>(null);
 
@@ -124,21 +74,28 @@ function AnimatedValue({ text }: { text: string }) {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.round(numeric * eased));
+      setCount(Math.round(value * eased));
       if (progress < 1) rafRef.current = requestAnimationFrame(tick);
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [numeric]);
+  }, [value]);
 
-  return (
-    <>
-      {prefix}
-      {count.toLocaleString()}
-    </>
-  );
+  return <>${count.toLocaleString()}</>;
+}
+
+// ─── Stat card ──────────────────────────────────────────────────────────────
+
+interface StatCardProps {
+  icon: string;
+  iconBg: string;
+  label: string;
+  value: number;
+  subLabel: string;
+  subColor: string;
+  shadowColor: string;
 }
 
 function StatCard({
@@ -179,7 +136,7 @@ function StatCard({
         </span>
       </div>
       <div className="text-[20px] sm:text-[24px] md:text-[28px] font-medium text-gray-900 leading-tight">
-        <AnimatedValue text={value} />
+        <AnimatedValue value={value} />
       </div>
       <div
         className={`text-[10px] sm:text-[12px] md:text-[13px] mt-0.5 sm:mt-1 font-medium ${subColor}`}
@@ -190,7 +147,15 @@ function StatCard({
   );
 }
 
-function RevenueChart() {
+// ─── Revenue chart ──────────────────────────────────────────────────────────
+
+function RevenueChart({
+  data,
+  period,
+}: {
+  data: { month: string; amount: number }[];
+  period: string;
+}) {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5">
       <div className="mb-4">
@@ -198,12 +163,12 @@ function RevenueChart() {
           Revenue Overview
         </div>
         <div className="text-[10px] sm:text-[12px] text-gray-500">
-          Monthly earnings, Jan–Jun 2024
+          Monthly earnings, {period}
         </div>
       </div>
       <ResponsiveContainer width="100%" height={200}>
         <LineChart
-          data={REVENUE_DATA}
+          data={data}
           margin={{ top: 5, right: 10, left: -25, bottom: 0 }}
         >
           <CartesianGrid
@@ -223,10 +188,13 @@ function RevenueChart() {
             tickLine={false}
             tickFormatter={(v) => `$${v / 1000}k`}
           />
-          <Tooltip contentStyle={{ fontSize: "12px" }} />
+          <Tooltip
+            contentStyle={{ fontSize: "12px" }}
+            formatter={(value: number) => [`$${value}`, "Revenue"]}
+          />
           <Line
             type="monotone"
-            dataKey="value"
+            dataKey="amount"
             stroke="#F97316"
             strokeWidth={2.5}
             dot={{ r: 2.5, fill: "#000", strokeWidth: 0 }}
@@ -238,22 +206,75 @@ function RevenueChart() {
   );
 }
 
+// ─── Loading / Error fallback ──────────────────────────────────────────────
+
+function CardSkeleton() {
+  return (
+    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 animate-pulse">
+      <div className="h-9 w-9 rounded-xl bg-gray-100 mb-3" />
+      <div className="h-6 w-24 bg-gray-100 rounded mb-2" />
+      <div className="h-3 w-16 bg-gray-100 rounded" />
+    </div>
+  );
+}
+
+function ErrorBlock({ message }: { message: string }) {
+  return (
+    <div className="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col items-center justify-center text-center gap-2">
+      <div className="w-12 h-12 bg-red-50 text-red-500 rounded-full flex items-center justify-center">
+        <AlertCircle size={22} />
+      </div>
+      <p className="text-[13px] text-gray-600">{message}</p>
+    </div>
+  );
+}
+
+// ─── Main component ────────────────────────────────────────────────────────
+
 export default function EarningDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
-  const totalPages = Math.ceil(TRANSACTIONS.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const currentData = TRANSACTIONS.slice(startIndex, startIndex + itemsPerPage);
+  // ── Meta (cards, revenue chart, paid student pie) ──
+  const {
+    data: metaRes,
+    isLoading: isMetaLoading,
+    isError: isMetaError,
+  } = useGetTutorDashboardMetaQuery();
+
+  // ── Transactions (paginated table) ──
+  const {
+    data: txnRes,
+    isLoading: isTxnLoading,
+    isFetching: isTxnFetching,
+    isError: isTxnError,
+  } = useGetTutorDashboardTransactionsQuery({
+    page: currentPage,
+    limit: itemsPerPage,
+  });
+
+  const meta = metaRes?.data;
+  const transactions: TutorTransaction[] = txnRes?.data ?? [];
+  const txnMeta = txnRes?.meta;
 
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
   };
 
+  // ── Pie chart data (derived from meta) ──
+  const pieData = meta
+    ? [
+        { name: "Group", value: meta.paidStudent.group.percentage },
+        { name: "Private", value: meta.paidStudent.private.percentage },
+      ]
+    : [];
+
+  const hasPieData = meta ? meta.paidStudent.total > 0 : false;
+
   return (
     <div className="bg-[#F9FAFB] min-h-full">
-     
+      {/* Header */}
       <div className="mb-5 sm:mb-6">
         <h1 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] font-medium text-gray-900 leading-tight">
           Earnings & Payouts
@@ -263,81 +284,130 @@ export default function EarningDashboard() {
         </p>
       </div>
 
-     
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6"
-      >
-        <StatCard
-          icon="💰"
-          iconBg="bg-green-100"
-          label="Total Earning"
-          value="$59,840"
-          subLabel="all time"
-          subColor="text-green-600"
-          shadowColor="rgba(22, 163, 74, 0.12)"
-        />
-        <StatCard
-          icon="🛍️"
-          iconBg="bg-orange-100"
-          label="This month"
-          value="$12,840"
-          subLabel="+18% vs last month"
-          subColor="text-orange-500"
-          shadowColor="rgba(249, 115, 22, 0.12)"
-        />
-        <StatCard
-          icon="🧾"
-          iconBg="bg-purple-100"
-          label="Pending Payout"
-          value="$3,240"
-          subLabel="Processing"
-          subColor="text-purple-500"
-          shadowColor="rgba(168, 85, 247, 0.12)"
-        />
-      </motion.div>
+      {/* Stat cards */}
+      {isMetaLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+      ) : isMetaError || !meta ? (
+        <div className="mb-5 sm:mb-6">
+          <ErrorBlock message="Failed to load earnings summary." />
+        </div>
+      ) : (
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-5 sm:mb-6"
+        >
+          <StatCard
+            icon="💰"
+            iconBg="bg-green-100"
+            label="Total Earning"
+            value={meta.cards.totalEarning.amount}
+            subLabel={meta.cards.totalEarning.label}
+            subColor="text-green-600"
+            shadowColor="rgba(22, 163, 74, 0.12)"
+          />
+          <StatCard
+            icon="🛍️"
+            iconBg="bg-orange-100"
+            label="This month"
+            value={meta.cards.thisMonth.amount}
+            subLabel={`${
+              meta.cards.thisMonth.changePercentage >= 0 ? "+" : ""
+            }${meta.cards.thisMonth.changePercentage}% ${meta.cards.thisMonth.label}`}
+            subColor={
+              meta.cards.thisMonth.changePercentage >= 0
+                ? "text-orange-500"
+                : "text-red-500"
+            }
+            shadowColor="rgba(249, 115, 22, 0.12)"
+          />
+          <StatCard
+            icon="🧾"
+            iconBg="bg-purple-100"
+            label="Pending Payout"
+            value={meta.cards.pendingPayout.amount}
+            subLabel={meta.cards.pendingPayout.label}
+            subColor="text-purple-500"
+            shadowColor="rgba(168, 85, 247, 0.12)"
+          />
+        </motion.div>
+      )}
 
-     
+      {/* Revenue chart + Paid student pie */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mb-6 sm:mb-8">
         <div className="lg:col-span-2">
-          <RevenueChart />
+          {isMetaLoading ? (
+            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 h-[268px] animate-pulse" />
+          ) : isMetaError || !meta ? (
+            <ErrorBlock message="Failed to load revenue overview." />
+          ) : (
+            <RevenueChart
+              data={meta.revenueOverview.data}
+              period={meta.revenueOverview.period}
+            />
+          )}
         </div>
+
         <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 flex flex-col items-center">
           <h3 className="text-[14px] sm:text-[16px] font-bold text-gray-900 self-start mb-4">
             Paid Student
           </h3>
-          <div className="relative">
-            <PieChart width={140} height={140}>
-              <Pie
-                data={PIE_DATA}
-                cx="50%"
-                cy="50%"
-                innerRadius={45}
-                outerRadius={65}
-                dataKey="value"
-                startAngle={90}
-                endAngle={-270}
-              >
-                {PIE_DATA.map((_, i) => (
-                  <Cell key={i} fill={PIE_COLORS[i]} />
-                ))}
-              </Pie>
-            </PieChart>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-[9px] sm:text-[10px] text-gray-400">
-                Total
+
+          {isMetaLoading ? (
+            <div className="w-[140px] h-[140px] rounded-full bg-gray-100 animate-pulse" />
+          ) : isMetaError || !meta ? (
+            <p className="text-[12px] text-gray-400 my-auto">
+              Unable to load data.
+            </p>
+          ) : !hasPieData ? (
+            <div className="flex flex-col items-center justify-center h-[140px] text-center">
+              <span className="text-2xl font-bold text-gray-300">0</span>
+              <span className="text-[11px] text-gray-400 mt-1">
+                No paid students yet
               </span>
-              <span className="text-base sm:text-xl font-bold">120</span>
             </div>
-          </div>
+          ) : (
+            <div className="relative">
+              <PieChart width={140} height={140}>
+                <Pie
+                  data={pieData}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={45}
+                  outerRadius={65}
+                  dataKey="value"
+                  startAngle={90}
+                  endAngle={-270}
+                >
+                  {pieData.map((_, i) => (
+                    <Cell key={i} fill={PIE_COLORS[i]} />
+                  ))}
+                </Pie>
+              </PieChart>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-[9px] sm:text-[10px] text-gray-400">
+                  Total
+                </span>
+                <span className="text-base sm:text-xl font-bold">
+                  {meta.paidStudent.total}
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="flex gap-3 sm:gap-4 mt-4 text-[10px] sm:text-[12px] font-medium">
             <span className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-orange-400" /> Group
+              {meta ? ` (${meta.paidStudent.group.count})` : ""}
             </span>
             <span className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Private
+              {meta ? ` (${meta.paidStudent.private.count})` : ""}
             </span>
           </div>
         </div>
@@ -349,7 +419,7 @@ export default function EarningDashboard() {
           <thead className="border-b border-[#DBE0E5] bg-gray-50">
             <tr>
               {[
-                "Transaction ID",
+                "Invoice",
                 "Student Name",
                 "Amount",
                 "Type",
@@ -366,88 +436,150 @@ export default function EarningDashboard() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {currentData.map((txn) => (
-              <tr
-                key={txn.id}
-                className="hover:bg-gray-50/50 transition-colors"
-              >
-                <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
-                  {txn.id}
-                </td>
-                <td className="px-4 sm:px-5 py-3 sm:py-4">
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <img
-                      src={txn.avatar}
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
-                      alt=""
-                    />
-                    <div className="min-w-0">
-                      <div className="font-light text-gray-900 text-[11px] sm:text-[13px] truncate">
-                        {txn.name}
-                      </div>
-                      <div className="text-[9px] sm:text-[11px] text-gray-600 truncate">
-                        {txn.email}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 sm:px-5 py-3 sm:py-4 font-medium text-gray-900 text-[11px] sm:text-[13px]">
-                  {txn.amount}
-                </td>
-                <td className="px-4 sm:px-5 py-3 sm:py-4">
-                  <span
-                    className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium ${TYPE_STYLE[txn.type]}`}
-                  >
-                    {txn.type}
-                  </span>
-                </td>
-                <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
-                  {txn.date}
-                </td>
-                <td className="px-4 sm:px-5 py-3 sm:py-4">
-                  <span className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium bg-green-50 text-green-600">
-                    {txn.status}
-                  </span>
+            {/* Loading */}
+            {isTxnLoading &&
+              Array.from({ length: 5 }).map((_, i) => (
+                <tr key={i} className="animate-pulse">
+                  {Array.from({ length: 6 }).map((__, j) => (
+                    <td key={j} className="px-4 sm:px-5 py-3 sm:py-4">
+                      <div className="h-3 w-20 bg-gray-100 rounded" />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+
+            {/* Error */}
+            {isTxnError && !isTxnLoading && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="text-center py-10 text-[13px] text-red-400"
+                >
+                  Failed to load transactions. Please try again.
                 </td>
               </tr>
-            ))}
+            )}
+
+            {/* Empty */}
+            {!isTxnLoading && !isTxnError && transactions.length === 0 && (
+              <tr>
+                <td
+                  colSpan={6}
+                  className="text-center py-10 text-[13px] text-gray-400"
+                >
+                  No transactions found.
+                </td>
+              </tr>
+            )}
+
+            {/* Data rows */}
+            {!isTxnLoading &&
+              !isTxnError &&
+              transactions.map((txn) => (
+                <tr
+                  key={txn.transactionId}
+                  className="hover:bg-gray-50/50 transition-colors"
+                >
+                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
+                    {txn.invoice}
+                  </td>
+                  <td className="px-4 sm:px-5 py-3 sm:py-4">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      {txn.student?.image ? (
+                        <img
+                          src={txn.student.image}
+                          className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
+                          alt={txn.student?.name ?? "Student"}
+                        />
+                      ) : (
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                          <span className="text-[10px] font-bold text-gray-500">
+                            {getInitials(txn.student?.name ?? "NA")}
+                          </span>
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-light text-gray-900 text-[11px] sm:text-[13px] truncate">
+                          {txn.student?.name ?? "Unknown"}
+                        </div>
+                        <div className="text-[9px] sm:text-[11px] text-gray-600 truncate">
+                          {txn.student?.email ?? "—"}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 sm:px-5 py-3 sm:py-4 font-medium text-gray-900 text-[11px] sm:text-[13px]">
+                    {formatCurrency(txn.amount)}
+                  </td>
+                  <td className="px-4 sm:px-5 py-3 sm:py-4">
+                    <span
+                      className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium ${
+                        TYPE_STYLE[txn.type] ?? "bg-gray-50 text-gray-600"
+                      }`}
+                    >
+                      {capitalize(txn.type)}
+                    </span>
+                  </td>
+                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
+                    {formatDate(txn.date)}
+                  </td>
+                  <td className="px-4 sm:px-5 py-3 sm:py-4">
+                    <span
+                      className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[12px] font-medium ${
+                        STATUS_STYLE[txn.status] ?? "bg-gray-50 text-gray-600"
+                      }`}
+                    >
+                      {capitalize(txn.status)}
+                    </span>
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
 
-      
-      <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1 pb-10">
-        <span className="text-[10px] sm:text-[12px] md:text-[13px] text-gray-500 font-medium">
-          Showing {startIndex + 1}-
-          {Math.min(startIndex + itemsPerPage, TRANSACTIONS.length)} of{" "}
-          {TRANSACTIONS.length}
-        </span>
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((p) => p - 1)}
-            className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
-          >
-            Prev
-          </button>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+      {/* Pagination */}
+      {txnMeta && txnMeta.total > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between mt-5 gap-4 px-1 pb-10">
+          <span className="text-[10px] sm:text-[12px] md:text-[13px] text-gray-500 font-medium flex items-center gap-2">
+            Showing {txnMeta.from}-{txnMeta.to} of {txnMeta.total}
+            {isTxnFetching && (
+              <Loader2 size={12} className="animate-spin text-gray-400" />
+            )}
+          </span>
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
-              key={p}
-              onClick={() => setCurrentPage(p)}
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] sm:text-[12px] font-bold transition-all ${p === currentPage ? "bg-[#1A3C34] text-white shadow-md shadow-[#1A3C34]/20" : "border border-gray-200 text-gray-500 hover:bg-gray-50"}`}
+              disabled={!txnMeta.hasPreviousPage}
+              onClick={() => setCurrentPage((p) => p - 1)}
+              className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
             >
-              {p}
+              Prev
             </button>
-          ))}
-          <button
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((p) => p + 1)}
-            className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
-          >
-            Next
-          </button>
+            {Array.from({ length: txnMeta.totalPages }, (_, i) => i + 1).map(
+              (p) => (
+                <button
+                  key={p}
+                  onClick={() => setCurrentPage(p)}
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-[10px] sm:text-[12px] font-bold transition-all ${
+                    p === currentPage
+                      ? "bg-[#1A3C34] text-white shadow-md shadow-[#1A3C34]/20"
+                      : "border border-gray-200 text-gray-500 hover:bg-gray-50"
+                  }`}
+                >
+                  {p}
+                </button>
+              ),
+            )}
+            <button
+              disabled={!txnMeta.hasNextPage}
+              onClick={() => setCurrentPage((p) => p + 1)}
+              className="px-2 cursor-pointer py-1 sm:px-3 sm:py-1.5 rounded-lg border border-gray-200 text-[10px] sm:text-[12px] text-gray-600 font-bold hover:bg-gray-50 disabled:opacity-40 transition-opacity"
+            >
+              Next
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

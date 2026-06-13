@@ -1,18 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import React, { useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   Clock,
   Plus,
-  Calendar as CalendarIcon,
-  Users,
-  CheckCircle,
   ArrowRight,
 } from "lucide-react";
 
 const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 type EventType = "private" | "group";
 interface CalEvent {
   label: string;
@@ -24,7 +19,6 @@ interface SidePanelEvent {
   title: string;
   time: string;
 }
-
 const CALENDAR_EVENTS: Record<number, CalEvent[]> = {
   12: [
     { label: "web dev group", type: "group" },
@@ -33,93 +27,10 @@ const CALENDAR_EVENTS: Record<number, CalEvent[]> = {
   15: [{ label: "html pro class", type: "private" }],
   19: [{ label: "ml dev classs", type: "private" }],
 };
-
 const SIDE_EVENTS: SidePanelEvent[] = [
   { id: 1, type: "Private", title: "Web dev Group", time: "3:00 pm" },
   { id: 2, type: "Group", title: "Python session", time: "5:00 pm" },
 ];
-
-// ── AnimatedNumber ────────────────────────────────────────────────────────
-function AnimatedNumber({ text }: { text: string }) {
-  const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
-  const prefix = text.match(/^[^0-9]*/)?.[0] ?? "";
-  const suffix = text.match(/[0-9]([^0-9]*)$/)?.[1] ?? "";
-
-  const [count, setCount] = useState(0);
-  const rafRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const duration = 1000;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - (1 - progress) * (1 - progress);
-      setCount(Math.round(numeric * eased));
-      if (progress < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, [numeric]);
-
-  return (
-    <>
-      {prefix}
-      {count.toLocaleString()}
-      {suffix}
-    </>
-  );
-}
-
-// ── Stat Card ─────────────────────────────────────────────────────────────
-function StatCard({
-  icon,
-  label,
-  value,
-  iconBg,
-  iconColor,
-  delay,
-  className = "",
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  iconBg: string;
-  iconColor: string;
-  delay: number;
-  className?: string;
-}) {
-  return (
-    <motion.div
-      className={`bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4 ${className}`}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut", delay }}
-      whileHover={{
-        y: -5,
-        boxShadow: "0 10px 25px -5px rgba(0,0,0,0.08)",
-      }}
-    >
-      <div
-        className={`w-12 h-12 ${iconBg} rounded-xl flex items-center justify-center ${iconColor} shrink-0 transition-transform duration-300`}
-      >
-        {icon}
-      </div>
-      <div>
-        <p className="text-gray-500 text-[12px] sm:text-[13px] font-medium">
-          {label}
-        </p>
-        <p className="text-xl sm:text-2xl font-bold text-gray-900">
-          <AnimatedNumber text={String(value)} />
-        </p>
-      </div>
-    </motion.div>
-  );
-}
 
 // ── Main Component ────────────────────────────────────────────────────────
 export default function CalendarView() {
@@ -127,9 +38,7 @@ export default function CalendarView() {
   const currentMonthName = today.toLocaleString("default", { month: "long" });
   const currentYear = today.getFullYear();
   const todayDate = today.getDate();
-
   const [selectedDay, setSelectedDay] = useState(todayDate);
-
   const startDayOfMonth = new Date(
     today.getFullYear(),
     today.getMonth(),
@@ -140,12 +49,10 @@ export default function CalendarView() {
     today.getMonth() + 1,
     0,
   ).getDate();
-
   const cells: (number | null)[] = [
     ...Array(startDayOfMonth).fill(null),
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
-
   return (
     <div className="bg-[#F9FAFB] min-h-screen">
       {/* 1. Header Section */}
@@ -164,35 +71,6 @@ export default function CalendarView() {
         >
           <Plus size={16} /> Set availability
         </button>
-      </div>
-
-      {/* 2. Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        <StatCard
-          icon={<CalendarIcon size={24} />}
-          label="Total Sessions"
-          value={24}
-          iconBg="bg-orange-50"
-          iconColor="text-orange-500"
-          delay={0}
-        />
-        <StatCard
-          icon={<Users size={24} />}
-          label="Total Students"
-          value={156}
-          iconBg="bg-purple-50"
-          iconColor="text-purple-500"
-          delay={0.1}
-        />
-        <StatCard
-          icon={<CheckCircle size={24} />}
-          label="Completed"
-          value={18}
-          iconBg="bg-emerald-50"
-          iconColor="text-emerald-500"
-          delay={0.2}
-          className="md:col-span-2 lg:col-span-1"
-        />
       </div>
 
       <div className="flex flex-col xl:flex-row gap-5">
@@ -223,7 +101,6 @@ export default function CalendarView() {
               </button>
             </div>
           </div>
-
           <div className="grid grid-cols-7 mb-2 min-w-[600px]">
             {WEEK_DAYS.map((d) => (
               <div
@@ -234,7 +111,6 @@ export default function CalendarView() {
               </div>
             ))}
           </div>
-
           <div className="grid grid-cols-7 min-w-[600px] border-t border-l border-gray-50">
             {cells.map((day, i) => {
               const isSelected = day === selectedDay;
@@ -270,7 +146,6 @@ export default function CalendarView() {
             })}
           </div>
         </div>
-
         {/* Side Panel */}
         <div className="w-full xl:w-[320px] shrink-0">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
@@ -278,7 +153,6 @@ export default function CalendarView() {
               <Clock size={18} className="text-orange-500" />
               Upcoming: {selectedDay} {currentMonthName}
             </h3>
-
             <div className="space-y-4">
               {SIDE_EVENTS.length > 0 ? (
                 SIDE_EVENTS.map((ev) => (
@@ -299,7 +173,6 @@ export default function CalendarView() {
                     <div className="text-[14px] font-bold text-gray-900 mt-1.5">
                       {ev.title}
                     </div>
-
                     {/* View Details Button - FIXED CURSOR */}
                     <button
                       type="button"
@@ -323,7 +196,6 @@ export default function CalendarView() {
                 </div>
               )}
             </div>
-
             <button
               type="button"
               className="w-full relative z-10 mt-6 py-2.5 text-[13px] font-semibold text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-xl cursor-pointer transition-all border border-dashed border-gray-200 flex items-center justify-center gap-2"

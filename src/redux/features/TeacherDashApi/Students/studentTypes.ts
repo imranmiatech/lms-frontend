@@ -1,11 +1,9 @@
-// types/studentTypes.ts
-
-// ─── List Endpoint Types (/users/tutor/students) ────────────────────────────
+// ─── GET /users/tutor/students ───────────────────────────────────────────────
 
 export interface GroupCourseSummary {
     id: string;
     title: string;
-    joined: string;
+    joined: string; // ISO date string
 }
 
 export interface StudentListItem {
@@ -15,7 +13,7 @@ export interface StudentListItem {
     studentImage: string | null;
     courses: number;
     lessonCompleted: number;
-    joined: string;
+    joined: string; // ISO date string
     activeCourses: string[]; // e.g. ["group", "private"]
     groupCourses: GroupCourseSummary[];
     privateHireCount: number;
@@ -44,8 +42,6 @@ export interface GetStudentsResponse {
     filters: StudentListFilters;
 }
 
-// ─── Query Params for GET /users/tutor/students ──────────────────────────────
-
 export interface GetStudentsParams {
     page?: number;
     limit?: number;
@@ -53,52 +49,7 @@ export interface GetStudentsParams {
     search?: string;
 }
 
-// ─── Detail Endpoint Types (/users/tutor/students/{studentId}) ───────────────
-
-export interface GroupCourseDetail {
-    enrollmentId: string;
-    id: string;
-    title: string;
-    image: string;
-    startDate: string;
-    joined: string;
-}
-
-export interface CompletedLesson {
-    lessonId: string;
-    title: string;
-    completedAt: string;
-}
-
-export interface PrivatePayment {
-    paymentId: string;
-    amount: number;
-    date: string;
-    status: string;
-}
-
-export interface StudentDetail {
-    studentId: string;
-    studentName: string;
-    studentEmail: string;
-    studentImage: string | null;
-    country: string | null;
-    city: string | null;
-    courses: number;
-    lessonCompleted: number;
-    joined: string;
-    activeCourses: string[];
-    groupCourses: GroupCourseDetail[];
-    completedLessons: CompletedLesson[];
-    privatePayments: PrivatePayment[];
-}
-
-export interface GetStudentDetailResponse {
-    success: boolean;
-    data: StudentDetail;
-}
-
-// ─── Delete Endpoint Types (DELETE /users/tutor/students/{studentId}) ────────
+// ─── DELETE /users/tutor/students/{studentId} ─────────────────────────────────
 
 export interface DeleteStudentData {
     studentId: string;
@@ -112,4 +63,45 @@ export interface DeleteStudentResponse {
     success: boolean;
     message: string;
     data: DeleteStudentData;
+}
+
+// ─── GET /users/{id} ─────────────────────────────────────────────────────────
+
+export interface UserProfile {
+    id: string;
+    userId: string;
+    country: string | null;
+    city: string | null;
+    avatarUrl: string | null;
+    bio: string | null;
+    yearOfExperience: number | null;
+    pricePerHour: number | null;
+    languageExpertise: string | null;
+    aboutMe: string | null;
+    teachingCategory: string | null;
+    teachingSkills: string[];
+    sessionDuration: number;
+    videoUrl: string | null;
+    applicationStatus: string;
+    createdAt: string;
+    updatedAt: string;
+    averageRating: number | null;
+    totalReviews: number;
+}
+
+// This endpoint returns the user object directly (no { data: ... } wrapper)
+export interface GetUserDetailResponse {
+    id: string;
+    fullName: string;
+    email: string;
+    createdAt: string;
+    isEmailVerified: boolean;
+    role: string;
+    updatedAt: string;
+    notifyCourseUpdates: boolean;
+    notifyNewContent: boolean;
+    notifyLessonReminders: boolean;
+    notifyNewMessages: boolean;
+    notifyWeeklyDigest: boolean;
+    profile: UserProfile;
 }

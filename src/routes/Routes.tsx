@@ -38,19 +38,18 @@ import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
 import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
 import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
-// import CalendarPages from "@/pages/teacher/CalendarPages";
 import CoursesPage from "@/pages/CoursesPage";
 import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
-import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
 
-// ✅ NEW IMPORTS
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
 import ManageCoursePage from "../pages/teacher/ManageCoursePage";
-
 import TeacherProfileSetup from "@/pages/TeacherProfileSetup/TeacherProfileSetup";
+
+// ✅ NEW: Student Details Page (replaces the old placeholder)
+import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 
 const router = createBrowserRouter([
   {
@@ -58,62 +57,17 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       { index: true, element: <Home /> },
-      { path: "/login", element: <Login /> },
-      { path: "/signup", element: <Signup /> },
-      {
-        path: "/teacher-setup",
-        element: <TeacherProfileSetup />,
-      },
-      {
-        // path: "/",
-        index: true,
-        element: <Home />,
-      },
-
-      {
-        path: "/login",
-        element: <Login />,
-      },
-      {
-        path: "/signup",
-        element: <Signup />,
-      },
-      {
-        path: "/forgot-password",
-        element: <ForgotPassword />,
-      },
-      {
-        path: "/reset-password",
-        element: <ResetPassword />,
-      },
-      {
-        path: "/teachers",
-        element: <TeacherListPage />,
-      },
-      {
-        path: "/teachers/:id",
-        element: <TeacherDetailsPage />,
-      },
-      {
-        path: "/courses",
-        element: <CoursesPage />,
-      },
-      // {
-      //   path: "/course-details",
-      //   element: <CourseDetailsPage />,
-      // },
-      {
-        path: "/course-details/:courseId",
-        element: <CourseDetailsPage />,
-      },
-      {
-        path: "/about",
-        element: <AboutPage />,
-      },
-      {
-        path: "/contact",
-        element: <ContactPage />,
-      },
+      { path: "login", element: <Login /> },
+      { path: "signup", element: <Signup /> },
+      { path: "teacher-setup", element: <TeacherProfileSetup /> },
+      { path: "forgot-password", element: <ForgotPassword /> },
+      { path: "reset-password", element: <ResetPassword /> },
+      { path: "teachers", element: <TeacherListPage /> },
+      { path: "teachers/:id", element: <TeacherDetailsPage /> },
+      { path: "courses", element: <CoursesPage /> },
+      { path: "course-details/:courseId", element: <CourseDetailsPage /> },
+      { path: "about", element: <AboutPage /> },
+      { path: "contact", element: <ContactPage /> },
     ],
   },
 
@@ -147,6 +101,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
+      // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
@@ -162,9 +117,8 @@ const router = createBrowserRouter([
       { index: true, element: <TeacherDashboardPage /> },
       { path: "dashboard", element: <TeacherDashboardPage /> },
       { path: "private-lessons", element: <PrivateLessonsPage /> },
-      { path: "group-classes", element: <GroupClassesPages /> },
 
-      // ✅ CHANGED: group-classes now has nested route for manage course
+      // Group Classes Routes
       {
         path: "group-classes",
         children: [
@@ -173,8 +127,13 @@ const router = createBrowserRouter([
         ],
       },
 
+      // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
+
+      // ✅ Students Routes
       { path: "students", element: <StudentsPage /> },
+      { path: "students/:id", element: <StudentDetailsPage /> },
+
       { path: "message", element: <MessagePage /> },
       { path: "earning", element: <EarningPage /> },
       { path: "settings", element: <TeacherSettingsPage /> },
@@ -202,15 +161,6 @@ const router = createBrowserRouter([
           { path: "publish", element: <PublishPage /> },
         ],
       },
-      {
-        index: true,
-        element: <div>Teacher Dashboard Content Placeholder</div>,
-      },
-      {
-        path: "dashboard",
-        element: <div>Teacher Dashboard Content Placeholder</div>,
-      },
-      { path: "private-lessons", element: <div>Private Lessons Content</div> },
     ],
   },
 
