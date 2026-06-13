@@ -1,0 +1,142 @@
+import { useEffect } from "react";
+import { useSocket } from "../context/SocketContext";
+import { useAppDispatch, useAppSelector } from "../redux/hooks/redux-hook";
+import {
+  addTypingUser,
+  removeTypingUser,
+} from "../redux/features/chat/chatSlice";
+import { chatApi } from "../redux/features/chat/chatApi";
+import { Message } from "../types/chat.types";
+
+export const useChatSocket = () => {
+  const { socket, isConnected } = useSocket();
+  const dispatch = useAppDispatch();
+  const activeConversationId = useAppSelector(
+    (state) => state.chat.activeConversationId
+  );
+
+  useEffect(() => {
+    if (!socket || !isConnected) return;
+
+    // 1. Join active conversation room when it changes
+    if (activeConversationId) {
+      socket.emit("joinConversation", { conversationId: activeConversationId });
+      socket.emit("markAsRead", { conversationId: activeConversationId });
+    }
+
+    // Helper: add a new message to the RTK Query cache
+    const addMessageToCache = (message: Message) => {
+      dispatch(
+        chatApi.util.updateQueryData(
+          "getMessages",
+          { conversationId: message.conversationId },
+          (draft) => {
+            // Avoid adding duplicate messages
+            const alreadyExists = draft.messages.some((m) => m.id === message.id);
+            if (!alreadyExists) {
+              draft.messages.push(message);
+            }
+          }
+        )
+      );
+      // Refresh sidebar: last message preview + unread count
+      dispatch(chatApi.util.invalidateTags(["Conversation"]));
+    };
+
+    // 2. "messageSent" — server confirms YOUR message was saved
+    // Docs: socket.on('messageSent', (response) => { response.data = message object })
+    const handleMessageSent = (response: { event: string; data: Message }) => {
+      if (response?.data) {
+        addMessageToCache(response.data);
+      }
+    };
+
+    // 3. "newMessage" — broadcast to ALL participants (including sender)
+    // NOTE: backend may send both messageSent AND newMessage for the sender.
+    // We use the duplicate check in addMessageToCache to prevent double-render.
+    const handleNewMessage = (message: Message) => {
+      addMessageToCache(message);
+
+      // If currently in this conversation, mark as read immediately
+      if (activeConversationId === message.conversationId) {
+        socket.emit("markAsRead", { conversationId: activeConversationId });
+      }
+    };
+
+    // 4. Typing indicators
+    const handleUserTyping = (data: {
+      userId: string;
+      email: string;
+      conversationId: string;
+    }) => {
+      dispatch(addTypingUser(data));
+    };
+
+    const handleUserStoppedTyping = (data: {
+      userId: string;
+      conversationId: string;
+    }) => {
+      dispatch(removeTypingUser(data));
+    };
+
+    // 5. Read receipts
+    const handleMessageRead = () => {
+      dispatch(chatApi.util.invalidateTags(["Conversation"]));
+    };
+
+    // 6. Socket-level error
+    const handleError = (error: { message: string }) => {
+      console.error("[Socket] Error:", error.message);
+    };
+
+    socket.on("messageSent", handleMessageSent);
+    socket.on("newMessage", handleNewMessage);
+    socket.on("userTyping", handleUserTyping);
+    socket.on("userStoppedTyping", handleUserStoppedTyping);
+    socket.on("messageRead", handleMessageRead);
+    socket.on("error", handleError);
+
+    return () => {
+      if (activeConversationId) {
+        socket.emit("leaveConversation", { conversationId: activeConversationId });
+      }
+      socket.off("messageSent", handleMessageSent);
+      socket.off("newMessage", handleNewMessage);
+      socket.off("userTyping", handleUserTyping);
+      socket.off("userStoppedTyping", handleUserStoppedTyping);
+      socket.off("messageRead", handleMessageRead);
+      socket.off("error", handleError);
+    };
+  }, [socket, isConnected, activeConversationId, dispatch]);
+
+  // --- Expose helper functions for the UI ---
+
+  const sendMessage = (conversationId: string, content: string) => {
+    // Guard: must be connected before emitting
+    if (!socket || !isConnected) {
+      console.warn("[Socket] Cannot send message: not connected");
+      return;
+    }
+    // Docs: socket.emit('sendMessage', { conversationId, content, messageType, fileUrl })
+    socket.emit("sendMessage", {
+      conversationId,
+      content,
+      messageType: "TEXT",
+      fileUrl: null,
+    });
+  };
+
+  const startTyping = (conversationId: string) => {
+    if (socket && isConnected) {
+      socket.emit("typing", { conversationId });
+    }
+  };
+
+  const stopTyping = (conversationId: string) => {
+    if (socket && isConnected) {
+      socket.emit("stopTyping", { conversationId });
+    }
+  };
+
+  return { sendMessage, startTyping, stopTyping, isConnected };
+};

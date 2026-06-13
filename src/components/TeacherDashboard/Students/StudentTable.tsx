@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+
 import { useNavigate } from "react-router-dom";
 import {
   Search,
@@ -16,6 +17,9 @@ import {
   useGetStudentsQuery,
   useDeleteStudentMutation,
 } from "../../../redux/features/TeacherDashApi/Students/studentApi";
+
+import { useCreateConversationMutation } from "../../../redux/features/chat/chatApi";
+import { setActiveConversationId } from "../../../redux/features/chat/chatSlice";
 import type {
   StudentListItem,
   GetStudentsParams,
@@ -170,16 +174,25 @@ export default function StudentTable() {
   });
 
   const [deleteStudent, { isLoading: isDeleting }] = useDeleteStudentMutation();
+  const [createConversation, { isLoading: isCreatingChat }] =
+    useCreateConversationMutation();
 
   const students: StudentListItem[] = data?.data ?? [];
   const meta = data?.meta;
 
-  // ─── Handlers ────────────────────────────────────────────────────────────
-
-  const handleViewStudent = (studentId: string) => {
-    navigate(`/teacher/students/${studentId}`);
+  // ── Handlers ──
+  const handleChatClick = async (studentId: string) => {
+    try {
+      // API call to create or get existing conversation
+      const conversation = await createConversation(studentId).unwrap();
+      // Set as active chat in Redux
+      dispatch(setActiveConversationId(conversation.id));
+      // Navigate to chat page
+      navigate("/teacher/message");
+    } catch (err) {
+      console.error("Failed to open chat:", err);
+    }
   };
-
   const handleDeleteClick = (student: StudentListItem) => {
     setStudentToDelete(student);
   };
@@ -391,23 +404,24 @@ export default function StudentTable() {
                     {/* Actions */}
                     <td className="px-3 md:px-5 py-3 md:py-4">
                       <div className="flex items-center gap-1 md:gap-2">
-                        <button
-                          onClick={() => handleViewStudent(s.studentId)}
-                          className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors"
-                          aria-label="View student"
-                        >
+                        <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors">
                           <Eye size={17} />
                         </button>
                         <button
-                          className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors"
-                          aria-label="Message student"
+                          onClick={() => handleChatClick(s.studentId)}
+                          disabled={isCreatingChat}
+                          className="text-gray-400 hover:text-blue-600 p-1 cursor-pointer transition-colors disabled:opacity-50"
+                          title="Chat with student"
                         >
-                          <MessageSquare size={17} />
+                          {isCreatingChat ? (
+                            <Loader2 size={17} className="animate-spin" />
+                          ) : (
+                            <MessageSquare size={17} />
+                          )}
                         </button>
                         <button
                           onClick={() => handleDeleteClick(s)}
                           className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
-                          aria-label="Delete student"
                         >
                           <Trash2 size={17} />
                         </button>
