@@ -131,19 +131,12 @@ const ALL_LESSONS: Lesson[] = [
 ];
 
 const ROWS_PER_PAGE = 7;
-const STATUS_OPTIONS = [
-  "All Status",
-  "Live",
-  "Upcoming",
-  "Completed",
-  "Cancelled",
-] as const;
+const STATUS_OPTIONS = ["All Status", "Live", "Upcoming", "Completed"] as const;
 type StatusFilter = (typeof STATUS_OPTIONS)[number];
 
 export default function PrivateLessonsPage() {
   const navigate = useNavigate();
 
- 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("All Status");
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -185,7 +178,6 @@ export default function PrivateLessonsPage() {
   return (
     <div className="flex-1 bg-[#F5F9FA] min-h-screen">
       <main>
-        
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 md:mb-8 gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl md:text-[28px] font-medium text-gray-900 leading-tight">

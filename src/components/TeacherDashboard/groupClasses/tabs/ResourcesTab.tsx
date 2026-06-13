@@ -8,37 +8,33 @@ import {
   ChevronRight,
   X,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
+import {
+  useGetClassResourcesQuery,
+  useDeleteClassResourceMutation,
+} from "../../../../redux/features/TeacherDashApi/GroupClass/classApi";
+import type { Resource } from "../../../../redux/features/TeacherDashApi/GroupClass/classTypes";
 import UploadResourceModal from "../UploadResourceModal";
+import toast from "react-hot-toast";
 
-interface Resource {
-  id: number;
-  name: string;
-  size: string;
-  downloads: number;
+interface ResourcesTabProps {
+  courseId: string;
 }
 
-const INITIAL_RESOURCES: Resource[] = [
-  { id: 1, name: "Advanced_techniques.pdf", size: "18 Mb", downloads: 177 },
-  { id: 2, name: "Html_echniques.pdf", size: "N/A", downloads: 492 },
-  { id: 3, name: "Python_cheat_Sheet.pdf", size: "19 Kb", downloads: 540 },
-  { id: 4, name: "CSS_echniques.pdf", size: "25 Mb", downloads: 883 },
-  { id: 5, name: "JS_Basics.pdf", size: "12 Mb", downloads: 320 },
-  { id: 6, name: "React_Hooks.pdf", size: "5 Mb", downloads: 150 },
-];
+export default function ResourcesTab({ courseId }: ResourcesTabProps) {
+  const { data, isLoading, isError } = useGetClassResourcesQuery(courseId);
+  const [deleteResource] = useDeleteClassResourceMutation();
 
-export default function ResourcesTab() {
-  const [resources, setResources] = useState<Resource[]>(INITIAL_RESOURCES);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [viewingResource, setViewingResource] = useState<Resource | null>(null);
-  const [deletingResourceId, setDeletingResourceId] = useState<number | null>(
+  const [deletingResourceId, setDeletingResourceId] = useState<string | null>(
     null,
   );
-
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
 
-  // Pagination Logic
+  const itemsPerPage = 5;
+  const resources: Resource[] = data?.data ?? [];
   const totalPages = Math.ceil(resources.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const currentResources = resources.slice(
@@ -50,27 +46,50 @@ export default function ResourcesTab() {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
-  // Delete Function
-  const confirmDelete = () => {
-    if (deletingResourceId !== null) {
-      setResources(resources.filter((res) => res.id !== deletingResourceId));
-      setDeletingResourceId(null);
-      // যদি ডিলিট করার পর ওই পেজে আর কোনো ডাটা না থাকে, তবে আগের পেজে নিয়ে যাবে
+  const confirmDelete = async () => {
+    if (deletingResourceId === null) return;
+    try {
+      await deleteResource({
+        courseId,
+        resourceId: deletingResourceId,
+      }).unwrap();
+      toast.success("Resource deleted successfully");
       if (currentResources.length === 1 && currentPage > 1) {
-        setCurrentPage(currentPage - 1);
+        setCurrentPage((p) => p - 1);
       }
+    } catch {
+      toast.error("Failed to delete resource");
+    } finally {
+      setDeletingResourceId(null);
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-gray-400">
+        <Loader2 size={24} className="animate-spin mr-2" />
+        <span className="text-sm">Loading resources...</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-16 text-red-400 text-sm">
+        Failed to load resources. Please try again.
+      </div>
+    );
+  }
+
   return (
     <div className="w-full relative">
-      {/* Table Wrapper */}
+      {/* Table */}
       <div className="w-full overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E3E3E4]">
         <table className="min-w-[800px] w-full text-sm border-collapse">
           <thead className="border-b border-[#DBE0E5] bg-gray-50">
             <tr>
               <th className="px-6 py-4 text-left text-[13px] font-medium text-gray-500 uppercase tracking-wider">
-                Resources name
+                Resource Name
               </th>
               <th className="px-6 py-4 text-left text-[13px] font-medium text-gray-500 uppercase tracking-wider">
                 Size
@@ -84,9 +103,19 @@ export default function ResourcesTab() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
+            {currentResources.length === 0 && (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="text-center py-16 text-gray-400 text-sm italic"
+                >
+                  No resources found.
+                </td>
+              </tr>
+            )}
             {currentResources.map((resource) => (
               <tr
-                key={resource.id}
+                key={resource.resourceId}
                 className="hover:bg-gray-50/50 transition-colors"
               >
                 <td className="px-6 py-4">
@@ -98,23 +127,21 @@ export default function ResourcesTab() {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-[14px] text-gray-600">
-                  {resource.size}
+                  {resource.size || "N/A"}
                 </td>
                 <td className="px-6 py-4 text-[14px] text-gray-600">
                   {resource.downloads}
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex items-center justify-end gap-3">
-                    {/* View Button */}
                     <button
                       onClick={() => setViewingResource(resource)}
                       className="text-gray-400 hover:text-blue-500 transition-colors p-1.5 rounded-md hover:bg-blue-50 cursor-pointer"
                     >
                       <Eye size={18} />
                     </button>
-                    {/* Delete Button */}
                     <button
-                      onClick={() => setDeletingResourceId(resource.id)}
+                      onClick={() => setDeletingResourceId(resource.resourceId)}
                       className="text-[#EF4444] hover:text-red-600 transition-colors p-1.5 rounded-md hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 size={18} />
@@ -131,7 +158,7 @@ export default function ResourcesTab() {
       <div className="flex flex-col sm:flex-row items-center justify-between mt-6 gap-4 px-1">
         <button
           onClick={() => setShowUploadModal(true)}
-          className="order-2 cursor-pointer sm:order-1 flex items-center gap-2 bg-[#F97316] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[14px] font-semibold hover:bg-orange-600 transition-all active:scale-95 shadow-sm"
+          className="order-2 sm:order-1 flex items-center gap-2 bg-[#F97316] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[14px] font-semibold hover:bg-orange-600 transition-all active:scale-95 shadow-sm cursor-pointer"
         >
           Add resources <Plus size={16} />
         </button>
@@ -145,7 +172,6 @@ export default function ResourcesTab() {
             >
               <ChevronLeft size={18} />
             </button>
-
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
                 key={page}
@@ -159,7 +185,6 @@ export default function ResourcesTab() {
                 {page}
               </button>
             ))}
-
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
@@ -171,7 +196,7 @@ export default function ResourcesTab() {
         )}
       </div>
 
-      {/* --- View Resource Modal --- */}
+      {/* View Resource Modal */}
       {viewingResource && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -201,13 +226,26 @@ export default function ResourcesTab() {
                     {viewingResource.name}
                   </p>
                 </div>
+                <div>
+                  <p className="text-[11px] uppercase text-gray-400 font-bold">
+                    URL
+                  </p>
+                  <a
+                    href={viewingResource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium text-blue-500 hover:underline break-all"
+                  >
+                    {viewingResource.url}
+                  </a>
+                </div>
                 <div className="flex justify-between">
                   <div>
                     <p className="text-[11px] uppercase text-gray-400 font-bold">
                       Size
                     </p>
                     <p className="text-sm font-medium text-gray-800">
-                      {viewingResource.size}
+                      {viewingResource.size || "N/A"}
                     </p>
                   </div>
                   <div className="text-right">
@@ -231,7 +269,7 @@ export default function ResourcesTab() {
         </div>
       )}
 
-      {/* --- Delete Confirmation Modal --- */}
+      {/* Delete Confirmation Modal */}
       {deletingResourceId !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -266,7 +304,10 @@ export default function ResourcesTab() {
       )}
 
       {showUploadModal && (
-        <UploadResourceModal onClose={() => setShowUploadModal(false)} />
+        <UploadResourceModal
+          courseId={courseId}
+          onClose={() => setShowUploadModal(false)}
+        />
       )}
     </div>
   );

@@ -63,7 +63,6 @@ const CourseStepper: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Label */}
                 <span
                   style={{
                     color: completed || active ? "#f97316" : "#9ca3af",

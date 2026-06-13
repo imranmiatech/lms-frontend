@@ -1,5 +1,53 @@
+// PricingCapacityForm.tsx
 import React, { useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../../redux/hooks/redux-hook";
+import {
+  updatePricing,
+  setCourseId,
+} from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import {
+  useCreateCourseMutation,
+  useUpdateCourseMutation,
+} from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
+import type { CoursePayload } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 import StepNavButtons from "./StepNavButtons";
+import toast from "react-hot-toast";
+import type { RootState } from "@/redux/store";
+
+// Define the shape of the course form state
+interface CourseFormState {
+  title?: string;
+  category?: string;
+  description?: string;
+  extraInfos?: string[];
+  topics?: string[];
+  requirement?: string;
+  image?: string;
+  curriculums?: string[];
+  startDate?: string;
+  time?: string;
+  timeZone?: string;
+  classDuration?: number;
+  language?: string;
+  courseDuration?: number;
+  pricePerStudent?: number;
+  maxStudent?: number;
+  minStudent?: number;
+  enrollmentDeadline?: string;
+  courseId?: string;
+}
+
+// Define NumberInput component props
+interface NumberInputProps {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  prefix?: string;
+}
 
 const numberInputStyle = `
   input[type=number]::-webkit-inner-spin-button,
@@ -9,43 +57,114 @@ const numberInputStyle = `
   }
 `;
 
-const PricingCapacityForm: React.FC = () => {
-  const [pricePerStudent, setPricePerStudent] = useState(210);
-  const [maximumStudent, setMaximumStudent] = useState(20);
-  const [minimumStudent, setMinimumStudent] = useState(5);
-  const [enrolmentDeadline, setEnrolmentDeadline] = useState("2026-05-31");
-
-  const NumberInput = ({
-    label,
-    value,
-    onChange,
-    prefix,
-  }: {
-    label: string;
-    value: number;
-    onChange: (v: number) => void;
-    prefix?: string;
-  }) => (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">
-        {label}
-      </label>
-      <div className="flex items-center border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-orange-400 overflow-hidden">
-        {prefix && (
-          <span className="pl-4 pr-1 text-sm text-gray-900 font-medium select-none">
-            {prefix}
-          </span>
-        )}
-        <input
-          type="number"
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          onWheel={(e) => e.currentTarget.blur()}
-          className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${prefix ? "pl-0" : "pl-4"}`}
-        />
-      </div>
+const NumberInput: React.FC<NumberInputProps> = ({
+  label,
+  value,
+  onChange,
+  prefix,
+}) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-2">
+      {label}
+    </label>
+    <div className="flex items-center border border-gray-200 rounded-xl bg-white focus-within:ring-2 focus-within:ring-orange-400 overflow-hidden">
+      {prefix && (
+        <span className="pl-4 pr-1 text-sm text-gray-900 font-medium select-none">
+          {prefix}
+        </span>
+      )}
+      <input
+        type="number"
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        onWheel={(e) => e.currentTarget.blur()}
+        className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${prefix ? "pl-0" : "pl-4"}`}
+      />
     </div>
+  </div>
+);
+
+const PricingCapacityForm: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+
+  const saved = useAppSelector(
+    (state: RootState) => state.courseForm as CourseFormState,
   );
+
+  const [pricePerStudent, setPricePerStudent] = useState<number>(
+    saved.pricePerStudent || 210,
+  );
+  const [maximumStudent, setMaximumStudent] = useState<number>(
+    saved.maxStudent || 20,
+  );
+  const [minimumStudent, setMinimumStudent] = useState<number>(
+    saved.minStudent || 5,
+  );
+  const [enrolmentDeadline, setEnrolmentDeadline] = useState<string>(
+    saved.enrollmentDeadline
+      ? saved.enrollmentDeadline.split("T")[0]
+      : "2026-05-31",
+  );
+
+  const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
+  const [updateCourse, { isLoading: isUpdating }] = useUpdateCourseMutation();
+
+  const isLoading = isCreating || isUpdating;
+
+  const handleNext = async (): Promise<void> => {
+    // 1. Save pricing to Redux
+    const pricing = {
+      pricePerStudent,
+      minStudent: minimumStudent,
+      maxStudent: maximumStudent,
+      enrollmentDeadline: enrolmentDeadline
+        ? new Date(enrolmentDeadline).toISOString()
+        : "",
+    };
+    dispatch(updatePricing(pricing));
+
+    // 2. Build full payload from Redux state + current pricing
+    // Use default values for required fields from the actual CoursePayload type
+    const payload: CoursePayload = {
+      title: saved.title || "Untitled Course",
+      category: saved.category || "General",
+      description: saved.description || "",
+      extraInfos: saved.extraInfos || [],
+      topics: saved.topics || [],
+      requirement: saved.requirement || "",
+      image: saved.image || "",
+      curriculums: saved.curriculums || [],
+      startDate: saved.startDate || new Date().toISOString(),
+      time: saved.time || "14:00",
+      timeZone: saved.timeZone || "UTC-5 (EST)",
+      classDuration: saved.classDuration || 60,
+      language: saved.language || "English",
+      courseDuration: saved.courseDuration || 8,
+      pricePerStudent,
+      minStudent: minimumStudent,
+      maxStudent: maximumStudent,
+      enrollmentDeadline: pricing.enrollmentDeadline,
+    };
+
+    try {
+      if (saved.courseId) {
+        // Update existing
+        await updateCourse({ id: saved.courseId, body: payload }).unwrap();
+        toast.success("Course updated!");
+      } else {
+        // Create new
+        const res = await createCourse(payload).unwrap();
+        dispatch(setCourseId(res.data.id));
+        toast.success("Course created!");
+      }
+      navigate("/teacher/create-course/publish" + search);
+    } catch (err: unknown) {
+      console.error(err);
+      toast.error("Failed to save course. Please try again.");
+    }
+  };
 
   return (
     <>
@@ -121,6 +240,9 @@ const PricingCapacityForm: React.FC = () => {
       <StepNavButtons
         prevPath="/teacher/create-course/schedule"
         nextPath="/teacher/create-course/publish"
+        onNext={handleNext}
+        isLoading={isLoading}
+        nextLabel={isLoading ? "Saving..." : "Next"}
       />
     </>
   );

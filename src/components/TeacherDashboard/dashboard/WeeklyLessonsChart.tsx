@@ -1,19 +1,24 @@
-import { WeeklyData } from "@/data/teacherDashboardData";
+// components/TeacherDashboard/dashboard/WeeklyLessonsChart.tsx
+
+import type { WeeklyLesson } from "@/redux/features/TeacherDashApi/Dashboard/dashboardTypes";
 
 interface WeeklyLessonsChartProps {
-  data: WeeklyData[];
+  data: WeeklyLesson[];
 }
 
 const Y_LABELS = [8, 6, 4, 2, 0];
 const MAX_VALUE = 8;
 const BAR_WIDTH = 10;
+const CHART_HEIGHT = 160;
 
 export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
-  const CHART_HEIGHT = 160;
+  // Dynamically compute MAX_VALUE from real data (fallback to 8)
+  const maxVal = Math.max(...data.map((d) => d.total), MAX_VALUE);
 
   return (
     <div className="flex flex-col">
       <div className="flex gap-2">
+        {/* Y-axis labels */}
         <div
           className="flex flex-col justify-between text-[10px] text-gray-400 text-right shrink-0 w-4"
           style={{ height: CHART_HEIGHT }}
@@ -25,7 +30,9 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
           ))}
         </div>
 
+        {/* Chart area */}
         <div className="flex-1 relative" style={{ height: CHART_HEIGHT }}>
+          {/* Grid lines */}
           {Y_LABELS.map((_, i) => (
             <div
               key={i}
@@ -34,15 +41,18 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
             />
           ))}
 
+          {/* Bars */}
           <div className="absolute inset-0 flex items-end justify-around">
             {data.map((d) => {
-              const groupH = Math.round((d.group / MAX_VALUE) * CHART_HEIGHT);
-              const privateH = Math.round(
-                (d.private / MAX_VALUE) * CHART_HEIGHT,
-              );
-              const totalH = groupH;
+              const groupH =
+                maxVal > 0 ? Math.round((d.group / maxVal) * CHART_HEIGHT) : 0;
+              const privateH =
+                maxVal > 0
+                  ? Math.round((d.private / maxVal) * CHART_HEIGHT)
+                  : 0;
+              const totalH = groupH + privateH;
 
-              const isThu = d.day === "Thu";
+              const hasData = d.total > 0;
 
               return (
                 <div
@@ -52,34 +62,35 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                 >
                   <div
                     className="flex flex-col overflow-hidden rounded-t-sm"
-                    style={{ width: BAR_WIDTH, height: totalH }}
+                    style={{
+                      width: BAR_WIDTH,
+                      height: hasData ? totalH : 2,
+                      backgroundColor: hasData ? "transparent" : "#E5E7EB",
+                    }}
                   >
-                    {isThu ? (
+                    {hasData && (
                       <>
-                        <div
-                          style={{
-                            height: privateH,
-                            backgroundColor: "#6366F1",
-                            flexShrink: 0,
-                          }}
-                        />
-
-                        <div
-                          style={{
-                            height: Math.max(totalH - privateH, 0),
-                            backgroundColor: "#C7C9F5",
-                            flexShrink: 0,
-                          }}
-                        />
+                        {/* Private portion (top, darker) */}
+                        {privateH > 0 && (
+                          <div
+                            style={{
+                              height: privateH,
+                              backgroundColor: "#6366F1",
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
+                        {/* Group portion (bottom, lighter) */}
+                        {groupH > 0 && (
+                          <div
+                            style={{
+                              height: groupH,
+                              backgroundColor: "#C7C9F5",
+                              flexShrink: 0,
+                            }}
+                          />
+                        )}
                       </>
-                    ) : (
-                      <div
-                        style={{
-                          height: totalH,
-                          backgroundColor: "#C7C9F5",
-                          flexShrink: 0,
-                        }}
-                      />
                     )}
                   </div>
                 </div>
@@ -89,6 +100,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
         </div>
       </div>
 
+      {/* X-axis day labels */}
       <div className="flex justify-around pl-6 mt-1.5">
         {data.map((d) => (
           <span
@@ -101,6 +113,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
         ))}
       </div>
 
+      {/* Legend */}
       <div className="flex items-center gap-4 mt-4 pl-1">
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-[#6366F1]" />

@@ -1,0 +1,78 @@
+import { baseApi } from "@/redux/hooks/baseApi";
+import type {
+    CoursePayload,
+    CourseResponse,
+    CoursesListResponse,
+    DeleteCourseResponse,
+} from "./courseTypes";
+
+export const courseApi = baseApi.injectEndpoints({
+    overrideExisting: false,
+    endpoints: (builder) => ({
+        createCourse: builder.mutation<CourseResponse, CoursePayload>({
+            query: (body) => ({
+                url: "/course/create",
+                method: "POST",
+                body,
+            }),
+            invalidatesTags: ["Course"],
+        }),
+
+        getUpcomingCourses: builder.query<CoursesListResponse, { subject?: string; price?: string; date?: string } | void>({
+            query: (filters) => ({
+                url: "/course/upcoming",
+                method: "GET",
+                params: {
+                    ...(filters?.subject && { subject: filters.subject }),
+                    ...(filters?.price && { price: filters.price }),
+                    ...(filters?.date && { date: filters.date }),
+                },
+            }),
+            providesTags: ["Course"],
+        }),
+
+        // If this continues to throw 404, check with Backend if the route 
+        // is actually "/course/my-courses" or "/course/me"
+        getTutorCourses: builder.query<CoursesListResponse, void>({
+            query: () => ({
+                url: "/course/tutor",
+                method: "GET",
+            }),
+            providesTags: ["Course"],
+        }),
+
+        updateCourse: builder.mutation<CourseResponse, { id: string; body: Partial<CoursePayload> }>({
+            query: ({ id, body }) => ({
+                url: `/course/${id}`,
+                method: "PATCH",
+                body,
+            }),
+            invalidatesTags: ["Course"],
+        }),
+
+        deleteCourse: builder.mutation<DeleteCourseResponse, string>({
+            query: (id) => ({
+                url: `/course/${id}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["Course"],
+        }),
+
+        enrollInCourse: builder.mutation<CourseResponse, string>({
+            query: (id) => ({
+                url: `/course/${id}/enroll`,
+                method: "POST",
+            }),
+            invalidatesTags: ["Course"],
+        }),
+    }),
+});
+
+export const {
+    useCreateCourseMutation,
+    useGetUpcomingCoursesQuery,
+    useGetTutorCoursesQuery,
+    useUpdateCourseMutation,
+    useDeleteCourseMutation,
+    useEnrollInCourseMutation,
+} = courseApi;

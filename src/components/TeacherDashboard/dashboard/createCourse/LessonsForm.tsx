@@ -1,33 +1,99 @@
+// LessonsForm.tsx
 import React, { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../../redux/hooks/redux-hook";
+import { updateCurriculums } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import StepNavButtons from "./StepNavButtons";
+import type { RootState } from "@/redux/store";
 
 interface Lesson {
   id: number;
   title: string;
 }
 
-const INITIAL_LESSONS: Lesson[] = [
-  { id: 1, title: "Advanced Python Programming" },
-  { id: 2, title: "" },
-  { id: 3, title: "" },
-];
+// Define the complete shape of the course form state
+interface CourseFormState {
+  curriculums?: string[];
+  title?: string;
+  category?: string;
+  description?: string;
+  extraInfos?: string[];
+  topics?: string[];
+  requirement?: string;
+  image?: string;
+  startDate?: string;
+  time?: string;
+  timeZone?: string;
+  classDuration?: number;
+  language?: string;
+  courseDuration?: number;
+  pricePerStudent?: number;
+  maxStudent?: number;
+  minStudent?: number;
+  enrollmentDeadline?: string;
+  courseId?: string;
+}
 
 const LessonsForm: React.FC = () => {
-  const [lessons, setLessons] = useState<Lesson[]>(INITIAL_LESSONS);
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { search } = useLocation();
 
-  const updateLesson = (id: number, title: string) =>
-    setLessons((prev) => prev.map((l) => (l.id === id ? { ...l, title } : l)));
+  // Properly typed selector without 'any'
+  const savedCurriculums = useAppSelector((state: RootState): string[] => {
+    const courseForm = state.courseForm as CourseFormState;
+    return courseForm.curriculums || [];
+  });
 
-  const deleteLesson = (id: number) => {
-    if (lessons.length <= 1) return;
-    setLessons((prev) => prev.filter((l) => l.id !== id));
+  const buildInitialLessons = (): Lesson[] => {
+    if (savedCurriculums.length > 0) {
+      return savedCurriculums.map(
+        (title: string, i: number): Lesson => ({
+          id: i + 1,
+          title,
+        }),
+      );
+    }
+    return [
+      { id: 1, title: "Advanced Python Programming" },
+      { id: 2, title: "" },
+      { id: 3, title: "" },
+    ];
   };
 
-  const addLesson = () => {
-    const newId = Math.max(...lessons.map((l) => l.id)) + 1;
-    setLessons((prev) => [...prev, { id: newId, title: "" }]);
+  const [lessons, setLessons] = useState<Lesson[]>(buildInitialLessons);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
+
+  const updateLesson = (id: number, title: string): void =>
+    setLessons((prev: Lesson[]): Lesson[] =>
+      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, title } : l)),
+    );
+
+  const deleteLesson = (id: number): void => {
+    if (lessons.length <= 1) return;
+    setLessons((prev: Lesson[]): Lesson[] =>
+      prev.filter((l: Lesson): boolean => l.id !== id),
+    );
+  };
+
+  const addLesson = (): void => {
+    const newId = Math.max(...lessons.map((l: Lesson): number => l.id)) + 1;
+    setLessons((prev: Lesson[]): Lesson[] => [
+      ...prev,
+      { id: newId, title: "" },
+    ]);
+  };
+
+  const handleNext = (): void => {
+    const curriculums: string[] = lessons
+      .map((l: Lesson): string => l.title.trim())
+      .filter((t: string): boolean => t !== "");
+    dispatch(updateCurriculums(curriculums));
+    navigate("/teacher/create-course/schedule" + search);
   };
 
   return (
@@ -38,7 +104,7 @@ const LessonsForm: React.FC = () => {
         </h2>
 
         <div className="border border-gray-200 rounded-2xl p-3 sm:p-4 flex flex-col gap-2 sm:gap-3">
-          {lessons.map((lesson, idx) => {
+          {lessons.map((lesson: Lesson, idx: number) => {
             const isHovered = hoveredId === lesson.id;
             const isFirst = idx === 0;
 
@@ -69,12 +135,12 @@ const LessonsForm: React.FC = () => {
                 <input
                   type="text"
                   value={lesson.title}
-                  onChange={(e) => updateLesson(lesson.id, e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>): void =>
+                    updateLesson(lesson.id, e.target.value)
+                  }
                   placeholder={`Type the title name of lesson ${idx + 1}`}
                   className="flex-1 text-xs sm:text-sm text-gray-800 placeholder-gray-300 bg-transparent outline-none min-w-0 transition-colors duration-200"
-                  style={{
-                    caretColor: "#f97316",
-                  }}
+                  style={{ caretColor: "#f97316" }}
                 />
 
                 <div
@@ -87,8 +153,9 @@ const LessonsForm: React.FC = () => {
                 >
                   <button
                     onClick={() => deleteLesson(lesson.id)}
-                    className="text-red-300 hover:text-red-500 transition-colors duration-150"
+                    className="text-red-300 hover:text-red-500 transition-colors duration-150 cursor-pointer"
                     tabIndex={isHovered && !isFirst ? 0 : -1}
+                    aria-label="Delete lesson"
                   >
                     <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </button>
@@ -109,6 +176,7 @@ const LessonsForm: React.FC = () => {
               transition-all duration-200 ease-in-out
               active:scale-95
             "
+            aria-label="Add new lesson"
           >
             <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform cursor-pointer duration-200 group-hover:rotate-90" />
             Add Lesson
@@ -119,6 +187,7 @@ const LessonsForm: React.FC = () => {
       <StepNavButtons
         prevPath="/teacher/create-course/basic-info"
         nextPath="/teacher/create-course/schedule"
+        onNext={handleNext}
       />
     </>
   );

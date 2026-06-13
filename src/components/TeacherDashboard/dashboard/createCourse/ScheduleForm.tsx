@@ -1,25 +1,32 @@
+// ScheduleForm.tsx
 import React, { useState } from "react";
 import { ChevronDown, Calendar, Clock } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../../redux/hooks/redux-hook";
+import { updateSchedule } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import StepNavButtons from "./StepNavButtons";
+import type { AppRootState } from "../../../../redux/store"; // Import the actual type name
 
 const TIME_ZONES = [
   "UTC-5 (EST)",
-  "UTC-6 (CST)",
-  "UTC-7 (MST)",
   "UTC-8 (PST)",
   "UTC+0 (GMT)",
-  "UTC+5:30 (IST)",
-  "UTC+6 (BST)",
+  "UTC+1 (CET)",
+  "UTC+8 (CST)",
 ];
-const CLASS_DURATIONS = [
-  "30 minute",
+const CLASS_DURATIONS = [45, 60, 90, 120];
+const CLASS_DURATION_LABELS = [
   "45 minute",
   "60 minute",
   "90 minute",
   "120 minute",
 ];
 const LANGUAGES = ["English", "Spanish", "French", "German", "Bangla"];
-const COURSE_DURATIONS = [
+const COURSE_DURATIONS = [4, 6, 8, 10, 12, 16];
+const COURSE_DURATION_LABELS = [
   "4 week",
   "6 week",
   "8 week",
@@ -28,25 +35,53 @@ const COURSE_DURATIONS = [
   "16 week",
 ];
 
+// Define the shape of the course form state
+interface CourseFormState {
+  startDate?: string;
+  time?: string;
+  timeZone?: string;
+  classDuration?: number;
+  language?: string;
+  courseDuration?: number;
+}
+
 const ScheduleForm: React.FC = () => {
-  const [startDate, setStartDate] = useState("2026-07-06");
-  const [time, setTime] = useState("14:00");
-  const [timeZone, setTimeZone] = useState("UTC-5 (EST)");
-  const [classDuration, setClassDuration] = useState("45 minute");
-  const [language, setLanguage] = useState("English");
-  const [coursesDuration, setCoursesDuration] = useState("8 week");
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+
+  // FIXED: Use AppRootState (the actual exported type)
+  const saved = useAppSelector(
+    (state: AppRootState) => state.courseForm as CourseFormState,
+  );
+
+  const [startDate, setStartDate] = useState(
+    saved.startDate ? saved.startDate.split("T")[0] : "2026-07-06",
+  );
+  const [time, setTime] = useState(saved.time || "14:00");
+  const [timeZone, setTimeZone] = useState(saved.timeZone || "UTC-5 (EST)");
+  const [classDuration, setClassDuration] = useState(saved.classDuration || 45);
+  const [language, setLanguage] = useState(saved.language || "English");
+  const [coursesDuration, setCoursesDuration] = useState(
+    saved.courseDuration || 8,
+  );
+
+  // FIXED: Added proper typing for SelectField props
+  interface SelectFieldProps {
+    label: string;
+    value: string | number;
+    onChange: (v: string) => void;
+    options: string[];
+    values?: (string | number)[];
+  }
 
   const SelectField = ({
     label,
     value,
     onChange,
     options,
-  }: {
-    label: string;
-    value: string;
-    onChange: (v: string) => void;
-    options: string[];
-  }) => (
+    values,
+  }: SelectFieldProps) => (
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-2">
         {label}
@@ -55,16 +90,32 @@ const ScheduleForm: React.FC = () => {
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400"
+          className="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer"
         >
-          {options.map((o) => (
-            <option key={o}>{o}</option>
+          {options.map((o, i) => (
+            <option key={o} value={values ? values[i] : o}>
+              {o}
+            </option>
           ))}
         </select>
         <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
       </div>
     </div>
   );
+
+  const handleNext = () => {
+    dispatch(
+      updateSchedule({
+        startDate: startDate ? new Date(startDate).toISOString() : "",
+        time,
+        timeZone,
+        classDuration: Number(classDuration),
+        language,
+        courseDuration: Number(coursesDuration),
+      }),
+    );
+    navigate("/teacher/create-course/pricing-capacity" + search);
+  };
 
   return (
     <>
@@ -84,7 +135,7 @@ const ScheduleForm: React.FC = () => {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer
                     [&::-webkit-calendar-picker-indicator]:opacity-0
                     [&::-webkit-calendar-picker-indicator]:absolute
                     [&::-webkit-calendar-picker-indicator]:right-0
@@ -105,7 +156,7 @@ const ScheduleForm: React.FC = () => {
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400
+                  className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer
                     [&::-webkit-calendar-picker-indicator]:opacity-0
                     [&::-webkit-calendar-picker-indicator]:absolute
                     [&::-webkit-calendar-picker-indicator]:right-0
@@ -128,8 +179,9 @@ const ScheduleForm: React.FC = () => {
             <SelectField
               label="Class duration"
               value={classDuration}
-              onChange={setClassDuration}
-              options={CLASS_DURATIONS}
+              onChange={(v) => setClassDuration(Number(v))}
+              options={CLASS_DURATION_LABELS}
+              values={CLASS_DURATIONS}
             />
           </div>
 
@@ -143,8 +195,9 @@ const ScheduleForm: React.FC = () => {
             <SelectField
               label="Courses duration"
               value={coursesDuration}
-              onChange={setCoursesDuration}
-              options={COURSE_DURATIONS}
+              onChange={(v) => setCoursesDuration(Number(v))}
+              options={COURSE_DURATION_LABELS}
+              values={COURSE_DURATIONS}
             />
           </div>
         </div>
@@ -153,6 +206,7 @@ const ScheduleForm: React.FC = () => {
       <StepNavButtons
         prevPath="/teacher/create-course/lessons"
         nextPath="/teacher/create-course/pricing-capacity"
+        onNext={handleNext}
       />
     </>
   );

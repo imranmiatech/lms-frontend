@@ -1,10 +1,12 @@
+// components/TeacherDashboard/dashboard/StatsCard.tsx
+
 import { ElementType, useState, useEffect, useRef } from "react";
 import { LucideProps } from "lucide-react";
 
-interface StatsCardProps {
-  id: string;
+export interface StatsCardProps {
+  id?: string;
   label: string;
-  value: string;
+  value: string | number;
   change?: string;
   icon?: ElementType<LucideProps>;
   iconSrc?: string;
@@ -13,9 +15,9 @@ interface StatsCardProps {
 }
 
 function AnimatedNumber({ text }: { text: string }) {
-  const numeric = parseFloat(text.replace(/[^0-9.]/g, "")) || 0;
-  const prefix = text.match(/^[^0-9]*/)?.[0] ?? "";
-  const suffix = text.match(/[0-9]([^0-9]*)$/)?.[1] ?? "";
+  const numeric = parseFloat(String(text).replace(/[^0-9.]/g, "")) || 0;
+  const prefix = String(text).match(/^[^0-9]*/)?.[0] ?? "";
+  const suffix = String(text).match(/[0-9]([^0-9]*)$/)?.[1] ?? "";
 
   const [count, setCount] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -56,7 +58,8 @@ export default function StatsCard({
   iconBg,
   iconColor = "text-gray-600",
 }: StatsCardProps) {
-  const hasNumber = /[0-9]/.test(value);
+  const displayValue = String(value);
+  const hasNumber = /[0-9]/.test(displayValue);
 
   return (
     <div
@@ -93,7 +96,7 @@ export default function StatsCard({
       </div>
 
       <p className="text-[24px] sm:text-[28px] lg:text-[30px] font-medium text-gray-900 leading-none">
-        {hasNumber ? <AnimatedNumber text={value} /> : value}
+        {hasNumber ? <AnimatedNumber text={displayValue} /> : displayValue}
       </p>
 
       {change && (

@@ -1,79 +1,102 @@
 import { useState } from "react";
-import { Video, X, CheckCircle2 } from "lucide-react"; // CheckCircle2 আইকন যোগ করা হয়েছে
+import { Video, X, CheckCircle2, Loader2 } from "lucide-react";
+import { useGetClassLessonsQuery } from "@/redux/features/TeacherDashApi/GroupClass/classApi";
+import type {
+  Lesson,
+  LessonStatus,
+} from "@/redux/features/TeacherDashApi/GroupClass/classTypes";
 
-interface Lesson {
-  id: number;
-  title: string;
-  date: string;
-  status: "Completed" | "Live" | "Upcoming";
-  attendant?: number;
+interface LessonsTabProps {
+  courseId: string;
 }
 
-const LESSONS: Lesson[] = [
-  {
-    id: 1,
-    title: "Introduction & Setup",
-    date: "Today, 2026 at 2:00 PM",
-    status: "Completed",
-    attendant: 16,
-  },
-  {
-    id: 2,
-    title: "Core Concepts Deep Dive",
-    date: "Tomorrow, 2026 at 4:00 PM",
-    status: "Live",
-  },
-  {
-    id: 3,
-    title: "Advanced Techniques",
-    date: "Jun 27, 2026 at 2:00 PM",
-    status: "Upcoming",
-  },
-  {
-    id: 4,
-    title: "Project Workshop",
-    date: "Jun 27, 2026 at 2:00 PM",
-    status: "Upcoming",
-  },
-];
-
-function LessonStatusBadge({ status }: { status: "Completed" | "Live" }) {
-  const baseClasses =
+function LessonStatusBadge({ status }: { status: LessonStatus }) {
+  const base =
     "flex items-center gap-1.5 text-[11px] md:text-[12px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap";
-  if (status === "Completed") {
+
+  if (status === "completed") {
     return (
-      <span className={`${baseClasses} text-gray-600 bg-gray-100`}>
+      <span className={`${base} text-gray-600 bg-gray-100`}>
         <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
         Completed
       </span>
     );
   }
-  return (
-    <span className={`${baseClasses} text-emerald-600 bg-emerald-50`}>
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-      Live
-    </span>
-  );
+  if (status === "live") {
+    return (
+      <span className={`${base} text-emerald-600 bg-emerald-50`}>
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+        Live
+      </span>
+    );
+  }
+  return null;
 }
 
-export default function LessonsTab() {
-  // কোন ক্লাসে জয়েন করা হয়েছে তার আইডি সেভ করার জন্য স্টেট
-  const [joinedLessonIds, setJoinedLessonIds] = useState<number[]>([]);
-  // বর্তমানে কোন লেসনটি পপআপে সিলেক্ট করা হয়েছে
-  const [selectedLessonId, setSelectedLessonId] = useState<number | null>(null);
+function formatLessonDate(dateStr: string, timeStr: string): string {
+  try {
+    const date = new Date(dateStr);
+    const today = new Date();
+    const tomorrow = new Date();
+    tomorrow.setDate(today.getDate() + 1);
+
+    const isToday = date.toDateString() === today.toDateString();
+    const isTomorrow = date.toDateString() === tomorrow.toDateString();
+
+    const formatted = date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    const prefix = isToday ? "Today" : isTomorrow ? "Tomorrow" : formatted;
+    return `${prefix} at ${timeStr}`;
+  } catch {
+    return `${dateStr} at ${timeStr}`;
+  }
+}
+
+export default function LessonsTab({ courseId }: LessonsTabProps) {
+  const { data, isLoading, isError } = useGetClassLessonsQuery(courseId);
+  const [joinedLessonIds, setJoinedLessonIds] = useState<string[]>([]);
+  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
 
   const handleJoinConfirm = () => {
     if (selectedLessonId !== null) {
       setJoinedLessonIds((prev) => [...prev, selectedLessonId]);
       setSelectedLessonId(null);
-      // এখানে আপনি চাইলে রিডাইরেক্ট লজিক দিতে পারেন
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-16 text-gray-400">
+        <Loader2 size={24} className="animate-spin mr-2" />
+        <span className="text-sm">Loading lessons...</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-16 text-red-400 text-sm">
+        Failed to load lessons. Please try again.
+      </div>
+    );
+  }
+
+  const lessons: Lesson[] = data?.data ?? [];
 
   return (
     <div className="relative">
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden divide-y divide-gray-100">
-        {LESSONS.map((lesson) => {
+        {lessons.length === 0 && (
+          <div className="text-center py-16 text-gray-400 text-sm italic">
+            No lessons found.
+          </div>
+        )}
+
+        {lessons.map((lesson) => {
           const isJoined = joinedLessonIds.includes(lesson.id);
 
           return (
@@ -87,22 +110,20 @@ export default function LessonsTab() {
                   <p className="text-[14px] md:text-[15px] font-semibold text-gray-900 truncate">
                     {lesson.title}
                   </p>
-                  {lesson.status !== "Upcoming" && (
+                  {lesson.status !== "upcoming" && (
                     <div className="ml-6 sm:ml-12 md:ml-16">
-                      <LessonStatusBadge
-                        status={lesson.status as "Completed" | "Live"}
-                      />
+                      <LessonStatusBadge status={lesson.status} />
                     </div>
                   )}
                 </div>
                 <p className="text-[12px] md:text-[13px] text-gray-400">
-                  {lesson.date}
+                  {formatLessonDate(lesson.date, lesson.time)}
                 </p>
               </div>
 
-              {/* Right Side / Buttons */}
+              {/* Right Side */}
               <div className="shrink-0">
-                {lesson.status === "Completed" && lesson.attendant && (
+                {lesson.status === "completed" && lesson.attendant !== null && (
                   <span className="text-[12px] md:text-[13px] text-gray-400 font-medium">
                     {lesson.attendant}{" "}
                     <span className="hidden sm:inline">attendants</span>
@@ -110,16 +131,14 @@ export default function LessonsTab() {
                   </span>
                 )}
 
-                {lesson.status === "Live" && (
+                {lesson.status === "live" && lesson.joinAvailable && (
                   <>
                     {isJoined ? (
-                      // Joined বাটন (স্টেট চেঞ্জ হওয়ার পর এটি দেখাবে)
                       <button className="flex items-center gap-2 bg-gray-100 text-gray-500 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[13px] md:text-[14px] font-semibold cursor-default border border-gray-200">
                         <CheckCircle2 size={16} className="text-emerald-500" />
                         Joined
                       </button>
                     ) : (
-                      // Join Now বাটন
                       <button
                         onClick={() => setSelectedLessonId(lesson.id)}
                         className="flex items-center gap-2 bg-[#1A3C34] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[13px] md:text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 shadow-sm cursor-pointer"
@@ -131,7 +150,14 @@ export default function LessonsTab() {
                   </>
                 )}
 
-                {lesson.status === "Upcoming" && (
+                {lesson.status === "live" && !lesson.joinAvailable && (
+                  <span className="flex items-center gap-1.5 text-[12px] md:text-[13px] text-emerald-600 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live
+                  </span>
+                )}
+
+                {lesson.status === "upcoming" && (
                   <span className="flex items-center gap-1.5 text-[12px] md:text-[13px] text-purple-600 font-medium">
                     <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
                     Upcoming
@@ -143,7 +169,7 @@ export default function LessonsTab() {
         })}
       </div>
 
-      {/* --- Modal Pop-up --- */}
+      {/* Join Confirmation Modal */}
       {selectedLessonId !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div

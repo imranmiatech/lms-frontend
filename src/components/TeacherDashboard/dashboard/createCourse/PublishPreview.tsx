@@ -1,3 +1,4 @@
+// PublishPreview.tsx
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -11,61 +12,127 @@ import {
   ArrowRight,
   PartyPopper,
 } from "lucide-react";
+import {
+  useAppDispatch,
+  useAppSelector,
+} from "../../../../redux/hooks/redux-hook";
+import { resetCourseForm } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import type { RootState } from "@/redux/store";
 
-const BENEFITS_LEFT = [
-  "8 live sessions per week",
-  "Certificate of completion",
-  "Private Discord community",
-];
-const BENEFITS_RIGHT = [
-  "Portfolio of 4 real projects",
-  "Lifetime access to recordings",
-  "1-on-1 office hours with David",
-];
+// Define the complete shape of the course form state
+interface CourseFormState {
+  title?: string;
+  startDate?: string;
+  time?: string;
+  timeZone?: string;
+  courseDuration?: number;
+  classDuration?: number;
+  language?: string;
+  pricePerStudent?: number;
+  extraInfos?: string[];
+  description?: string;
+  category?: string;
+  image?: string;
+  minStudent?: number;
+  maxStudent?: number;
+  enrollmentDeadline?: string;
+}
+
+// Define the shape of detail row items
+interface DetailRow {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}
 
 const PublishPreview: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
+  const dispatch = useAppDispatch();
 
+  // Properly typed selector
+  const courseForm = useAppSelector(
+    (state: RootState) => state.courseForm as CourseFormState,
+  );
   const [isPublished, setIsPublished] = useState(false);
 
-  const detailRows = [
+  // Format ISO date to readable
+  const formatDate = (iso: string): string => {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  // Safely get extraInfos array
+  const extraInfos: string[] = courseForm.extraInfos || [];
+
+  // Split benefits into two columns
+  const BENEFITS_LEFT: string[] = extraInfos.slice(
+    0,
+    Math.ceil(extraInfos.length / 2),
+  );
+  const BENEFITS_RIGHT: string[] = extraInfos.slice(
+    Math.ceil(extraInfos.length / 2),
+  );
+
+  // Properly typed detail rows array
+  const detailRows: DetailRow[] = [
     {
       icon: (
         <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
       label: "Course title",
-      value: "May 20, 2026",
+      value: courseForm.title || "—",
     },
     {
       icon: (
         <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
       label: "Starts",
-      value: "May 20, 2026, 2:00 pm (EST.)",
+      value: courseForm.startDate
+        ? `${formatDate(courseForm.startDate)}, ${courseForm.time || ""} (${courseForm.timeZone || ""})`
+        : "—",
     },
     {
       icon: (
         <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
       label: "Duration",
-      value: "6 week",
+      value: courseForm.courseDuration
+        ? `${courseForm.courseDuration} week${courseForm.courseDuration > 1 ? "s" : ""}`
+        : "—",
     },
     {
       icon: (
         <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
-      label: "Schedule",
-      value: "Tue & Thu · 6:00 PM – 8:00 PM (EDT)",
+      label: "Class Duration",
+      value: courseForm.classDuration ? `${courseForm.classDuration} min` : "—",
     },
     {
       icon: (
         <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
       label: "Language",
-      value: "English",
+      value: courseForm.language || "—",
     },
   ];
+
+  const handlePublish = (): void => {
+    setIsPublished(true);
+  };
+
+  const handleGoToDashboard = (): void => {
+    dispatch(resetCourseForm());
+    navigate("/teacher/dashboard");
+  };
 
   return (
     <>
@@ -92,15 +159,15 @@ const PublishPreview: React.FC = () => {
               className="text-xl sm:text-2xl font-bold"
               style={{ color: "#0E3128" }}
             >
-              $169
+              ${courseForm.pricePerStudent || 0}
             </p>
             <p className="text-xs text-gray-700 mt-0.5">Per student</p>
           </div>
 
           <div className="flex flex-col gap-3 mb-5">
-            {detailRows.map((row, i) => (
+            {detailRows.map((row: DetailRow, index: number) => (
               <div
-                key={i}
+                key={index}
                 className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-700 shrink-0">
@@ -114,28 +181,30 @@ const PublishPreview: React.FC = () => {
             ))}
           </div>
 
-          <div className="border-t border-gray-100 pt-4 flex flex-col md:grid md:grid-cols-2 gap-x-6 gap-y-2">
-            <div className="flex flex-col gap-2">
-              {BENEFITS_LEFT.map((b, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-gray-900 leading-snug">
-                    {b}
-                  </span>
-                </div>
-              ))}
+          {extraInfos.length > 0 && (
+            <div className="border-t border-gray-100 pt-4 flex flex-col md:grid md:grid-cols-2 gap-x-6 gap-y-2">
+              <div className="flex flex-col gap-2">
+                {BENEFITS_LEFT.map((benefit: string, index: number) => (
+                  <div key={index} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0 mt-0.5" />
+                    <span className="text-xs sm:text-sm text-gray-900 leading-snug">
+                      {benefit}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-col gap-2 mt-2 md:mt-0">
+                {BENEFITS_RIGHT.map((benefit: string, index: number) => (
+                  <div key={index} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0 mt-0.5" />
+                    <span className="text-xs sm:text-sm text-gray-900 leading-snug">
+                      {benefit}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-col gap-2 mt-2 md:mt-0">
-              {BENEFITS_RIGHT.map((b, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-500 shrink-0 mt-0.5" />
-                  <span className="text-xs sm:text-sm text-gray-900 leading-snug">
-                    {b}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -149,7 +218,7 @@ const PublishPreview: React.FC = () => {
           <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Previous
         </button>
         <button
-          onClick={() => setIsPublished(true)}
+          onClick={handlePublish}
           className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
@@ -175,7 +244,7 @@ const PublishPreview: React.FC = () => {
 
             <div className="flex flex-col w-full gap-3">
               <button
-                onClick={() => navigate("/teacher/dashboard")}
+                onClick={handleGoToDashboard}
                 className="w-full cursor-pointer py-3 rounded-xl text-white font-semibold transition-transform active:scale-95"
                 style={{
                   background: "linear-gradient(135deg, #0E3128, #185D4B)",

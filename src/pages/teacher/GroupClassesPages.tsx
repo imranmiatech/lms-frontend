@@ -1,3 +1,4 @@
+// GroupClassesPage.tsx
 import { useState, useEffect, useRef } from "react";
 import {
   Plus,
@@ -9,72 +10,30 @@ import {
   AlignLeft,
   Users,
   Calendar,
-  Clock,
   Upload,
   ChevronRight,
   ChevronLeft,
   CheckCircle2,
   ImageIcon,
+  MoreHorizontal,
+  Pencil,
+  Eye,
+  Trash2,
+  AlertTriangle,
 } from "lucide-react";
-import CourseCard, {
-  type Course,
-} from "../../components/TeacherDashboard/groupClasses/CourseCard";
+import {
+  useGetTutorCoursesQuery,
+  useCreateCourseMutation,
+  useDeleteCourseMutation,
+} from "@/redux/features/TeacherDashApi/Createcourse/courseApi";
+import type {
+  Course,
+  CoursePayload,
+} from "@/redux/features/TeacherDashApi/Createcourse/courseTypes";
+import toast from "react-hot-toast";
 
+// ─── Types ────────────────────────────────────────────────────────────────────
 type CourseStatus = "Active" | "Completed" | "Draft" | "Pending" | "Archived";
-
-interface GroupCourse extends Omit<Course, "status"> {
-  status: CourseStatus;
-}
-
-const INITIAL_COURSES: GroupCourse[] = [
-  {
-    id: 1,
-    title: "Web Development Bootcamp",
-    enrolled: 8,
-    total: 15,
-    nextClass: "May 24, 2:20 pm",
-    price: 206,
-    completion: 65,
-    status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400&h=220&fit=crop",
-    description:
-      "A comprehensive bootcamp covering foundations to advanced React and Node.js backends.",
-    totalEarning: 2630,
-    nextLesson: "3 pm",
-  },
-  {
-    id: 2,
-    title: "Full-Stack Web Development",
-    enrolled: 8,
-    total: 15,
-    nextClass: "May 24, 2:20 pm",
-    price: 206,
-    completion: 40,
-    status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=220&fit=crop",
-    description:
-      "A comprehensive bootcamp covering foundations to advanced React and Node.js backends.",
-    totalEarning: 2630,
-    nextLesson: "3 pm",
-  },
-  {
-    id: 3,
-    title: "Advanced Python Programming",
-    enrolled: 8,
-    total: 15,
-    nextClass: "Completed",
-    price: 206,
-    completion: 100,
-    status: "Completed",
-    image:
-      "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?w=400&h=220&fit=crop",
-    description: "Master modern Python features and best practices.",
-    totalEarning: 2630,
-    nextLesson: "3 pm",
-  },
-];
 
 const STATUS_OPTIONS: (CourseStatus | "All Status")[] = [
   "All Status",
@@ -93,43 +52,276 @@ const DEFAULT_FORM = {
   price: "",
   totalSeats: "",
   nextClass: "",
-  nextLesson: "",
   image: "",
-  status: "Active" as CourseStatus,
 };
 
+// ─── StatusBadge ──────────────────────────────────────────────────────────────
+function StatusBadge({ enrolled, max }: { enrolled: number; max: number }) {
+  const pct = max > 0 ? Math.round((enrolled / max) * 100) : 0;
+  const status = pct >= 100 ? "Full" : pct >= 70 ? "Active" : "Open";
+  const styles: Record<string, string> = {
+    Full: "bg-red-100 text-red-700",
+    Active: "bg-green-100 text-green-700",
+    Open: "bg-blue-100 text-blue-700",
+  };
+  return (
+    <span
+      className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${styles[status]}`}
+    >
+      {status}
+    </span>
+  );
+}
+
+// ─── CourseCard ───────────────────────────────────────────────────────────────
+interface CourseCardProps {
+  course: Course;
+  onEdit: (course: Course) => void;
+  onViewStudents: (course: Course) => void;
+  onDelete: (id: string) => void;
+}
+
+function CourseCard({
+  course,
+  onEdit,
+  onViewStudents,
+  onDelete,
+}: CourseCardProps) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const enrolled = course.enrolledStudentCount ?? 0;
+  const total = course.maxStudent;
+  const pct = total > 0 ? Math.round((enrolled / total) * 100) : 0;
+  const completion = Math.min(pct, 100);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    }
+    if (dropdownOpen)
+      document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [dropdownOpen]);
+
+  return (
+    <div className="relative">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-full">
+        {/* Image */}
+        <div className="relative">
+          {course.image ? (
+            <img
+              src={course.image}
+              alt={course.title}
+              className="w-full h-44 object-cover"
+            />
+          ) : (
+            <div className="w-full h-44 bg-gray-100 flex items-center justify-center">
+              <ImageIcon size={32} className="text-gray-300" />
+            </div>
+          )}
+          <div className="absolute top-3 left-3">
+            <StatusBadge enrolled={enrolled} max={total} />
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1">
+          <h3 className="text-[15px] sm:text-[16px] font-bold text-gray-900 leading-snug">
+            {course.title}
+          </h3>
+
+          {/* Progress */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[11px] text-gray-500">
+                Course Completion
+              </span>
+              {completion === 100 ? (
+                <span className="text-[11px] font-semibold text-green-600">
+                  Completed
+                </span>
+              ) : (
+                <span className="text-[11px] font-semibold text-gray-700">
+                  {completion}%
+                </span>
+              )}
+            </div>
+            <div className="h-1.5 rounded-full bg-gray-100">
+              <div
+                className="h-1.5 rounded-full transition-all"
+                style={{
+                  width: `${completion}%`,
+                  backgroundColor: completion === 100 ? "#22c55e" : "#f97316",
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Meta */}
+          <div className="space-y-1.5 text-[12px] sm:text-[13px]">
+            <div className="flex items-center justify-between text-gray-500">
+              <span className="flex items-center gap-2">
+                <Calendar size={13} /> Next class
+              </span>
+              <span className="font-semibold text-gray-800">
+                {course.startDate
+                  ? new Date(course.startDate).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })
+                  : "—"}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-gray-500">
+              <span className="flex items-center gap-2">
+                <DollarSign size={13} /> Price
+              </span>
+              <span className="font-semibold text-gray-800">
+                ${course.pricePerStudent}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-gray-500">
+              <span className="flex items-center gap-2">
+                <Users size={13} /> Enrolled
+              </span>
+              <span className="font-semibold text-gray-800">
+                {enrolled}/{total} students
+              </span>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center gap-2 mt-auto pt-1">
+            <button className="flex-1 bg-[#1A3C34] text-white py-2 rounded-xl text-[13px] font-semibold hover:bg-[#14302a] transition-colors cursor-pointer">
+              Manage Course
+            </button>
+
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setDropdownOpen((prev) => !prev)}
+                className="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-colors cursor-pointer"
+              >
+                <MoreHorizontal size={16} />
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute right-0 bottom-full mb-2 w-44 bg-white border border-gray-100 rounded-xl shadow-lg py-1 z-50 animate-in fade-in slide-in-from-bottom-2">
+                  <button
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      onEdit(course);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+                  >
+                    <Pencil size={14} className="text-gray-400" /> Edit Course
+                  </button>
+                  <button
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      onViewStudents(course);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
+                  >
+                    <Eye size={14} className="text-gray-400" /> View Students
+                  </button>
+                  <div className="my-1 border-t border-gray-100" />
+                  <button
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      setShowDeleteConfirm(true);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={14} className="text-red-400" /> Delete Course
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* DELETE CONFIRMATION */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+            onClick={() => setShowDeleteConfirm(false)}
+          />
+          <div className="relative bg-white w-full max-w-[340px] rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-200">
+            <div className="w-14 h-14 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mb-4">
+              <AlertTriangle size={28} />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">Delete Course?</h3>
+            <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold">"{course.title}"</span>? This
+              action cannot be undone.
+            </p>
+            <div className="flex gap-3 mt-6 w-full">
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-semibold text-[13px] hover:bg-gray-50 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  onDelete(course.id);
+                  setShowDeleteConfirm(false);
+                }}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-[13px] hover:bg-red-700 transition-colors cursor-pointer shadow-lg shadow-red-200"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function GroupClassesPage() {
-  const [courses, setCourses] = useState<GroupCourse[]>(INITIAL_COURSES);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CourseStatus | "All Status">(
     "All Status",
   );
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [form, setForm] = useState(DEFAULT_FORM);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (isModalOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-  }, [isModalOpen]);
+  const { data, isLoading } = useGetTutorCoursesQuery();
+  const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
+  const [deleteCourse] = useDeleteCourseMutation();
 
-  const filtered = courses.filter((c) => {
+  const courses = data?.data ?? [];
+
+  // FIXED: Added type annotation for the 'c' parameter
+  const filtered = courses.filter((c: Course) => {
     const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All Status" || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    // Status filter logic - you can add status-based filtering here if needed
+    return matchesSearch;
   });
 
-  const handleStatusSelect = (status: CourseStatus | "All Status") => {
-    setStatusFilter(status);
-    setIsDropdownOpen(false);
-  };
+  useEffect(() => {
+    document.body.style.overflow = isModalOpen ? "hidden" : "unset";
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isModalOpen]);
 
   const handleOpenModal = () => {
     setForm(DEFAULT_FORM);
@@ -151,54 +343,56 @@ export default function GroupClassesPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  // ✅ ফাইল থেকে base64 image বানানো
   const handleImageFile = (file: File) => {
     if (!file.type.startsWith("image/")) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = (e) =>
       setForm((prev) => ({ ...prev, image: e.target?.result as string }));
-    };
     reader.readAsDataURL(file);
   };
 
-  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleImageFile(file);
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteCourse(id).unwrap();
+      toast.success("Course deleted successfully");
+    } catch {
+      toast.error("Failed to delete course");
+    }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) handleImageFile(file);
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => setIsDragging(false);
-
-  const handleSubmit = () => {
-    const newCourse: GroupCourse = {
-      id: Date.now(),
+  const handleSubmit = async () => {
+    const payload: CoursePayload = {
       title: form.title || "Untitled Course",
+      category: "Programming",
       description: form.description,
-      price: parseFloat(form.price) || 0,
-      total: parseInt(form.totalSeats) || 0,
-      enrolled: 0,
-      completion: 0,
-      nextClass: form.nextClass || "TBD",
-      nextLesson: form.nextLesson || "TBD",
-      totalEarning: 0,
-      status: form.status,
-      image:
-        form.image ||
-        "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?w=400&h=220&fit=crop",
+      extraInfos: [],
+      topics: [],
+      requirement: "",
+      image: form.image || "",
+      curriculums: [],
+      startDate: form.nextClass
+        ? new Date(form.nextClass).toISOString()
+        : new Date().toISOString(),
+      time: "14:00",
+      timeZone: "UTC-5 (EST)",
+      classDuration: 60,
+      language: "English",
+      courseDuration: 8,
+      pricePerStudent: parseFloat(form.price) || 0,
+      minStudent: 1,
+      maxStudent: parseInt(form.totalSeats) || 20,
+      enrollmentDeadline: new Date(
+        Date.now() + 7 * 24 * 60 * 60 * 1000,
+      ).toISOString(),
     };
-    setCourses((prev) => [newCourse, ...prev]);
-    handleCloseModal();
+
+    try {
+      await createCourse(payload).unwrap();
+      toast.success("Course created successfully!");
+      handleCloseModal();
+    } catch {
+      toast.error("Failed to create course. Please try again.");
+    }
   };
 
   const isStep1Valid =
@@ -228,7 +422,7 @@ export default function GroupClassesPage() {
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-8">
         <div className="w-full sm:flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2 sm:p-2.5 shadow-sm flex items-center">
-          <div className="flex-1 flex items-center gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
+          <div className="flex-1 flex items-center gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl">
             <Search size={18} className="text-gray-400 shrink-0" />
             <input
               type="text"
@@ -239,71 +433,77 @@ export default function GroupClassesPage() {
             />
           </div>
         </div>
-        <div className="bg-white border border-gray-200 rounded-xl px-4 py-2 sm:p-2.5 shadow-sm flex items-center w-fit">
-          <div className="relative">
-            <button
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 sm:py-2.5 text-[12px] sm:text-[14px] text-gray-700 min-w-[120px] sm:min-w-[140px] justify-between hover:bg-gray-50 transition-colors cursor-pointer"
-            >
-              {statusFilter}
-              <ChevronDown
-                size={16}
-                className={`text-gray-400 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
+        <div className="relative">
+          <button
+            onClick={() => setIsStatusDropdownOpen(!isStatusDropdownOpen)}
+            className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2.5 sm:py-3 text-[12px] sm:text-[14px] text-gray-700 min-w-[140px] justify-between hover:bg-gray-50 transition-colors cursor-pointer shadow-sm"
+          >
+            {statusFilter}
+            <ChevronDown
+              size={16}
+              className={`text-gray-400 transition-transform duration-200 ${isStatusDropdownOpen ? "rotate-180" : ""}`}
+            />
+          </button>
+          {isStatusDropdownOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setIsStatusDropdownOpen(false)}
               />
-            </button>
-            {isDropdownOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setIsDropdownOpen(false)}
-                />
-                <div className="absolute top-full left-0 sm:right-0 mt-2 w-full lg:w-[180px] bg-white border border-gray-200 rounded-xl shadow-xl z-20 py-1.5 overflow-hidden">
-                  {STATUS_OPTIONS.map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => handleStatusSelect(opt)}
-                      className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors cursor-pointer ${
-                        statusFilter === opt
-                          ? "bg-orange-50 text-orange-600 font-bold"
-                          : "text-gray-700 hover:bg-gray-50"
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+              <div className="absolute top-full right-0 mt-2 w-[160px] bg-white border border-gray-200 rounded-xl shadow-xl z-20 py-1.5 overflow-hidden">
+                {STATUS_OPTIONS.map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => {
+                      setStatusFilter(opt as CourseStatus | "All Status");
+                      setIsStatusDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2.5 text-[13px] transition-colors cursor-pointer ${statusFilter === opt ? "bg-orange-50 text-orange-600 font-bold" : "text-gray-700 hover:bg-gray-50"}`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Course Grid */}
-      <div className="grid grid-cols-1 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-3 gap-5 sm:gap-6">
-        {filtered.map((course) => (
-          <div key={course.id} className="w-full flex justify-center">
-            <div className="w-full max-w-[500px] min-[900px]:max-w-full">
-              <CourseCard course={course as Course} />
-            </div>
-          </div>
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="text-center py-20 text-gray-400 text-sm">
+          Loading courses...
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-3 gap-5 sm:gap-6">
+          {filtered.map((course: Course) => (
+            <CourseCard
+              key={course.id}
+              course={course}
+              onDelete={handleDelete}
+              onEdit={(c: Course) => console.log("Edit:", c.title)}
+              onViewStudents={(c: Course) =>
+                console.log("View students:", c.title)
+              }
+            />
+          ))}
+        </div>
+      )}
 
-      {filtered.length === 0 && (
+      {!isLoading && filtered.length === 0 && (
         <div className="text-center py-20 text-gray-500 text-sm italic">
           No courses found matching your criteria.
         </div>
       )}
 
-      {/* ===== CREATE COURSE MODAL ===== */}
+      {/* CREATE COURSE MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300"
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             onClick={handleCloseModal}
           />
-
-          <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
+          <div className="relative bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 shrink-0">
               <div>
@@ -333,29 +533,19 @@ export default function GroupClassesPage() {
                     <div key={label} className="flex items-center gap-2 flex-1">
                       <div className="flex items-center gap-2 flex-1">
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 transition-all ${
-                            isDone
-                              ? "bg-[#1A3C34] text-white"
-                              : isActive
-                                ? "bg-[#1A3C34] text-white ring-4 ring-[#1A3C34]/20"
-                                : "bg-gray-100 text-gray-400"
-                          }`}
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 transition-all ${isDone ? "bg-[#1A3C34] text-white" : isActive ? "bg-[#1A3C34] text-white ring-4 ring-[#1A3C34]/20" : "bg-gray-100 text-gray-400"}`}
                         >
                           {isDone ? <CheckCircle2 size={14} /> : stepNum}
                         </div>
                         <span
-                          className={`text-[12px] font-medium whitespace-nowrap ${
-                            isActive ? "text-gray-900" : "text-gray-400"
-                          }`}
+                          className={`text-[12px] font-medium whitespace-nowrap ${isActive ? "text-gray-900" : "text-gray-400"}`}
                         >
                           {label}
                         </span>
                       </div>
                       {i < STEP_LABELS.length - 1 && (
                         <div
-                          className={`h-[1.5px] flex-1 mx-1 rounded-full transition-all ${
-                            step > stepNum ? "bg-[#1A3C34]" : "bg-gray-200"
-                          }`}
+                          className={`h-[1.5px] flex-1 mx-1 rounded-full transition-all ${step > stepNum ? "bg-[#1A3C34]" : "bg-gray-200"}`}
                         />
                       )}
                     </div>
@@ -366,7 +556,6 @@ export default function GroupClassesPage() {
 
             {/* Modal Body */}
             <div className="overflow-y-auto flex-1 px-6 py-5">
-              {/* ── STEP 1: Course Info ── */}
               {step === 1 && (
                 <div className="space-y-4">
                   <div className="space-y-1.5">
@@ -383,7 +572,6 @@ export default function GroupClassesPage() {
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/10 transition-all text-sm"
                     />
                   </div>
-
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <AlignLeft size={15} className="text-gray-400" />{" "}
@@ -398,16 +586,12 @@ export default function GroupClassesPage() {
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/10 transition-all text-sm resize-none"
                     />
                   </div>
-
-                  {/* ✅ Image Upload Section */}
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <ImageIcon size={15} className="text-gray-400" /> Cover
                       Image
                     </label>
-
                     {form.image ? (
-                      /* Image Preview */
                       <div className="relative rounded-xl overflow-hidden border border-gray-200 group">
                         <img
                           src={form.image}
@@ -434,20 +618,23 @@ export default function GroupClassesPage() {
                         </div>
                       </div>
                     ) : (
-                      /* Drag & Drop Upload Zone */
                       <div
                         onClick={() => fileInputRef.current?.click()}
-                        onDrop={handleDrop}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        className={`w-full h-36 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
-                          isDragging
-                            ? "border-[#1A3C34] bg-[#1A3C34]/5"
-                            : "border-gray-200 hover:border-[#1A3C34]/50 hover:bg-gray-50"
-                        }`}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDragging(false);
+                          const f = e.dataTransfer.files?.[0];
+                          if (f) handleImageFile(f);
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setIsDragging(true);
+                        }}
+                        onDragLeave={() => setIsDragging(false)}
+                        className={`w-full h-36 rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${isDragging ? "border-[#1A3C34] bg-[#1A3C34]/5" : "border-gray-200 hover:border-[#1A3C34]/50 hover:bg-gray-50"}`}
                       >
                         <div
-                          className={`p-2.5 rounded-full transition-colors ${isDragging ? "bg-[#1A3C34]/10" : "bg-gray-100"}`}
+                          className={`p-2.5 rounded-full ${isDragging ? "bg-[#1A3C34]/10" : "bg-gray-100"}`}
                         >
                           <Upload
                             size={20}
@@ -466,40 +653,20 @@ export default function GroupClassesPage() {
                         </div>
                       </div>
                     )}
-
-                    {/* Hidden file input */}
                     <input
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
                       className="hidden"
-                      onChange={handleFileInput}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleImageFile(f);
+                      }}
                     />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-gray-700">
-                      Status
-                    </label>
-                    <select
-                      name="status"
-                      value={form.status}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/10 transition-all text-sm bg-white cursor-pointer"
-                    >
-                      {(["Active", "Draft", "Pending"] as CourseStatus[]).map(
-                        (s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ),
-                      )}
-                    </select>
                   </div>
                 </div>
               )}
 
-              {/* ── STEP 2: Schedule & Seats ── */}
               {step === 2 && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -534,7 +701,6 @@ export default function GroupClassesPage() {
                       />
                     </div>
                   </div>
-
                   <div className="space-y-1.5">
                     <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <Calendar size={15} className="text-gray-400" /> Next
@@ -549,25 +715,9 @@ export default function GroupClassesPage() {
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/10 transition-all text-sm"
                     />
                   </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                      <Clock size={15} className="text-gray-400" /> Next Lesson
-                      Time
-                    </label>
-                    <input
-                      type="text"
-                      name="nextLesson"
-                      value={form.nextLesson}
-                      onChange={handleChange}
-                      placeholder="e.g. 3 pm"
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 outline-none focus:border-[#1A3C34] focus:ring-2 focus:ring-[#1A3C34]/10 transition-all text-sm"
-                    />
-                  </div>
                 </div>
               )}
 
-              {/* ── STEP 3: Preview ── */}
               {step === 3 && (
                 <div className="space-y-4">
                   <p className="text-sm text-gray-500">
@@ -586,64 +736,12 @@ export default function GroupClassesPage() {
                       </div>
                     )}
                     <div className="p-4 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-[15px] font-bold text-gray-900 leading-tight">
-                          {form.title || "Untitled Course"}
-                        </h3>
-                        <span
-                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
-                            form.status === "Active"
-                              ? "bg-green-100 text-green-700"
-                              : form.status === "Draft"
-                                ? "bg-gray-100 text-gray-600"
-                                : "bg-yellow-100 text-yellow-700"
-                          }`}
-                        >
-                          {form.status}
-                        </span>
-                      </div>
+                      <h3 className="text-[15px] font-bold text-gray-900 leading-tight">
+                        {form.title || "Untitled Course"}
+                      </h3>
                       <p className="text-[13px] text-gray-500 leading-relaxed line-clamp-2">
                         {form.description || "No description provided."}
                       </p>
-                      <div className="grid grid-cols-2 gap-2 pt-1">
-                        {[
-                          {
-                            icon: <DollarSign size={13} />,
-                            label: "Price",
-                            value: form.price ? `$${form.price}` : "—",
-                          },
-                          {
-                            icon: <Users size={13} />,
-                            label: "Seats",
-                            value: form.totalSeats || "—",
-                          },
-                          {
-                            icon: <Calendar size={13} />,
-                            label: "Next Class",
-                            value: form.nextClass || "TBD",
-                          },
-                          {
-                            icon: <Clock size={13} />,
-                            label: "Next Lesson",
-                            value: form.nextLesson || "TBD",
-                          },
-                        ].map(({ icon, label, value }) => (
-                          <div
-                            key={label}
-                            className="bg-gray-50 rounded-xl px-3 py-2.5 flex items-center gap-2"
-                          >
-                            <span className="text-gray-400">{icon}</span>
-                            <div>
-                              <p className="text-[10px] text-gray-400">
-                                {label}
-                              </p>
-                              <p className="text-[12px] font-semibold text-gray-800 truncate">
-                                {value}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -667,7 +765,6 @@ export default function GroupClassesPage() {
                   Cancel
                 </button>
               )}
-
               {step < 3 ? (
                 <button
                   onClick={() => setStep((s) => s + 1)}
@@ -679,9 +776,11 @@ export default function GroupClassesPage() {
               ) : (
                 <button
                   onClick={handleSubmit}
-                  className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1A3C34] text-white font-semibold hover:bg-[#14302a] shadow-lg shadow-[#1A3C34]/20 transition-all active:scale-[0.98] text-sm cursor-pointer"
+                  disabled={isCreating}
+                  className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1A3C34] text-white font-semibold hover:bg-[#14302a] shadow-lg shadow-[#1A3C34]/20 transition-all active:scale-[0.98] text-sm cursor-pointer disabled:opacity-60"
                 >
-                  <CheckCircle2 size={16} /> Publish Course
+                  <CheckCircle2 size={16} />
+                  {isCreating ? "Publishing..." : "Publish Course"}
                 </button>
               )}
             </div>

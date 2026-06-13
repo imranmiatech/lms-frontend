@@ -1,7 +1,8 @@
-// src/redux/store.ts
-import { configureStore } from "@reduxjs/toolkit";
-import { baseApi } from "./hooks/baseApi";
+// redux/store.ts
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import { baseApi } from "../redux/hooks/baseApi";
 import authReducer from "@/redux/features/auth/authSlice";
+import courseFormReducer from "../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 
 import {
   persistReducer,
@@ -15,20 +16,29 @@ import {
 } from "redux-persist";
 import storage from "redux-persist/lib/storage";
 
-// Persist config for authentication
-const persistConfig = {
+const authPersistConfig = {
   key: "auth",
   storage,
   whitelist: ["token", "user"],
 };
 
-const persistedReducer = persistReducer(persistConfig, authReducer);
+const courseFormPersistConfig = {
+  key: "courseForm",
+  storage,
+};
+
+const persistedAuth = persistReducer(authPersistConfig, authReducer);
+const persistedCourseForm = persistReducer(courseFormPersistConfig, courseFormReducer);
+
+// Create a root reducer with proper typing
+const rootReducer = combineReducers({
+  [baseApi.reducerPath]: baseApi.reducer,
+  auth: persistedAuth,
+  courseForm: persistedCourseForm,
+});
 
 export const store = configureStore({
-  reducer: {
-    [baseApi.reducerPath]: baseApi.reducer,
-    auth: persistedReducer,
-  },
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
@@ -39,5 +49,9 @@ export const store = configureStore({
 
 export const persistor = persistStore(store);
 
+// Export proper types
 export type AppRootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
+
+// Export RootState as an alias
+export type RootState = AppRootState;

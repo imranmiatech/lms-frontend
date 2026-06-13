@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import { motion, Variants } from "framer-motion";
+import { Loader2 } from "lucide-react";
+import { useGetClassMetaQuery } from "../../../redux/features/TeacherDashApi/GroupClass/classApi";
 
 interface CourseStatsCardsProps {
-  enrolledStudents: number;
-  totalEarning: number;
-  nextLesson: string;
+  courseId: string;
 }
 
-// ১. সংখ্যা অ্যানিমেশনের জন্য একটি ছোট কম্পোনেন্ট
 function AnimatedNumber({
   value,
   prefix = "",
@@ -19,8 +18,8 @@ function AnimatedNumber({
 
   useEffect(() => {
     let start = 0;
-    const duration = 1000; // ১ সেকেন্ডের মধ্যে অ্যানিমেশন শেষ হবে
-    const increment = value / (duration / 16); // ১৬মি.সে. পর পর কতটুকু বাড়বে
+    const duration = 1000;
+    const increment = value / (duration / 16);
 
     const timer = setInterval(() => {
       start += increment;
@@ -43,18 +42,25 @@ function AnimatedNumber({
   );
 }
 
-export default function CourseStatsCards({
-  enrolledStudents,
-  totalEarning,
-  nextLesson,
-}: CourseStatsCardsProps) {
-  // কন্টেইনার এবং আইটেম ভেরিয়েন্ট (অ্যানিমেশনের জন্য)
+function formatNextLessonDate(dateStr: string | undefined): string {
+  if (!dateStr) return "—";
+  try {
+    const date = new Date(dateStr);
+    const today = new Date();
+    const isToday = date.toDateString() === today.toDateString();
+    if (isToday) return "Today";
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  } catch {
+    return "—";
+  }
+}
+
+export default function CourseStatsCards({ courseId }: CourseStatsCardsProps) {
+  const { data, isLoading } = useGetClassMetaQuery(courseId);
+
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.1 },
-    },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
   };
 
   const itemVariants: Variants = {
@@ -65,6 +71,27 @@ export default function CourseStatsCards({
       transition: { duration: 0.4, ease: "easeOut" },
     },
   };
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[1, 2, 3].map((i) => (
+          <div
+            key={i}
+            className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm flex items-center justify-center h-24"
+          >
+            <Loader2 size={20} className="animate-spin text-gray-300" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const stats = data?.data;
+  const enrolledStudents = stats?.enrolledStudents ?? 0;
+  const totalEarning = stats?.totalEarning ?? 0;
+  const nextLessonDate = formatNextLessonDate(stats?.nextLesson?.date);
+  const nextLessonTitle = stats?.nextLesson?.title ?? "";
 
   return (
     <motion.div
@@ -119,13 +146,15 @@ export default function CourseStatsCards({
         <p className="text-[12px] sm:text-[13px] text-gray-500 mb-1 sm:mb-2 font-medium">
           Next Lesson
         </p>
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2 flex-wrap">
           <p className="text-[24px] sm:text-[28px] md:text-[32px] font-medium text-gray-900">
-            {nextLesson}
+            {nextLessonDate}
           </p>
-          <span className="text-[11px] sm:text-[13px] text-gray-400 font-medium">
-            /Today
-          </span>
+          {nextLessonTitle && (
+            <span className="text-[11px] sm:text-[13px] text-gray-400 font-medium truncate max-w-[140px]">
+              {nextLessonTitle}
+            </span>
+          )}
         </div>
       </motion.div>
     </motion.div>

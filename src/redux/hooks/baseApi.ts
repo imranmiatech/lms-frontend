@@ -1,4 +1,11 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+// @/redux/hooks/baseApi.ts
+import {
+  createApi,
+  fetchBaseQuery,
+  BaseQueryFn,
+  FetchArgs,
+  FetchBaseQueryError
+} from "@reduxjs/toolkit/query/react";
 import Cookies from "js-cookie";
 
 const baseURL = import.meta.env.VITE_API_ENDPOINT;
@@ -9,26 +16,33 @@ if (!baseURL) {
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: baseURL,
-  credentials: "include", // Changed from "omit" to "include"
+  credentials: "include",
   prepareHeaders: (headers) => {
     const token = Cookies.get("token");
     if (token) {
-      headers.set("Authorization", `${token}`);
+      headers.set("Authorization", token.startsWith("Bearer ") ? token : `Bearer ${token}`);
     }
     headers.set("Content-Type", "application/json");
     return headers;
   },
 });
 
-const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
-  args,
-  api,
-  extraOptions
-) => {
+/**
+ * Specifically typed Base Query Function
+ * Args: string (URL) or FetchArgs (Object)
+ * Result: unknown (The successful data)
+ * Error: FetchBaseQueryError (The RTK Query standard error type)
+ */
+const baseQueryWithErrorHandler: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
   try {
     const result = await rawBaseQuery(args, api, extraOptions);
 
-    if (result.error?.status === 401) {
+    // Properly check for 401 Unauthorized errors
+    if (result.error && result.error.status === 401) {
       Cookies.remove("token");
       if (typeof window !== "undefined") {
         window.location.href = "/login";
@@ -36,12 +50,20 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
     }
 
     return result;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("API Error:", error);
+
+    // Type checking the error instead of using 'any'
+    let errorMessage = "Failed to fetch";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+
+    // Return must match the FetchBaseQueryError structure
     return {
       error: {
-        status: "FETCH_ERROR",
-        error: "Failed to fetch",
+        status: "FETCH_ERROR" as const,
+        error: errorMessage,
       },
     };
   }
@@ -50,6 +72,6 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User"],
+  tagTypes: ["User", "Course", "Dashboard"],
   endpoints: () => ({}),
 });

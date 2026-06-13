@@ -1,4 +1,6 @@
-import { useState } from "react";
+// components/StudentTable.tsx
+
+import { useState, useCallback } from "react";
 import {
   Search,
   ChevronDown,
@@ -7,140 +9,167 @@ import {
   Trash2,
   AlertCircle,
   CheckCircle,
+  Loader2,
 } from "lucide-react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
+import {
+  useGetStudentsQuery,
+  useDeleteStudentMutation,
+} from "../../../redux/features/TeacherDashApi/Students/studentApi";
+import type {
+  StudentListItem,
+  GetStudentsParams,
+} from "../../../redux/features/TeacherDashApi/Students/studentTypes";
 
-export interface Student {
-  id: number;
-  name: string;
-  email: string;
-  avatar: string;
-  courses: number;
-  lesson: string;
-  joined: string;
-  activeCourses: ("Group" | "Private")[];
-}
-
-const INITIAL_STUDENTS: Student[] = [
-  {
-    id: 1,
-    name: "Albert Flores",
-    email: "georgia.young@example.com",
-    avatar: "https://i.pravatar.cc/40?img=11",
-    courses: 2,
-    lesson: "24 completed",
-    joined: "May 20, 2026",
-    activeCourses: ["Group", "Private"],
-  },
-  {
-    id: 2,
-    name: "Jacob Jones",
-    email: "nathan.roberts@example.com",
-    avatar: "https://i.pravatar.cc/40?img=12",
-    courses: 2,
-    lesson: "8 completed",
-    joined: "Jun 1, 2026",
-    activeCourses: ["Group"],
-  },
-  {
-    id: 3,
-    name: "Floyd Miles",
-    email: "debra.holt@example.com",
-    avatar: "https://i.pravatar.cc/40?img=5",
-    courses: 1,
-    lesson: "12 completed",
-    joined: "Jan 19, 2026",
-    activeCourses: ["Private"],
-  },
-  {
-    id: 4,
-    name: "Robert Fox",
-    email: "sara.cruz@example.com",
-    avatar: "https://i.pravatar.cc/40?img=15",
-    courses: 3,
-    lesson: "6 completed",
-    joined: "Jan 19, 2026",
-    activeCourses: ["Group"],
-  },
-  {
-    id: 5,
-    name: "Darlene Robertson",
-    email: "michelle.rivera@example.com",
-    avatar: "https://i.pravatar.cc/40?img=9",
-    courses: 2,
-    lesson: "7 completed",
-    joined: "Jan 24, 2026",
-    activeCourses: ["Private"],
-  },
-  {
-    id: 6,
-    name: "Leslie Alexander",
-    email: "alma.lawson@example.com",
-    avatar: "https://i.pravatar.cc/40?img=47",
-    courses: 1,
-    lesson: "2 completed",
-    joined: "Jan 24, 2026",
-    activeCourses: ["Private"],
-  },
-  {
-    id: 7,
-    name: "Savannah Nguyen",
-    email: "michael.mitc@example.com",
-    avatar: "https://i.pravatar.cc/40?img=23",
-    courses: 1,
-    lesson: "12 completed",
-    joined: "Jan 19, 2026",
-    activeCourses: ["Group"],
-  },
-];
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const BADGE_STYLE: Record<string, string> = {
-  Group: "bg-blue-50 text-blue-600",
-  Private: "bg-orange-50 text-orange-500",
+  group: "bg-blue-50 text-blue-600",
+  private: "bg-orange-50 text-orange-500",
 };
 
-// --- Sub-components ---
-function CourseBadge({ type }: { type: "Group" | "Private" }) {
+function formatDate(isoString: string): string {
+  return new Date(isoString).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function CourseBadge({ type }: { type: string }) {
+  const label = type.charAt(0).toUpperCase() + type.slice(1);
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] md:text-[12px] font-medium px-1.5 md:px-2 py-0.5 rounded-full w-fit ${BADGE_STYLE[type]}`}
+      className={`inline-flex items-center gap-1 text-[10px] md:text-[12px] font-medium px-1.5 md:px-2 py-0.5 rounded-full w-fit ${BADGE_STYLE[type] ?? "bg-gray-100 text-gray-600"}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current" />
-      {type}
+      {label}
     </span>
   );
 }
 
-// --- Main Student Table Component ---
-export default function StudentTable() {
-  const [students, setStudents] = useState<Student[]>(INITIAL_STUDENTS);
-  const [search, setSearch] = useState("");
+function StudentAvatar({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl: string | null;
+}) {
+  if (imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt={name}
+        className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover shrink-0"
+      />
+    );
+  }
+  return (
+    <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+      <span className="text-[10px] md:text-[11px] font-bold text-gray-500">
+        {getInitials(name)}
+      </span>
+    </div>
+  );
+}
 
-  // Modal States
-  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+// ─── Modal variants ───────────────────────────────────────────────────────────
+
+const modalVariants: Variants = {
+  hidden: { scale: 0.9, opacity: 0 },
+  visible: { scale: 1, opacity: 1, transition: { duration: 0.3 } },
+  exit: { scale: 0.9, opacity: 0, transition: { duration: 0.2 } },
+};
+
+// ─── TYPE filter options ──────────────────────────────────────────────────────
+
+const FILTER_OPTIONS: { label: string; value: GetStudentsParams["type"] }[] = [
+  { label: "All courses", value: "all" },
+  { label: "Group", value: "group" },
+  { label: "Private", value: "private" },
+];
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+export default function StudentTable() {
+  // ── Query state ──
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [type, setType] = useState<GetStudentsParams["type"]>("all");
+  const [page, setPage] = useState(1);
+  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
+
+  // ── Modal state ──
+  const [studentToDelete, setStudentToDelete] =
+    useState<StudentListItem | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const filtered = students.filter((s) =>
-    s.name.toLowerCase().includes(search.toLowerCase()),
+  // ── Debounce search ──
+  const [searchTimer, setSearchTimer] = useState<ReturnType<
+    typeof setTimeout
+  > | null>(null);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearch(value);
+      if (searchTimer) clearTimeout(searchTimer);
+      const timer = setTimeout(() => {
+        setDebouncedSearch(value);
+        setPage(1);
+      }, 400);
+      setSearchTimer(timer);
+    },
+    [searchTimer],
   );
 
-  const handleDeleteClick = (student: Student) => {
+  // ── RTK Query hooks ──
+  const { data, isLoading, isFetching, isError } = useGetStudentsQuery({
+    page,
+    limit: 10,
+    type,
+    search: debouncedSearch || undefined,
+  });
+
+  const [deleteStudent, { isLoading: isDeleting }] = useDeleteStudentMutation();
+
+  const students = data?.data ?? [];
+  const meta = data?.meta;
+
+  // ── Handlers ──
+  const handleDeleteClick = (student: StudentListItem) => {
     setStudentToDelete(student);
   };
 
-  const confirmDelete = () => {
-    if (studentToDelete) {
-      setStudents(students.filter((s) => s.id !== studentToDelete.id));
+  const confirmDelete = async () => {
+    if (!studentToDelete) return;
+    try {
+      await deleteStudent(studentToDelete.studentId).unwrap();
       setStudentToDelete(null);
       setShowSuccess(true);
+    } catch (err) {
+      console.error("Delete failed:", err);
+      setStudentToDelete(null);
     }
   };
 
-  const modalVariants: Variants = {
-    hidden: { scale: 0.9, opacity: 0 },
-    visible: { scale: 1, opacity: 1, transition: { duration: 0.3 } },
-    exit: { scale: 0.9, opacity: 0, transition: { duration: 0.2 } },
+  const handleTypeSelect = (value: GetStudentsParams["type"]) => {
+    setType(value);
+    setPage(1);
+    setShowFilterDropdown(false);
   };
+
+  // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div className="bg-[#F9FAFB] min-h-full relative">
@@ -156,6 +185,7 @@ export default function StudentTable() {
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-4 md:mb-6">
+        {/* Search */}
         <div className="w-full sm:flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center">
           <div className="flex-1 flex items-center gap-2 md:gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
             <Search size={16} className="text-gray-400 shrink-0" />
@@ -163,19 +193,53 @@ export default function StudentTable() {
               type="text"
               placeholder="Search by student name"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="flex-1 text-[12px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
             />
+            {isFetching && (
+              <Loader2
+                size={14}
+                className="text-gray-400 animate-spin shrink-0"
+              />
+            )}
           </div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center w-fit">
-          <div className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors group">
-            All courses{" "}
+
+        {/* Filter dropdown */}
+        <div className="relative bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center w-fit">
+          <button
+            onClick={() => setShowFilterDropdown((prev) => !prev)}
+            className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors group"
+          >
+            {FILTER_OPTIONS.find((o) => o.value === type)?.label ??
+              "All courses"}
             <ChevronDown
               size={14}
-              className="text-gray-500 group-hover:translate-y-0.5 transition-transform"
+              className={`text-gray-500 transition-transform ${showFilterDropdown ? "rotate-180" : ""}`}
             />
-          </div>
+          </button>
+          <AnimatePresence>
+            {showFilterDropdown && (
+              <motion.ul
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg z-10 py-1 min-w-[140px]"
+              >
+                {FILTER_OPTIONS.map((opt) => (
+                  <li key={opt.value}>
+                    <button
+                      onClick={() => handleTypeSelect(opt.value)}
+                      className={`w-full text-left px-4 py-2 text-[13px] hover:bg-gray-50 transition-colors ${type === opt.value ? "text-blue-600 font-semibold" : "text-gray-700"}`}
+                    >
+                      {opt.label}
+                    </button>
+                  </li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
@@ -203,73 +267,173 @@ export default function StudentTable() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {filtered.map((s) => (
-                <tr key={s.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-3 md:px-5 py-3 md:py-4">
-                    <div className="flex items-center gap-2 md:gap-3">
-                      <img
-                        src={s.avatar}
-                        alt={s.name}
-                        className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-[12px] md:text-[14px] font-semibold text-gray-900 truncate">
-                          {s.name}
-                        </div>
-                        <div className="text-[10px] md:text-[12px] text-gray-500 truncate">
-                          {s.email}
+              {/* Loading skeleton */}
+              {isLoading &&
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="px-3 md:px-5 py-3 md:py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-gray-200" />
+                        <div className="space-y-1.5">
+                          <div className="h-3 w-28 bg-gray-200 rounded" />
+                          <div className="h-2.5 w-36 bg-gray-100 rounded" />
                         </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                    {s.courses}
-                  </td>
-                  <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                    {s.lesson}
-                  </td>
-                  <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                    {s.joined}
-                  </td>
-                  <td className="px-3 md:px-5 py-3 md:py-4">
-                    <div className="flex flex-col gap-1">
-                      {s.activeCourses.map((ac) => (
-                        <CourseBadge key={ac} type={ac} />
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-3 md:px-5 py-3 md:py-4">
-                    <div className="flex items-center gap-1 md:gap-2">
-                      <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer">
-                        <Eye size={17} />
-                      </button>
-                      <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer">
-                        <MessageSquare size={17} />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteClick(s)}
-                        className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
-                      >
-                        <Trash2 size={17} />
-                      </button>
-                    </div>
+                    </td>
+                    {Array.from({ length: 4 }).map((_, j) => (
+                      <td key={j} className="px-3 md:px-5 py-3 md:py-4">
+                        <div className="h-3 w-16 bg-gray-200 rounded" />
+                      </td>
+                    ))}
+                    <td className="px-3 md:px-5 py-3 md:py-4">
+                      <div className="h-3 w-20 bg-gray-100 rounded" />
+                    </td>
+                  </tr>
+                ))}
+
+              {/* Error state */}
+              {isError && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="text-center py-14 text-[13px] text-red-400"
+                  >
+                    Failed to load students. Please try again.
                   </td>
                 </tr>
-              ))}
+              )}
+
+              {/* Empty state */}
+              {!isLoading && !isError && students.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="text-center py-14 text-[13px] text-gray-400"
+                  >
+                    No students found.
+                  </td>
+                </tr>
+              )}
+
+              {/* Data rows */}
+              {!isLoading &&
+                students.map(
+                  (
+                    s: StudentListItem, // Fixed: Added StudentListItem type
+                  ) => (
+                    <tr
+                      key={s.studentId}
+                      className="hover:bg-gray-50 transition-colors"
+                    >
+                      {/* Name & email */}
+                      <td className="px-3 md:px-5 py-3 md:py-4">
+                        <div className="flex items-center gap-2 md:gap-3">
+                          <StudentAvatar
+                            name={s.studentName}
+                            imageUrl={s.studentImage}
+                          />
+                          <div className="min-w-0">
+                            <div className="text-[12px] md:text-[14px] font-semibold text-gray-900 truncate">
+                              {s.studentName}
+                            </div>
+                            <div className="text-[10px] md:text-[12px] text-gray-500 truncate">
+                              {s.studentEmail}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* Courses */}
+                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                        {s.courses}
+                      </td>
+
+                      {/* Lesson completed */}
+                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                        {s.lessonCompleted} completed
+                      </td>
+
+                      {/* Joined */}
+                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                        {formatDate(s.joined)}
+                      </td>
+
+                      {/* Active courses badges */}
+                      <td className="px-3 md:px-5 py-3 md:py-4">
+                        <div className="flex flex-col gap-1">
+                          {s.activeCourses.map(
+                            (
+                              ac: string, // Fixed: Added string type
+                            ) => (
+                              <CourseBadge key={ac} type={ac} />
+                            ),
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-3 md:px-5 py-3 md:py-4">
+                        <div className="flex items-center gap-1 md:gap-2">
+                          <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors">
+                            <Eye size={17} />
+                          </button>
+                          <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors">
+                            <MessageSquare size={17} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(s)}
+                            className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ),
+                )}
             </tbody>
           </table>
         </div>
       </div>
 
+      {/* Pagination */}
+      {meta && meta.totalPages > 1 && (
+        <div className="flex items-center justify-between px-1 pb-2">
+          <p className="text-[12px] text-gray-500">
+            Showing {meta.from}–{meta.to} of {meta.total} students
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              disabled={!meta.hasPreviousPage}
+              onClick={() => setPage((p) => p - 1)}
+              className="px-3 py-1.5 text-[12px] rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Previous
+            </button>
+            <span className="text-[12px] text-gray-500">
+              {meta.page} / {meta.totalPages}
+            </span>
+            <button
+              disabled={!meta.hasNextPage}
+              onClick={() => setPage((p) => p + 1)}
+              className="px-3 py-1.5 text-[12px] rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirmation Modal ── */}
       <AnimatePresence>
         {studentToDelete && (
-          <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setStudentToDelete(null)}
+              onClick={() => !isDeleting && setStudentToDelete(null)}
             />
             <motion.div
               variants={modalVariants}
@@ -287,22 +451,31 @@ export default function StudentTable() {
               <p className="text-gray-500 text-[14px] mb-6 px-4">
                 Are you sure you want to remove{" "}
                 <span className="font-bold text-gray-900">
-                  "{studentToDelete.name}"
+                  "{studentToDelete.studentName}"
                 </span>
                 ? This action cannot be undone.
               </p>
               <div className="flex gap-3">
                 <button
+                  disabled={isDeleting}
                   onClick={() => setStudentToDelete(null)}
-                  className="flex-1 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-bold cursor-pointer hover:bg-gray-100 transition-all"
+                  className="flex-1 py-2.5 bg-gray-50 text-gray-700 rounded-xl font-bold cursor-pointer hover:bg-gray-100 transition-all disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
+                  disabled={isDeleting}
                   onClick={confirmDelete}
-                  className="flex-1 py-2.5 bg-red-500 text-white rounded-xl font-bold cursor-pointer hover:bg-red-600 transition-all shadow-lg shadow-red-200"
+                  className="flex-1 py-2.5 bg-red-500 text-white rounded-xl font-bold cursor-pointer hover:bg-red-600 transition-all shadow-lg shadow-red-200 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  Yes, Delete
+                  {isDeleting ? (
+                    <>
+                      <Loader2 size={15} className="animate-spin" />
+                      Deleting…
+                    </>
+                  ) : (
+                    "Yes, Delete"
+                  )}
                 </button>
               </div>
             </motion.div>
@@ -310,6 +483,7 @@ export default function StudentTable() {
         )}
       </AnimatePresence>
 
+      {/* ── Success Modal ── */}
       <AnimatePresence>
         {showSuccess && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">

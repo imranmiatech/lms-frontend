@@ -1,15 +1,16 @@
+// components/TeacherDashboard/dashboard/RecentActivityItem.tsx
+
+import type { RecentActivity } from "@/redux/features/TeacherDashApi/Dashboard/dashboardTypes";
+
 interface RecentActivityItemProps {
-  id?: string;
-  title: string;
-  subtitle: string;
-  time: string;
+  activity: RecentActivity;
 }
 
 export default function RecentActivityItem({
-  title,
-  subtitle,
-  time,
+  activity,
 }: RecentActivityItemProps) {
+  const { title, subtitle, time } = activity;
+
   return (
     <div
       className="
