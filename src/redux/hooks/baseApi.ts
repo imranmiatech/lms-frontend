@@ -2,9 +2,6 @@
 import {
   createApi,
   fetchBaseQuery,
-  BaseQueryFn,
-  FetchArgs,
-  FetchBaseQueryError
 } from "@reduxjs/toolkit/query/react";
 import Cookies from "js-cookie";
 
@@ -20,24 +17,18 @@ const rawBaseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     const token = Cookies.get("token");
     if (token) {
-      headers.set("Authorization", token.startsWith("Bearer ") ? token : `Bearer ${token}`);
+      headers.set("Authorization", `Bearer ${token}`);
     }
     headers.set("Content-Type", "application/json");
     return headers;
   },
 });
 
-/**
- * Specifically typed Base Query Function
- * Args: string (URL) or FetchArgs (Object)
- * Result: unknown (The successful data)
- * Error: FetchBaseQueryError (The RTK Query standard error type)
- */
-const baseQueryWithErrorHandler: BaseQueryFn<
-  string | FetchArgs,
-  unknown,
-  FetchBaseQueryError
-> = async (args, api, extraOptions) => {
+const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
+  args,
+  api,
+  extraOptions,
+) => {
   try {
     const result = await rawBaseQuery(args, api, extraOptions);
 
@@ -72,6 +63,6 @@ const baseQueryWithErrorHandler: BaseQueryFn<
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User", "Course", "Dashboard"],
+  tagTypes: ["User", "Course", "Enrollment", "Contact", "Tutors", "Calendar",],
   endpoints: () => ({}),
 });
