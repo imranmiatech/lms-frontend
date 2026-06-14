@@ -14,6 +14,7 @@ export const useChatSocket = () => {
   const activeConversationId = useAppSelector(
     (state) => state.chat.activeConversationId
   );
+  const currentUser = useAppSelector((state) => state.auth.user);
 
   useEffect(() => {
     if (!socket || !isConnected) return;
@@ -31,10 +32,20 @@ export const useChatSocket = () => {
           "getMessages",
           { conversationId: message.conversationId },
           (draft) => {
-            // Avoid adding duplicate messages
-            const alreadyExists = draft.messages.some((m) => m.id === message.id);
-            if (!alreadyExists) {
-              draft.messages.push(message);
+            // Check for an optimistic message that matches this real message
+            const optimisticIndex = draft.messages.findIndex(
+              (m) => m.id.startsWith("optimistic-") && m.content === message.content
+            );
+            
+            if (optimisticIndex !== -1) {
+              // Replace optimistic message with the real one from server
+              draft.messages[optimisticIndex] = message;
+            } else {
+              // Standard duplicate check
+              const alreadyExists = draft.messages.some((m) => m.id === message.id);
+              if (!alreadyExists) {
+                draft.messages.push(message);
+              }
             }
           }
         )
@@ -122,6 +133,41 @@ export const useChatSocket = () => {
       console.warn("[Socket] Cannot send message: not connected");
       return;
     }
+
+    // --- Optimistic Update ---
+    if (currentUser) {
+      const tempId = `optimistic-${Date.now()}`;
+      const optimisticMessage: Message = {
+        id: tempId,
+        conversationId,
+        senderId: currentUser.id,
+        content,
+        messageType: "TEXT",
+        fileUrl: null,
+        isEdited: false,
+        isDeleted: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        sender: {
+          id: currentUser.id,
+          fullName: currentUser.name || "You",
+          email: currentUser.email,
+          role: currentUser.role as "STUDENT" | "TUTOR" | "ADMIN",
+        },
+      };
+      
+      dispatch(
+        chatApi.util.updateQueryData(
+          "getMessages",
+          { conversationId },
+          (draft) => {
+            draft.messages.push(optimisticMessage);
+          }
+        )
+      );
+    }
+    // -------------------------
+
     // Docs: socket.emit('sendMessage', { conversationId, content, messageType, fileUrl })
     socket.emit("sendMessage", {
       conversationId,
