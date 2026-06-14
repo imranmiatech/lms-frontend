@@ -58,7 +58,7 @@ export default function ChatSidebar({ className = "" }: ChatSidebarProps) {
           conversations.map((conv) => {
             // Find the other participant (not the current user)
             const otherParticipant = conv.participants.find(
-              (p) => p.userId !== currentUser?.id
+              (p) => p.userId !== currentUser?.id && p.user?.email !== currentUser?.email
             );
 
             const displayName =

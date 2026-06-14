@@ -11,7 +11,12 @@ interface ChatBubbleProps {
 
 export default function ChatBubble({ message, isRead }: ChatBubbleProps) {
   const currentUser = useAppSelector((state) => state.auth.user);
-  const isMine = message.senderId === currentUser?.id;
+  
+  // Robust check: Compare senderId, sender object id, or email (fallback)
+  const isMine = 
+    message.senderId === currentUser?.id || 
+    message.sender?.id === currentUser?.id || 
+    message.sender?.email === currentUser?.email;
 
   return (
     <div className={`flex flex-col mb-4 ${isMine ? "items-end" : "items-start"}`}>
