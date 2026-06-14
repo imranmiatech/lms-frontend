@@ -39,6 +39,11 @@ export const useChatSocket = () => {
           }
         )
       );
+      
+      // Force RTK Query to refetch messages if this is the first message 
+      // (because updateQueryData silently fails if cache doesn't exist yet)
+      dispatch(chatApi.util.invalidateTags([{ type: "Message", id: `LIST-${message.conversationId}` }]));
+
       // Refresh sidebar: last message preview + unread count
       dispatch(chatApi.util.invalidateTags(["Conversation"]));
     };
