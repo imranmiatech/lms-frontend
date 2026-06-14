@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Send, Paperclip, LayoutGrid, ArrowLeft, MessageSquare } from "lucide-react";
+import { Send, Paperclip, ArrowLeft, MessageSquare } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks/redux-hook";
 import { setActiveConversationId } from "../../redux/features/chat/chatSlice";
 import {
@@ -96,7 +96,7 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
 
   // Find the other participant to show their info in the header
   const otherParticipant = conversation?.participants.find(
-    (p) => p.userId !== currentUser?.id
+    (p) => p.userId !== currentUser?.id && p.user?.email !== currentUser?.email
   );
 
   // Determine if our messages are read by checking the other participant's lastReadAt
