@@ -50,6 +50,7 @@ import TeacherProfileSetup from "@/pages/TeacherProfileSetup/TeacherProfileSetup
 
 // ✅ NEW: Student Details Page (replaces the old placeholder)
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
+import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
 
 const router = createBrowserRouter([
   {
@@ -128,7 +129,7 @@ const router = createBrowserRouter([
       },
 
       // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
-      { path: "calendar", element: <CalendarPage /> },
+      { path: "calendar", element: <CalendarView></CalendarView> },
 
       // ✅ Students Routes
       { path: "students", element: <StudentsPage /> },

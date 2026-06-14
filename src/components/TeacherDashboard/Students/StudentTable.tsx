@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   Search,
   ChevronDown,
@@ -139,6 +140,7 @@ function SkeletonRow() {
 
 export default function StudentTable() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   // Query params state
   const [search, setSearch] = useState<string>("");
