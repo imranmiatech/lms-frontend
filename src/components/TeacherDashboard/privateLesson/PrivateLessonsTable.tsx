@@ -88,13 +88,16 @@ export default function PrivateLessonsTable() {
   // ── RTK Query ──
   const { data, isLoading, isFetching, isError } = useGetPrivateLessonsQuery({
     page,
-    limit: 10,
+    limit: 5,
     status,
     search: debouncedSearch.trim() || undefined,
   });
 
   const lessons: PrivateLesson[] = data?.data ?? [];
   const meta = data?.meta;
+
+  // pagination দেখাবে শুধু যখন total data 5 এর বেশি (অর্থাৎ একাধিক page আছে)
+  const showPagination = meta && meta.totalPages > 1;
 
   // ── Handlers ──
   const handleStatusSelect = (
@@ -336,8 +339,8 @@ export default function PrivateLessonsTable() {
         </table>
       </div>
 
-      {/* ── Pagination ── */}
-      {meta && meta.totalPages > 1 && (
+      {/* ── Pagination (শুধু তখনই দেখাবে যখন total data 5 এর বেশি) ── */}
+      {showPagination && (
         <div className="flex items-center justify-between px-1 pb-2">
           <p className="text-[12px] text-gray-500">
             Showing {meta.from}–{meta.to} of {meta.total} lessons

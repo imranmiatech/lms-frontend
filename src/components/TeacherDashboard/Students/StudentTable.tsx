@@ -1,5 +1,6 @@
-import { useState, useCallback, useRef } from "react";
+// pages/StudentTable.tsx
 
+import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import {
@@ -18,13 +19,13 @@ import {
   useGetStudentsQuery,
   useDeleteStudentMutation,
 } from "../../../redux/features/TeacherDashApi/Students/studentApi";
-
 import { useCreateConversationMutation } from "../../../redux/features/chat/chatApi";
 import { setActiveConversationId } from "../../../redux/features/chat/chatSlice";
 import type {
   StudentListItem,
   GetStudentsParams,
 } from "../../../redux/features/TeacherDashApi/Students/studentTypes";
+import StudentDetailDrawer from "./StudentDetailDrawer"; // ← new import
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -150,10 +151,12 @@ export default function StudentTable() {
   const [page, setPage] = useState<number>(1);
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
 
-  // Modal state
+  // Modal / drawer state
   const [studentToDelete, setStudentToDelete] =
     useState<StudentListItem | null>(null);
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
+  const [selectedStudent, setSelectedStudent] = // ← NEW
+    useState<StudentListItem | null>(null);
 
   // Debounce timer ref
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -183,18 +186,17 @@ export default function StudentTable() {
   const meta = data?.meta;
 
   // ── Handlers ──
+
   const handleChatClick = async (studentId: string) => {
     try {
-      // API call to create or get existing conversation
       const conversation = await createConversation(studentId).unwrap();
-      // Set as active chat in Redux
       dispatch(setActiveConversationId(conversation.id));
-      // Navigate to chat page
       navigate("/teacher/message");
     } catch (err) {
       console.error("Failed to open chat:", err);
     }
   };
+
   const handleDeleteClick = (student: StudentListItem) => {
     setStudentToDelete(student);
   };
@@ -233,7 +235,6 @@ export default function StudentTable() {
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-4 md:mb-6">
-        {/* Search input */}
         <div className="w-full sm:flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center">
           <div className="flex-1 flex items-center gap-2 md:gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
             <Search size={16} className="text-gray-400 shrink-0" />
@@ -253,7 +254,6 @@ export default function StudentTable() {
           </div>
         </div>
 
-        {/* Filter dropdown */}
         <div className="relative bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center w-fit">
           <button
             onClick={() => setShowFilterDropdown((prev) => !prev)}
@@ -323,13 +323,11 @@ export default function StudentTable() {
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-              {/* Loading skeleton */}
               {isLoading &&
                 Array.from({ length: 5 }).map((_, i) => (
                   <SkeletonRow key={i} />
                 ))}
 
-              {/* Error */}
               {isError && !isLoading && (
                 <tr>
                   <td
@@ -341,7 +339,6 @@ export default function StudentTable() {
                 </tr>
               )}
 
-              {/* Empty */}
               {!isLoading && !isError && students.length === 0 && (
                 <tr>
                   <td
@@ -353,7 +350,6 @@ export default function StudentTable() {
                 </tr>
               )}
 
-              {/* Data rows */}
               {!isLoading &&
                 !isError &&
                 students.map((s: StudentListItem) => (
@@ -379,22 +375,18 @@ export default function StudentTable() {
                       </div>
                     </td>
 
-                    {/* Courses count */}
                     <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
                       {s.courses}
                     </td>
 
-                    {/* Lessons completed */}
                     <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
                       {s.lessonCompleted} completed
                     </td>
 
-                    {/* Joined date */}
                     <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
                       {formatDate(s.joined)}
                     </td>
 
-                    {/* Active course badges */}
                     <td className="px-3 md:px-5 py-3 md:py-4">
                       <div className="flex flex-col gap-1">
                         {s.activeCourses.map((ac: string) => (
@@ -406,9 +398,15 @@ export default function StudentTable() {
                     {/* Actions */}
                     <td className="px-3 md:px-5 py-3 md:py-4">
                       <div className="flex items-center gap-1 md:gap-2">
-                        <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors">
+                        {/* ── Eye button → open drawer ── */}
+                        <button
+                          onClick={() => setSelectedStudent(s)}
+                          className="text-gray-400 hover:text-[#0E3128] p-1 cursor-pointer transition-colors"
+                          title="View student details"
+                        >
                           <Eye size={17} />
                         </button>
+
                         <button
                           onClick={() => handleChatClick(s.studentId)}
                           disabled={isCreatingChat}
@@ -421,6 +419,7 @@ export default function StudentTable() {
                             <MessageSquare size={17} />
                           )}
                         </button>
+
                         <button
                           onClick={() => handleDeleteClick(s)}
                           className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
@@ -436,7 +435,7 @@ export default function StudentTable() {
         </div>
       </div>
 
-      {/* Pagination — only shown when more than 1 page */}
+      {/* Pagination */}
       {meta && meta.totalPages > 1 && (
         <div className="flex items-center justify-between px-1 pb-2">
           <p className="text-[12px] text-gray-500">
@@ -463,6 +462,14 @@ export default function StudentTable() {
           </div>
         </div>
       )}
+
+      {/* ── Student Detail Drawer ── */}
+      <StudentDetailDrawer
+        student={selectedStudent}
+        onClose={() => setSelectedStudent(null)}
+        onChat={handleChatClick}
+        isCreatingChat={isCreatingChat}
+      />
 
       {/* ── Delete confirmation modal ── */}
       <AnimatePresence>
@@ -558,7 +565,7 @@ export default function StudentTable() {
               </p>
               <button
                 onClick={() => setShowSuccess(false)}
-                className="w-full py-3 bg-[#1A3C34] text-white rounded-xl font-bold cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
+                className="w-full py-3 bg-[#0E3128] text-white rounded-xl font-bold cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
               >
                 Done
               </button>
