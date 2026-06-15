@@ -6,17 +6,19 @@ import NextLessonCard from "./components/NextLessonCard";
 import TodaysSchedule from "./components/TodaysSchedule";
 import LearningProgress from "./components/LearningProgress";
 import RecentActivity from "./components/RecentActivity";
+import { useGetStudentDashboardOverviewQuery } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
 
 export default function StudentDashboardPage() {
-  // Mock data - in a real app, this would come from an API/Redux
-  const user = {
-    name: "Turjo",
-  };
+  const { data: overviewData, isLoading } =
+    useGetStudentDashboardOverviewQuery();
 
   return (
     <div className="w-full pb-5">
       {/* 1. Top Banner */}
-      <WelcomeBanner name={user.name} />
+      <WelcomeBanner
+        name={overviewData?.data?.welcome?.name || "Student"}
+        message={overviewData?.data?.welcome?.message}
+      />
 
       {/* 2. Stats Row */}
       <StatCards />
