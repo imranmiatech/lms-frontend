@@ -4,15 +4,10 @@ import {
   fetchBaseQuery,
 } from "@reduxjs/toolkit/query/react";
 import Cookies from "js-cookie";
-
-const baseURL = import.meta.env.VITE_API_ENDPOINT;
-
-if (!baseURL) {
-  throw new Error("VITE_API_ENDPOINT is not defined in environment variables");
-}
+import { API_BASE_URL, getApiConnectionErrorMessage } from "./apiConfig";
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: baseURL,
+  baseUrl: API_BASE_URL,
   credentials: "include",
   prepareHeaders: (headers) => {
     const token = Cookies.get("token");
@@ -32,11 +27,20 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   try {
     const result = await rawBaseQuery(args, api, extraOptions);
 
+    if (result.error?.status === "FETCH_ERROR") {
+      return {
+        error: {
+          ...result.error,
+          error: getApiConnectionErrorMessage(),
+        },
+      };
+    }
+
     // Properly check for 401 Unauthorized errors and 404 Profile not found errors
     if (result.error) {
       const isUnauthorized = result.error.status === 401;
-      const isProfileNotFound = 
-        result.error.status === 404 && 
+      const isProfileNotFound =
+        result.error.status === 404 &&
         (result.error.data as any)?.message === "Profile not found";
 
       if (isUnauthorized || isProfileNotFound) {
@@ -70,6 +74,18 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User", "Course", "Enrollment", "Contact", "Tutors", "Calendar", "Settings"],
+  tagTypes: [
+    "User",
+    "Course",
+    "Enrollment",
+    "Contact",
+    "Tutors",
+    "Calendar",
+    "Settings",
+    "Dashboard",
+    "Conversation",
+    "Message",
+    "Notifications",
+  ],
   endpoints: () => ({}),
 });
