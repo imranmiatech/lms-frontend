@@ -1,26 +1,31 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { FileText, BookOpen, Clock } from "lucide-react";
 
+import { useGetStudentDashboardOverviewQuery } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
+
 export default function StatCards() {
+  const { data: overviewData, isLoading } = useGetStudentDashboardOverviewQuery();
+  const cards = overviewData?.data?.cards;
+
   const stats = [
     {
       title: "Total Lesson",
-      value: "24",
-      subtitle: "/3 months",
+      value: isLoading ? "..." : cards?.totalLessons?.toString() || "0",
+      subtitle: "",
       icon: <FileText size={20} className="text-blue-500" />,
       iconBg: "bg-blue-100",
     },
     {
       title: "Active Courses",
-      value: "3",
-      subtitle: "", // No subtitle in design
+      value: isLoading ? "..." : cards?.activeCourses?.toString() || "0",
+      subtitle: "",
       icon: <BookOpen size={20} className="text-purple-500" />,
       iconBg: "bg-purple-100",
     },
     {
       title: "Learned",
-      value: "36h",
-      subtitle: "/Last 8 week",
+      value: isLoading ? "..." : `${cards?.learnedHours || 0}h`,
+      subtitle: "",
       icon: <Clock size={20} className="text-green-600" />,
       iconBg: "bg-green-100",
     },

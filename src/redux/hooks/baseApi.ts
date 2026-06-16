@@ -32,11 +32,18 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   try {
     const result = await rawBaseQuery(args, api, extraOptions);
 
-    // Properly check for 401 Unauthorized errors
-    if (result.error && result.error.status === 401) {
-      Cookies.remove("token");
-      if (typeof window !== "undefined") {
-        window.location.href = "/login";
+    // Properly check for 401 Unauthorized errors and 404 Profile not found errors
+    if (result.error) {
+      const isUnauthorized = result.error.status === 401;
+      const isProfileNotFound = 
+        result.error.status === 404 && 
+        (result.error.data as any)?.message === "Profile not found";
+
+      if (isUnauthorized || isProfileNotFound) {
+        Cookies.remove("token");
+        if (typeof window !== "undefined") {
+          window.location.href = "/login";
+        }
       }
     }
 
@@ -63,6 +70,6 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
 export const baseApi = createApi({
   reducerPath: "baseApi",
   baseQuery: baseQueryWithErrorHandler,
-  tagTypes: ["User", "Course", "Enrollment", "Contact", "Tutors", "Calendar",],
+  tagTypes: ["User", "Course", "Enrollment", "Contact", "Tutors", "Calendar", "Settings"],
   endpoints: () => ({}),
 });

@@ -1,5 +1,40 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
 
 export default function ProfileInformation() {
+  const { data: profileData, isLoading: isFetching } = useGetMyProfileQuery();
+  const [updateProfile, { isLoading: isUpdating }] = useUpdateMyProfileMutation();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    if (profileData?.user) {
+      setName(profileData.user.fullName || "");
+      setEmail(profileData.user.email || "");
+    }
+  }, [profileData]);
+
+  const handleSave = async () => {
+    try {
+      await updateProfile({ fullName: name }).unwrap();
+      toast.success("Profile updated successfully.");
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.error || "Failed to update profile.");
+    }
+  };
+
+  if (isFetching) {
+    return (
+      <div className="bg-white rounded-[20px] border border-gray-100 p-6 sm:p-8">
+        <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#111827] mb-6 sm:mb-8">
+          Profile Information
+        </h2>
+        <div className="text-gray-500">Loading profile...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white rounded-[20px] border border-gray-100 p-6 sm:p-8">
       <h2 className="text-[20px] sm:text-[22px] font-semibold text-[#111827] mb-6 sm:mb-8">
@@ -8,9 +43,9 @@ export default function ProfileInformation() {
 
       {/* Photo Upload Section */}
       <div className="flex items-center gap-5 sm:gap-6 mb-8">
-        <div className="w-[80px] h-[80px] rounded-xl overflow-hidden shrink-0">
+        <div className="w-[80px] h-[80px] rounded-xl overflow-hidden shrink-0 bg-gray-100">
           <img
-            src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"
+            src={profileData?.avatarUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"}
             alt="Profile"
             className="w-full h-full object-cover"
           />
@@ -33,7 +68,8 @@ export default function ProfileInformation() {
           </label>
           <input
             type="text"
-            defaultValue="Sofia Martin"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             className="w-full px-4 py-2.5 sm:py-3 border border-gray-200 rounded-lg text-[14px] sm:text-[15px] text-[#111827] focus:outline-none focus:border-gray-300 transition-colors"
           />
         </div>
@@ -43,14 +79,19 @@ export default function ProfileInformation() {
           </label>
           <input
             type="email"
-            defaultValue="sofia@gmail.com"
-            className="w-full px-4 py-2.5 sm:py-3 border border-gray-200 rounded-lg text-[14px] sm:text-[15px] text-[#111827] focus:outline-none focus:border-gray-300 transition-colors"
+            value={email}
+            disabled
+            className="w-full px-4 py-2.5 sm:py-3 border border-gray-200 rounded-lg text-[14px] sm:text-[15px] text-[#6B7280] bg-gray-50 focus:outline-none focus:border-gray-300 transition-colors cursor-not-allowed"
           />
         </div>
       </div>
 
-      <button className="px-5 sm:px-6 py-2.5 sm:py-3 bg-[#0E3128] hover:bg-[#0a241d] text-white text-[14px] sm:text-[15px] font-medium rounded-lg transition-colors">
-        Save changes
+      <button 
+        onClick={handleSave}
+        disabled={isUpdating}
+        className="px-5 sm:px-6 py-2.5 sm:py-3 bg-[#0E3128] hover:bg-[#0a241d] text-white text-[14px] sm:text-[15px] font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {isUpdating ? "Saving..." : "Save changes"}
       </button>
     </div>
   );
