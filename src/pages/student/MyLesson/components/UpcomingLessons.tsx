@@ -3,71 +3,42 @@ import LessonCard from "../../components/LessonCard";
 import { Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import JoinLessonModal from "../../components/JoinLessonModal";
+import { StudentLesson } from "@/redux/features/studentDashboard/lessons/lessonApi";
 
-export default function UpcomingLessons() {
-  type Lesson = {
-    image: string;
-    title: string;
-    mentor: string;
-    badgeType: "Private" | "Group";
-    date: string;
-    duration: string;
-    active: boolean;
-  };
+interface UpcomingLessonsProps {
+  lessons: StudentLesson[];
+  isLoading: boolean;
+}
 
-  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+export default function UpcomingLessons({ lessons, isLoading }: UpcomingLessonsProps) {
+  const [selectedLesson, setSelectedLesson] = useState<StudentLesson | null>(null);
 
-  const lessons = [
-    {
-      image:
-        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
-      title: "JavaScript Advanced Concepts",
-      mentor: "David Chen",
-      badgeType: "Private" as const,
-      date: "Today, 3:00 pm",
-      duration: "60 min",
-      active: true,
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
-      title: "JavaScript Advanced Concepts",
-      mentor: "David Chen",
-      badgeType: "Private" as const,
-      date: "Today, 4:00 pm",
-      duration: "60 min",
-      active: false,
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
-      title: "JavaScript Advanced Concepts",
-      mentor: "David Chen",
-      badgeType: "Group" as const,
-      date: "Today, 4:00 pm",
-      duration: "60 min",
-      active: false,
-    },
-  ];
+  if (isLoading) {
+    return <div className="text-gray-500 p-4">Loading upcoming lessons...</div>;
+  }
+
+  if (!lessons || lessons.length === 0) {
+    return <div className="text-gray-500 p-4 bg-gray-50 rounded-xl text-center border border-gray-100 mt-4">No upcoming lessons found.</div>;
+  }
 
   return (
     <>
       <div className="flex flex-col gap-4">
-        {lessons.map((lesson, i) => (
+        {lessons.map((lesson) => (
           <LessonCard
-            key={i}
-            image={lesson.image}
-            title={lesson.title}
-            mentor={lesson.mentor}
-            badgeType={lesson.badgeType}
+            key={lesson.id}
+            image={lesson.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop"}
+            title={lesson.title || lesson.courseTitle}
+            mentor={lesson.tutor.name}
+            badgeType={lesson.lessonType}
             status="Upcoming"
-            date={lesson.date}
-            duration={lesson.duration}
+            date={`${lesson.dateLabel}, ${lesson.timeLabel.split(" - ")[0]}`}
+            duration={`${lesson.durationMinutes} min`}
             actionButton={
               <Button
                 onClick={() => setSelectedLesson(lesson)}
                 className={`w-full sm:w-auto text-white rounded-xl px-6 py-5 flex items-center gap-2 shadow-sm font-medium transition-colors ${
-                  lesson.active
+                  lesson.joinAvailable
                     ? "bg-[#0E3128] hover:bg-[#0a231c]"
                     : "bg-[#6B837A] hover:bg-[#586c64]"
                 }`}
@@ -83,7 +54,7 @@ export default function UpcomingLessons() {
       <JoinLessonModal
         open={!!selectedLesson}
         onOpenChange={(open) => !open && setSelectedLesson(null)}
-        lesson={selectedLesson}
+        lesson={selectedLesson as any} // You might need to adjust JoinLessonModal props type later
       />
     </>
   );

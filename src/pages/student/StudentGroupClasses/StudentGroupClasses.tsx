@@ -1,54 +1,49 @@
 import GroupClassCard, { GroupClassData } from "./components/GroupClassCard";
+import { useGetStudentGroupClassesQuery } from "@/redux/features/studentDashboard/groupClasses/groupClassesApi";
 
 export default function StudentGroupClasses() {
-  const groupClasses: GroupClassData[] = [
-    {
-      image:
-        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
-      title: "JavaScript Advanced Concepts",
-      instructor: "David Chen",
-      studentsCount: 12,
-      nextSessionDate: "Today, 3:00 pm",
-      nextSessionDuration: "60 min",
-      progressPercent: 60,
-      completedSessions: 13,
-      totalSessions: 20,
-      upcomingSessions: [
-        { title: "Session 14", date: "Tomorrow, 3:00 pm" },
-        { title: "Session 15", date: "May 22, 3:00 pm" },
-        { title: "Session 16", date: "May 23, 3:00 pm" },
-      ],
-      resources: [
-        { name: "Course Syllabus.pdf", url: "#" },
-        { name: "Week 1-5 Materials.zip", url: "#" },
-        { name: "Code Examples.zip", url: "#" },
-        { name: "Final Project Guide.pdf", url: "#" },
-      ],
-    },
-    {
-      image:
-        "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=500&h=300&fit=crop",
-      title: "Jazz Piano Fundamentals",
-      instructor: "Michael Brown",
-      studentsCount: 6,
-      nextSessionDate: "Today, 3:00 pm",
-      nextSessionDuration: "60 min",
-      progressPercent: 40,
-      completedSessions: 4,
-      totalSessions: 10,
-      upcomingSessions: [
-        { title: "Session 14", date: "Tomorrow, 3:00 pm" },
-        { title: "Session 14", date: "May 22, 3:00 pm" },
-        { title: "Session 14", date: "May 23, 3:00 pm" },
-      ],
-      resources: [
-        { name: "Course Syllabus.pdf", url: "#" },
-        { name: "Week 1-5 Materials.zip", url: "#" },
-        { name: "Code Examples.zip", url: "#" },
-        { name: "Final Project Guide.pdf", url: "#" },
-      ],
-    },
-  ];
+  const { data: response, isLoading } = useGetStudentGroupClassesQuery();
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-full flex flex-col">
+        <div className="mb-8">
+          <h1 className="text-[28px] font-semibold text-[#111827] mb-2">
+            Group Classes
+          </h1>
+          <p className="text-[15px] text-[#6B7280]">
+            Track your enrolled group courses and upcoming sessions
+          </p>
+        </div>
+        <div className="text-gray-500 p-4">Loading group classes...</div>
+      </div>
+    );
+  }
+
+  const groupClasses: GroupClassData[] =
+    response?.data?.map((course) => {
+      const nextSession = course.upcomingSessions?.[0];
+      return {
+        image: course.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+        title: course.title,
+        instructor: course.tutor.name,
+        studentsCount: course.studentCount,
+        nextSessionDate: nextSession ? `${nextSession.dateLabel}, ${nextSession.time}` : "No upcoming session",
+        nextSessionDuration: course.durationLabel,
+        progressPercent: course.progress.percentage,
+        completedSessions: course.progress.completedSessions,
+        totalSessions: course.progress.totalSessions,
+        upcomingSessions: course.upcomingSessions.map((session) => ({
+          title: session.title,
+          date: `${session.dateLabel}, ${session.time}`,
+        })),
+        resources: course.resources.map((resource) => ({
+          name: resource.name,
+          url: resource.url,
+        })),
+        joinAvailable: nextSession?.joinAvailable || false,
+      };
+    }) || [];
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -64,9 +59,15 @@ export default function StudentGroupClasses() {
 
       {/* Cards List */}
       <div className="flex flex-col gap-2">
-        {groupClasses.map((course, index) => (
-          <GroupClassCard key={index} data={course} />
-        ))}
+        {groupClasses.length === 0 ? (
+          <div className="text-gray-500 p-4 bg-gray-50 rounded-xl text-center border border-gray-100">
+            No group classes found.
+          </div>
+        ) : (
+          groupClasses.map((course, index) => (
+            <GroupClassCard key={index} data={course} />
+          ))
+        )}
       </div>
     </div>
   );

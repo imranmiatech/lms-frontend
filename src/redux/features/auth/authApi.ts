@@ -6,6 +6,52 @@ import {
   RegisterResponse,
 } from "@/redux/types/auth.type";
 
+export interface UserProfile {
+  id: string;
+  userId: string;
+  avatarUrl: string | null;
+  user: {
+    id: string;
+    email: string;
+    fullName: string;
+    role: string;
+  };
+}
+
+export interface UpdateProfileRequest {
+  fullName?: string;
+  country?: string;
+  city?: string;
+  avatarUrl?: string;
+  bio?: string;
+  yearOfExperience?: number;
+  pricePerHour?: number;
+  languageExpertise?: string;
+  aboutMe?: string;
+  teachingCategory?: string;
+  teachingSkills?: string[];
+  sessionDuration?: number;
+  videoUrl?: string;
+  education?: {
+    institution: string;
+    country: string;
+    city: string;
+    degree: string;
+    passingYear: number;
+  }[];
+  availability?: {
+    dayOfWeek: string;
+    startTime: string;
+    endTime: string;
+    timezone: string;
+  }[];
+}
+
+export interface DeleteAccountResponse {
+  success: boolean;
+  message: string;
+}
+
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginRequest>({
@@ -37,7 +83,35 @@ export const authApi = baseApi.injectEndpoints({
         };
       },
     }),
+    getMyProfile: builder.query<UserProfile, void>({
+      query: () => ({
+        url: "/profile/my",
+        method: "GET",
+      }),
+      providesTags: ["User"],
+    }),
+    updateMyProfile: builder.mutation<UserProfile, UpdateProfileRequest>({
+      query: (data) => ({
+        url: "/profile/update",
+        method: "PATCH",
+        body: data,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    deleteMyAccount: builder.mutation<DeleteAccountResponse, void>({
+      query: () => ({
+        url: "/auth/me",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["User"],
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApi;
+export const { 
+  useLoginMutation, 
+  useRegisterMutation, 
+  useGetMyProfileQuery, 
+  useUpdateMyProfileMutation,
+  useDeleteMyAccountMutation
+} = authApi;

@@ -24,6 +24,7 @@ export interface GroupClassData {
   totalSessions: number;
   upcomingSessions: SessionInfo[];
   resources: ResourceInfo[];
+  joinAvailable: boolean;
 }
 
 export default function GroupClassCard({ data }: { data: GroupClassData }) {
@@ -82,7 +83,14 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
 
         {/* Join Button */}
         <div className="shrink-0 w-full md:w-auto mt-4 md:mt-0">
-          <Button className="w-full md:w-auto bg-[#0E3128] hover:bg-[#0a231c] text-white rounded-xl px-7 py-6 flex items-center justify-center gap-2 font-medium text-[15px] transition-colors">
+          <Button 
+            disabled={!data.joinAvailable}
+            className={`w-full md:w-auto text-white rounded-xl px-7 py-6 flex items-center justify-center gap-2 font-medium text-[15px] transition-colors ${
+              data.joinAvailable 
+                ? "bg-[#0E3128] hover:bg-[#0a231c]" 
+                : "bg-[#6B837A] hover:bg-[#586c64] cursor-not-allowed"
+            }`}
+          >
             <Video size={18} strokeWidth={2.5} />
             Join next session
           </Button>

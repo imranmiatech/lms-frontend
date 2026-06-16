@@ -1,15 +1,38 @@
+import { StudentCalendarResponse } from "@/redux/features/studentDashboard/calendar/calendarApi";
+
 interface StatData {
   title: string;
   value: string;
   subtitle: string;
 }
 
-export default function CalendarStats() {
+interface CalendarStatsProps {
+  summary?: StudentCalendarResponse["data"]["summary"];
+  isLoading?: boolean;
+}
+
+export default function CalendarStats({ summary, isLoading }: CalendarStatsProps) {
   const stats: StatData[] = [
-    { title: "This Week", value: "4", subtitle: "/Lessons scheduled" },
-    { title: "This Month", value: "12", subtitle: "/Lessons scheduled" },
-    { title: "Total Hours", value: "28h", subtitle: "/This month" },
-    { title: "Next Lesson", value: "3 pm", subtitle: "/Today" },
+    { 
+      title: "This Week", 
+      value: isLoading ? "..." : summary?.thisWeek.lessonsScheduled.toString() || "0", 
+      subtitle: `/${summary?.thisWeek.label || "Lessons scheduled"}` 
+    },
+    { 
+      title: "This Month", 
+      value: isLoading ? "..." : summary?.thisMonth.lessonsScheduled.toString() || "0", 
+      subtitle: `/${summary?.thisMonth.label || "Lessons scheduled"}` 
+    },
+    { 
+      title: "Total Hours", 
+      value: isLoading ? "..." : `${summary?.totalHours.hours || 0}h`, 
+      subtitle: `/${summary?.totalHours.label || "This month"}` 
+    },
+    { 
+      title: "Next Lesson", 
+      value: isLoading ? "..." : summary?.nextLesson?.time || "None", 
+      subtitle: `/${summary?.nextLesson?.label || "Today"}` 
+    },
   ];
 
   return (
