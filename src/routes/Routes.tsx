@@ -90,6 +90,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
+      { path: "user", element: <AdminDashboardPage /> },
+      { path: "group-class", element: <AdminDashboardPage /> },
+      { path: "booking", element: <AdminDashboardPage /> },
+      { path: "payments", element: <AdminDashboardPage /> },
+      { path: "payouts", element: <AdminDashboardPage /> },
+      { path: "support", element: <AdminDashboardPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
