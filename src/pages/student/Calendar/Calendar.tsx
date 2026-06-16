@@ -3,7 +3,7 @@ import { addMonths, subMonths } from "date-fns";
 import CalendarStats from "./components/CalendarStats";
 import CustomCalendar from "./components/CustomCalendar";
 import UpcomingSessionList from "./components/UpcomingSessionList";
-import { useGetStudentCalendarQuery } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
+import { useGetStudentCalendarQuery } from "@/redux/features/studentDashboard/calendar/calendarApi";
 
 export default function CalendarPage() {
   const [currentMonth, setCurrentMonth] = useState(new Date());

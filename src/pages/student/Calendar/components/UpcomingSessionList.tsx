@@ -1,5 +1,5 @@
 import { ArrowRight, Calendar } from "lucide-react";
-import { StudentCalendarSession } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
+import { StudentCalendarSession } from "@/redux/features/studentDashboard/calendar/calendarApi";
 import { format } from "date-fns";
 
 interface UpcomingSessionListProps {

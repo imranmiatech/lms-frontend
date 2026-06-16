@@ -5,6 +5,7 @@ import brandLogo from "@/assets/brand_logo.png";
 import createAccountImg from "@/assets/auth/registration/createAccountImg.png";
 import { GraduationCap, Presentation, EyeOff, Eye } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
+import { toast } from "sonner";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -30,17 +31,29 @@ const Signup = () => {
   const handleCreateAccount = (e: React.FormEvent) => {
     e.preventDefault();
     if (!privacyChecked) {
-      console.log("Please accept the privacy policy");
+      toast.error("Please accept the privacy policy to continue");
       return;
     }
 
     if (!fullName || !email || !password) {
-      console.log("Please fill all required fields");
+      toast.error("Please fill all required fields");
+      return;
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters long");
       return;
     }
 
     if (password !== confirmPassword) {
-      console.log("Password and confirm password do not match");
+      toast.error("Password and confirm password do not match");
       return;
     }
 
@@ -49,7 +62,7 @@ const Signup = () => {
     register({ fullName: fullName, email, password, role: roleValue })
       .unwrap()
       .then((res) => {
-        console.log("Registration success", res);
+        toast.success(res?.message || "Registration successful! Please log in.");
         if (selectedRole === "teacher") {
           navigate("/teacher-setup");
         } else {
@@ -57,10 +70,8 @@ const Signup = () => {
         }
       })
       .catch((err: any) => {
-        // Log full error details for debugging and show a user-facing message
-        console.error("Registration failed", err);
-        const serverMessage = err?.data?.message || err?.error || JSON.stringify(err);
-        alert(`Registration failed: ${serverMessage}`);
+        const serverMessage = err?.data?.message || err?.error || "Registration failed. Please try again later.";
+        toast.error(serverMessage);
       });
   };
 

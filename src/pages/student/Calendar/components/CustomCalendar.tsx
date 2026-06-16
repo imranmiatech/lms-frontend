@@ -8,9 +8,8 @@ import {
   endOfWeek,
   eachDayOfInterval,
   isSameMonth,
-  isSameDay,
 } from "date-fns";
-import { StudentCalendarEvent } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
+import { StudentCalendarEvent } from "@/redux/features/studentDashboard/calendar/calendarApi";
 
 interface CustomCalendarProps {
   currentMonth: Date;

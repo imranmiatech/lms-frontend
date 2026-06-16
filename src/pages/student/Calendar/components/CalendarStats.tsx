@@ -1,4 +1,4 @@
-import { StudentCalendarResponse } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
+import { StudentCalendarResponse } from "@/redux/features/studentDashboard/calendar/calendarApi";
 
 interface StatData {
   title: string;
