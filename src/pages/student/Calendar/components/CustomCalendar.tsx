@@ -8,6 +8,7 @@ import {
   endOfWeek,
   eachDayOfInterval,
   isSameMonth,
+  isSameDay,
 } from "date-fns";
 import { StudentCalendarEvent } from "@/redux/features/studentDashboard/calendar/calendarApi";
 
