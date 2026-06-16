@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import Cookies from "js-cookie";
+import { API_BASE_URL } from "@/redux/hooks/apiConfig";
 
 interface SocketContextType {
   socket: Socket | null;
@@ -38,10 +39,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
     }
 
     // Use the API endpoint as socket base URL (socket.io handles WS upgrade automatically)
-    const SOCKET_BASE =
-      import.meta.env.VITE_SOCKET_URL ||
-      import.meta.env.VITE_API_ENDPOINT ||
-      "http://localhost:3000";
+    const SOCKET_BASE = (import.meta.env.VITE_SOCKET_URL || API_BASE_URL).replace(/\/+$/, "");
 
     console.log("[Socket Debug] Initializing socket connection...");
     console.log("[Socket Debug] SOCKET_BASE:", SOCKET_BASE);

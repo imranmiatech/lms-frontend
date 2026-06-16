@@ -1,5 +1,4 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import Cookies from "js-cookie";
+import { baseApi } from "@/redux/hooks/baseApi";
 import {
   ApiResponse,
   Conversation,
@@ -7,21 +6,7 @@ import {
   Message,
 } from "../../../types/chat.types";
 
-export const chatApi = createApi({
-  reducerPath: "chatApi",
-  baseQuery: fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_ENDPOINT || "",
-    prepareHeaders: (headers) => {
-      // Use same token source as baseApi.ts (Cookies)
-      const token = Cookies.get("token");
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-      headers.set("Content-Type", "application/json");
-      return headers;
-    },
-  }),
-  tagTypes: ["Conversation", "Message"],
+export const chatApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     // 1. Get All Conversations
     getConversations: builder.query<Conversation[], void>({
@@ -113,6 +98,7 @@ export const chatApi = createApi({
       invalidatesTags: ["Message"],
     }),
   }),
+  overrideExisting: false,
 });
 
 export const {
