@@ -24,6 +24,10 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
+type ApiErrorResponse = {
+  message?: string;
+};
+
 const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   args,
   api,
@@ -32,12 +36,11 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   try {
     const result = await rawBaseQuery(args, api, extraOptions);
 
-    // Properly check for 401 Unauthorized errors and 404 Profile not found errors
     if (result.error) {
       const isUnauthorized = result.error.status === 401;
-      const isProfileNotFound = 
-        result.error.status === 404 && 
-        (result.error.data as any)?.message === "Profile not found";
+      const isProfileNotFound =
+        result.error.status === 404 &&
+        (result.error.data as ApiErrorResponse)?.message === "Profile not found";
 
       if (isUnauthorized || isProfileNotFound) {
         Cookies.remove("token");
@@ -51,13 +54,11 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   } catch (error: unknown) {
     console.error("API Error:", error);
 
-    // Type checking the error instead of using 'any'
     let errorMessage = "Failed to fetch";
     if (error instanceof Error) {
       errorMessage = error.message;
     }
 
-    // Return must match the FetchBaseQueryError structure
     return {
       error: {
         status: "FETCH_ERROR" as const,
