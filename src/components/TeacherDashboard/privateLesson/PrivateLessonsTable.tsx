@@ -16,6 +16,23 @@ import type {
   GetPrivateLessonsParams,
 } from "../../../redux/features/TeacherDashApi/Lesson/lessonTypes";
 
+// ─── Extended API shape ───────────────────────────────────────────────────────
+// PrivateLesson type may not reflect the actual nested API response.
+// We extend it here so TypeScript knows about the real shape.
+
+interface PrivateLessonExtended extends PrivateLesson {
+  student?: {
+    name?: string;
+    email?: string;
+  };
+  dateTime?: {
+    startsAt?: string;
+    endsAt?: string;
+    date?: string;
+    time?: string;
+  };
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const STATUS_FILTER_OPTIONS: {
@@ -28,6 +45,28 @@ const STATUS_FILTER_OPTIONS: {
   { label: "Completed", value: "Completed" },
   { label: "Cancelled", value: "Cancelled" },
 ];
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatDate(iso: string): string {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatTime(startsAt: string, endsAt: string): string {
+  if (!startsAt) return "—";
+  const fmt = (iso: string) =>
+    new Date(iso).toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  return endsAt ? `${fmt(startsAt)} – ${fmt(endsAt)}` : fmt(startsAt);
+}
 
 // ─── Skeleton row ─────────────────────────────────────────────────────────────
 
@@ -93,10 +132,10 @@ export default function PrivateLessonsTable() {
     search: debouncedSearch.trim() || undefined,
   });
 
-  const lessons: PrivateLesson[] = data?.data ?? [];
+  const lessons: PrivateLessonExtended[] = (data?.data ??
+    []) as PrivateLessonExtended[];
   const meta = data?.meta;
 
-  // pagination দেখাবে শুধু যখন total data 5 এর বেশি (অর্থাৎ একাধিক page আছে)
   const showPagination = meta && meta.totalPages > 1;
 
   // ── Handlers ──
@@ -239,8 +278,40 @@ export default function PrivateLessonsTable() {
             {/* Data rows */}
             {!isLoading &&
               !isError &&
-              lessons.map((lesson: PrivateLesson, index: number) => {
+              lessons.map((lesson: PrivateLessonExtended, index: number) => {
                 const isJoined = joinedLessons.has(lesson.id);
+
+                // ── duration ──
+                const durationObj = lesson.duration as unknown as {
+                  label?: string;
+                  minutes?: number;
+                  sessionCount?: number;
+                };
+                const durationLabel =
+                  durationObj?.label ||
+                  (durationObj?.minutes ? `${durationObj.minutes} min` : "N/A");
+
+                // ── student info ──
+                const studentName =
+                  lesson.student?.name ?? lesson.userName ?? "—";
+                const studentEmail =
+                  lesson.student?.email ?? lesson.email ?? "—";
+
+                // ── lesson name / type ──
+                const lessonName = lesson.lessonName ?? "—";
+                const lessonType = lesson.lessonType ?? "";
+
+                // ── date & time ──
+                const dateDisplay = lesson.dateTime?.startsAt
+                  ? formatDate(lesson.dateTime.startsAt)
+                  : (lesson.date ?? "—");
+
+                const timeDisplay = lesson.dateTime?.startsAt
+                  ? formatTime(
+                      lesson.dateTime.startsAt,
+                      lesson.dateTime.endsAt ?? "",
+                    )
+                  : (lesson.time ?? "—");
 
                 return (
                   <tr
@@ -252,37 +323,39 @@ export default function PrivateLessonsTable() {
                     {/* User */}
                     <td className="px-4 sm:px-6 py-3 sm:py-4">
                       <p className="text-[12px] sm:text-[14px] font-semibold text-gray-900 leading-tight whitespace-nowrap">
-                        {lesson.userName}
+                        {studentName}
                       </p>
                       <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.email}
+                        {studentEmail}
                       </p>
                     </td>
 
                     {/* Lesson */}
                     <td className="px-4 py-3 sm:py-4">
                       <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                        {lesson.lessonName}
+                        {lessonName}
                       </p>
-                      <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.lessonType}
-                      </p>
+                      {lessonType && (
+                        <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
+                          {lessonType}
+                        </p>
+                      )}
                     </td>
 
                     {/* Date & Time */}
                     <td className="px-4 py-3 sm:py-4">
                       <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                        {lesson.date}
+                        {dateDisplay}
                       </p>
                       <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                        {lesson.time}
+                        {timeDisplay}
                       </p>
                     </td>
 
                     {/* Duration */}
                     <td className="px-4 py-3 sm:py-4">
                       <span className="text-[12px] sm:text-[14px] font-medium text-gray-800 whitespace-nowrap">
-                        {lesson.duration}
+                        {durationLabel}
                       </span>
                     </td>
 
@@ -339,7 +412,7 @@ export default function PrivateLessonsTable() {
         </table>
       </div>
 
-      {/* ── Pagination (শুধু তখনই দেখাবে যখন total data 5 এর বেশি) ── */}
+      {/* ── Pagination ── */}
       {showPagination && (
         <div className="flex items-center justify-between px-1 pb-2">
           <p className="text-[12px] text-gray-500">
@@ -387,7 +460,7 @@ export default function PrivateLessonsTable() {
                 <p className="text-sm text-gray-500 mb-6">
                   You are about to join the live session for{" "}
                   <span className="font-semibold text-gray-700">
-                    {selectedLesson.lessonName}
+                    {selectedLesson.lessonName ?? "this lesson"}
                   </span>
                 </p>
                 <div className="flex gap-3">
