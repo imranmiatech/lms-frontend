@@ -47,6 +47,11 @@ export interface UpdateProfileRequest {
   }[];
 }
 
+export interface DeleteAccountResponse {
+  success: boolean;
+  message: string;
+}
+
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginRequest>({
@@ -93,7 +98,20 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["User"],
     }),
+    deleteMyAccount: builder.mutation<DeleteAccountResponse, void>({
+      query: () => ({
+        url: "/auth/me",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["User"],
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useGetMyProfileQuery, useUpdateMyProfileMutation } = authApi;
+export const { 
+  useLoginMutation, 
+  useRegisterMutation, 
+  useGetMyProfileQuery, 
+  useUpdateMyProfileMutation,
+  useDeleteMyAccountMutation
+} = authApi;
