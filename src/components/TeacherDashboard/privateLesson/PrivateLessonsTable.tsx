@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Eye, Pencil, Trash2, CheckCircle } from "lucide-react";
-import type { Lesson } from "@/pages/teacher/PrivateLessonsPage";
+import type { PrivateLesson } from "@/redux/features/TeacherDashApi/PrivateLessons/privateLessonsTypes";
 import StatusBadge from "../privateLesson/StatusBadge";
 import TeacherJoinLessonModal from "./TeacherJoinLessonModal";
 
 interface PrivateLessonsTableProps {
-  lessons: Lesson[];
+  lessons: PrivateLesson[];
 }
 
 export default function PrivateLessonsTable({
   lessons,
 }: PrivateLessonsTableProps) {
-  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [selectedLesson, setSelectedLesson] = useState<PrivateLesson | null>(null);
   const [joinedLessons, setJoinedLessons] = useState<Set<string | number>>(new Set());
   const closeConfirmModal = () => setSelectedLesson(null);
 
@@ -65,10 +65,10 @@ export default function PrivateLessonsTable({
                     <td className="px-4 sm:px-6 py-3 sm:py-4">
                       <div>
                         <p className="text-[12px] sm:text-[14px] font-semibold text-gray-900 leading-tight whitespace-nowrap">
-                          {lesson.userName}
+                          {lesson.student?.name || "Unknown"}
                         </p>
                         <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                          {lesson.email}
+                          {lesson.student?.email || ""}
                         </p>
                       </div>
                     </td>
@@ -76,10 +76,10 @@ export default function PrivateLessonsTable({
                     <td className="px-4 py-3 sm:py-4">
                       <div>
                         <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                          {lesson.lessonName}
+                          Private Lesson
                         </p>
                         <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                          {lesson.lessonType}
+                          1-on-1 Session
                         </p>
                       </div>
                     </td>
@@ -87,24 +87,31 @@ export default function PrivateLessonsTable({
                     <td className="px-4 py-3 sm:py-4">
                       <div>
                         <p className="text-[12px] sm:text-[14px] font-medium text-gray-800 leading-tight whitespace-nowrap">
-                          {lesson.date}
+                          {new Date(lesson.dateTime?.date || new Date()).toLocaleDateString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric"
+                          })}
                         </p>
                         <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 leading-tight">
-                          {lesson.time}
+                          {new Date(lesson.dateTime?.startsAt || new Date()).toLocaleTimeString("en-US", {
+                            hour: "numeric",
+                            minute: "2-digit"
+                          })}
                         </p>
                       </div>
                     </td>
 
                     <td className="px-4 py-3 sm:py-4">
                       <span className="text-[12px] sm:text-[14px] font-medium text-gray-800 whitespace-nowrap">
-                        {lesson.duration}
+                        {lesson.duration?.label || `${lesson.duration?.minutes || 60} min`}
                       </span>
                     </td>
 
                     <td className="px-4 py-3 sm:py-4">
                       <StatusBadge
-                        status={lesson.status}
-                        isLive={lesson.isLive}
+                        status={lesson.status === "upcoming" ? "Upcoming" : lesson.status === "live" ? "Live" : lesson.status === "completed" ? "Completed" : "Cancelled"}
+                        isLive={lesson.status === "live"}
                       />
                     </td>
 
@@ -129,7 +136,7 @@ export default function PrivateLessonsTable({
                           <Trash2 size={15} strokeWidth={1.75} />
                         </button>
 
-                        {lesson.isLive &&
+                        {lesson.canJoin &&
                           (isJoined ? (
                             <div className="ml-1 flex items-center gap-1.5 bg-green-50 text-green-600 text-[11px] sm:text-[13px] font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-green-200 whitespace-nowrap">
                               <CheckCircle size={13} strokeWidth={2} />

@@ -2,135 +2,10 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Search, ChevronDown } from "lucide-react";
 import PrivateLessonsTable from "../../components/TeacherDashboard/privateLesson/PrivateLessonsTable";
+import { useGetTutorPrivateLessonsQuery } from "@/redux/features/TeacherDashApi/PrivateLessons/privateLessonsApi";
+import type { PrivateLesson } from "@/redux/features/TeacherDashApi/PrivateLessons/privateLessonsTypes";
 
-export interface Lesson {
-  id: string | number;
-  userName: string;
-  email: string;
-  lessonName: string;
-  lessonType: string;
-  date: string;
-  time: string;
-  duration: string;
-  status: "Live" | "Upcoming" | "Completed" | "Cancelled";
-  isLive?: boolean;
-}
-
-const ALL_LESSONS: Lesson[] = [
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-0",
-    userName: "Albert Flores",
-    email: "georgia.young@example.com",
-    lessonName: "Jango Courses",
-    lessonType: "Private",
-    date: "May 20, 2026",
-    time: "10:41 pm",
-    duration: "30 min",
-    status: "Live",
-    isLive: true,
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-1",
-    userName: "Jacob Jones",
-    email: "nathan.roberts@example.com",
-    lessonName: "Html",
-    lessonType: "Private",
-    date: "Jun 1, 2026",
-    time: "05:49 pm",
-    duration: "45 min",
-    status: "Upcoming",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-2",
-    userName: "Floyd Miles",
-    email: "debra.holt@example.com",
-    lessonName: "Angular Courses",
-    lessonType: "Private",
-    date: "Jan 19, 2026",
-    time: "11:23 pm",
-    duration: "1 hr",
-    status: "Upcoming",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-3",
-    userName: "Robert Fox",
-    email: "sara.cruz@example.com",
-    lessonName: "LaravelCourses",
-    lessonType: "Private",
-    date: "Jan 19, 2026",
-    time: "06:41 pm",
-    duration: "15 min",
-    status: "Upcoming",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-4",
-    userName: "Darlene Robertson",
-    email: "michelle.rivera@example.com",
-    lessonName: "NodeJS Courses",
-    lessonType: "Private",
-    date: "Jan 24, 2026",
-    time: "07:40 am",
-    duration: "30 min",
-    status: "Completed",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-5",
-    userName: "Leslie Alexander",
-    email: "alma.lawson@example.com",
-    lessonName: "Objective C Courses",
-    lessonType: "Private",
-    date: "Jan 24, 2026",
-    time: "11:49 pm",
-    duration: "30 min",
-    status: "Cancelled",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-6",
-    userName: "Savannah Nguyen",
-    email: "michael.mitc@example.com",
-    lessonName: "CSS3 Courses",
-    lessonType: "Private",
-    date: "Jan 19, 2026",
-    time: "05:51 am",
-    duration: "1 hr",
-    status: "Completed",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-7",
-    userName: "Courtney Henry",
-    email: "courtney.henry@example.com",
-    lessonName: "React Fundamentals",
-    lessonType: "Private",
-    date: "Feb 5, 2026",
-    time: "02:00 pm",
-    duration: "1 hr",
-    status: "Upcoming",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-8",
-    userName: "Jerome Bell",
-    email: "jerome.bell@example.com",
-    lessonName: "Python Basics",
-    lessonType: "Private",
-    date: "Feb 10, 2026",
-    time: "09:00 am",
-    duration: "45 min",
-    status: "Completed",
-  },
-  {
-    id: "61317580-5283-481a-b138-5264b15f7549-9",
-    userName: "Kristin Watson",
-    email: "kristin.watson@example.com",
-    lessonName: "Vue.js Advanced",
-    lessonType: "Private",
-    date: "Feb 12, 2026",
-    time: "03:30 pm",
-    duration: "1 hr",
-    status: "Cancelled",
-  },
-];
-
-const ROWS_PER_PAGE = 7;
+const ROWS_PER_PAGE = 10;
 const STATUS_OPTIONS = ["All Status", "Live", "Upcoming", "Completed"] as const;
 type StatusFilter = (typeof STATUS_OPTIONS)[number];
 
@@ -142,21 +17,19 @@ export default function PrivateLessonsPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [statusDropdownOpen, setStatusDropdownOpen] = useState<boolean>(false);
 
-  const filtered = ALL_LESSONS.filter((lesson) => {
-    const matchesSearch =
-      lesson.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      lesson.lessonName.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus =
-      statusFilter === "All Status" || lesson.status === statusFilter;
-    return matchesSearch && matchesStatus;
+  // Fetch dynamic data
+  const { data, isLoading, isFetching } = useGetTutorPrivateLessonsQuery({
+    page: currentPage,
+    limit: ROWS_PER_PAGE,
+    search: searchQuery || undefined,
+    status: statusFilter === "All Status" ? "all" : statusFilter.toLowerCase(),
   });
 
-  const totalPages = Math.ceil(filtered.length / ROWS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-  const paginatedLessons = filtered.slice(
-    startIndex,
-    startIndex + ROWS_PER_PAGE,
-  );
+  const paginatedLessons = data?.data ?? [];
+  const meta = data?.meta;
+  const totalPages = meta?.totalPages ?? 1;
+  const totalItems = meta?.total ?? 0;
+  const startIndex = meta?.from ? meta.from - 1 : 0;
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -242,7 +115,12 @@ export default function PrivateLessonsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm relative min-h-[400px]">
+          {isLoading || isFetching ? (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50 backdrop-blur-sm">
+              <div className="text-gray-500 font-medium animate-pulse">Loading lessons...</div>
+            </div>
+          ) : null}
           <div className="overflow-x-auto">
             <PrivateLessonsTable lessons={paginatedLessons} />
           </div>
@@ -252,15 +130,15 @@ export default function PrivateLessonsPage() {
           <p className="text-[11px] sm:text-[13px] text-gray-500">
             Showing{" "}
             <span className="font-semibold text-gray-900">
-              {filtered.length === 0 ? 0 : startIndex + 1}
+              {totalItems === 0 ? 0 : startIndex + 1}
             </span>{" "}
             to{" "}
             <span className="font-semibold text-gray-900">
-              {Math.min(startIndex + ROWS_PER_PAGE, filtered.length)}
+              {meta?.to ?? 0}
             </span>{" "}
             of{" "}
             <span className="font-semibold text-gray-900">
-              {filtered.length}
+              {totalItems}
             </span>{" "}
             results
           </p>

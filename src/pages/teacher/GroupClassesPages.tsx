@@ -22,14 +22,15 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import {
-  useGetTutorCoursesQuery,
+  useGetTutorGroupClassesQuery,
   useCreateCourseMutation,
   useDeleteCourseMutation,
 } from "@/redux/features/TeacherDashApi/Createcourse/courseApi";
 import type {
-  Course,
+  TutorGroupClass,
   CoursePayload,
 } from "@/redux/features/TeacherDashApi/Createcourse/courseTypes";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -75,9 +76,9 @@ function StatusBadge({ enrolled, max }: { enrolled: number; max: number }) {
 
 // ─── CourseCard ───────────────────────────────────────────────────────────────
 interface CourseCardProps {
-  course: Course;
-  onEdit: (course: Course) => void;
-  onViewStudents: (course: Course) => void;
+  course: TutorGroupClass;
+  onEdit: (course: TutorGroupClass) => void;
+  onViewStudents: (course: TutorGroupClass) => void;
   onDelete: (id: string) => void;
 }
 
@@ -90,11 +91,11 @@ function CourseCard({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
-  const enrolled = course.enrolledStudentCount ?? 0;
-  const total = course.maxStudent;
-  const pct = total > 0 ? Math.round((enrolled / total) * 100) : 0;
-  const completion = Math.min(pct, 100);
+  const enrolled = course.enrolled?.current ?? 0;
+  const total = course.enrolled?.max ?? 0;
+  const completion = course.progress?.percentage ?? 0;
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -171,13 +172,7 @@ function CourseCard({
                 <Calendar size={13} /> Next class
               </span>
               <span className="font-semibold text-gray-800">
-                {course.startDate
-                  ? new Date(course.startDate).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })
-                  : "—"}
+                {course.nextClass?.dateLabel ? `${course.nextClass.dateLabel}, ${course.nextClass.time}` : "—"}
               </span>
             </div>
             <div className="flex items-center justify-between text-gray-500">
@@ -185,7 +180,7 @@ function CourseCard({
                 <DollarSign size={13} /> Price
               </span>
               <span className="font-semibold text-gray-800">
-                ${course.pricePerStudent}
+                {course.price}
               </span>
             </div>
             <div className="flex items-center justify-between text-gray-500">
@@ -200,7 +195,10 @@ function CourseCard({
 
           {/* Footer */}
           <div className="flex items-center gap-2 mt-auto pt-1">
-            <button className="flex-1 bg-[#1A3C34] text-white py-2 rounded-xl text-[13px] font-semibold hover:bg-[#14302a] transition-colors cursor-pointer">
+            <button 
+              onClick={() => navigate(`/teacher/group-classes/${course.courseId}`)}
+              className="flex-1 bg-[#1A3C34] text-white py-2 rounded-xl text-[13px] font-semibold hover:bg-[#14302a] transition-colors cursor-pointer"
+            >
               Manage Course
             </button>
 
@@ -275,7 +273,7 @@ function CourseCard({
               </button>
               <button
                 onClick={() => {
-                  onDelete(course.id);
+                  onDelete(course.courseId);
                   setShowDeleteConfirm(false);
                 }}
                 className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-[13px] hover:bg-red-700 transition-colors cursor-pointer shadow-lg shadow-red-200"
@@ -303,18 +301,17 @@ export default function GroupClassesPage() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data, isLoading } = useGetTutorCoursesQuery();
+  const { data, isLoading } = useGetTutorGroupClassesQuery({
+    search: search || undefined,
+    status: statusFilter === "All Status" ? "all" : statusFilter.toLowerCase(),
+  });
   const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
   const [deleteCourse] = useDeleteCourseMutation();
 
   const courses = data?.data ?? [];
 
-  // FIXED: Added type annotation for the 'c' parameter
-  const filtered = courses.filter((c: Course) => {
-    const matchesSearch = c.title.toLowerCase().includes(search.toLowerCase());
-    // Status filter logic - you can add status-based filtering here if needed
-    return matchesSearch;
-  });
+  // FIXED: No longer need local filtering since the backend handles it via search/status params
+  const filtered = courses;
 
   useEffect(() => {
     document.body.style.overflow = isModalOpen ? "hidden" : "unset";
@@ -476,13 +473,13 @@ export default function GroupClassesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 min-[900px]:grid-cols-2 min-[1400px]:grid-cols-3 gap-5 sm:gap-6">
-          {filtered.map((course: Course) => (
+          {filtered.map((course: TutorGroupClass) => (
             <CourseCard
-              key={course.id}
+              key={course.courseId}
               course={course}
               onDelete={handleDelete}
-              onEdit={(c: Course) => console.log("Edit:", c.title)}
-              onViewStudents={(c: Course) =>
+              onEdit={(c: TutorGroupClass) => console.log("Edit:", c.title)}
+              onViewStudents={(c: TutorGroupClass) =>
                 console.log("View students:", c.title)
               }
             />

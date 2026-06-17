@@ -135,3 +135,46 @@ export const initialCourseFormState: CourseFormState = {
     enrollmentDeadline: "",
     courseId: null,
 };
+
+export interface TutorGroupClass {
+    courseId: string;
+    title: string;
+    category: string;
+    image: string;
+    status: string;
+    statusLabel: string;
+    progress: {
+        completedLessons: number;
+        totalLessons: number;
+        percentage: number;
+        label: string;
+    };
+    nextClass: {
+        id: string;
+        title: string;
+        date: string;
+        dateLabel: string;
+        time: string;
+        status: string;
+    };
+    price: string;
+    enrolled: {
+        current: number;
+        max: number;
+        label: string;
+    };
+    actions: {
+        manageCourse: string;
+        viewStudents: string;
+        deleteCourse: string;
+    };
+}
+
+export interface TutorGroupClassesResponse {
+    success: boolean;
+    filters?: {
+        search: string | null;
+        status: string;
+    };
+    data: TutorGroupClass[];
+}

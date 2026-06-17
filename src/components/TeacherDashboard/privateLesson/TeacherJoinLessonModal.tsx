@@ -8,12 +8,12 @@ import {
   useGetTeacherJoinPreviewQuery,
   useJoinTeacherLessonMutation,
 } from "@/redux/features/agora/agoraApi";
-import type { Lesson } from "@/pages/teacher/PrivateLessonsPage";
+import type { PrivateLesson } from "@/redux/features/TeacherDashApi/PrivateLessons/privateLessonsTypes";
 
 interface TeacherJoinLessonModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  lesson: Lesson | null;
+  lesson: PrivateLesson | null;
 }
 
 export default function TeacherJoinLessonModal({
@@ -87,10 +87,10 @@ export default function TeacherJoinLessonModal({
             {/* Header - Course Info */}
             <div className="flex flex-col text-center">
               <h2 className="text-[22px] font-semibold text-[#111827] mb-2 leading-tight">
-                {previewData?.data?.lesson?.title || lesson.lessonName}
+                {previewData?.data?.lesson?.title || `Private Lesson with ${lesson.student?.name}`}
               </h2>
               <p className="text-[#4B5563] text-sm mb-1">
-                Scheduled for {previewData?.data?.lesson?.time || lesson.time}
+                Scheduled for {previewData?.data?.lesson?.time || new Date(lesson.dateTime?.startsAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
               </p>
               <div className="bg-orange-50 text-orange-600 font-medium text-xs px-3 py-1 rounded-full mx-auto w-fit">
                 Students Enrolled: {previewData?.data?.lesson?.enrolledStudents || 0}
