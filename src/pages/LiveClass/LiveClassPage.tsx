@@ -1,20 +1,26 @@
-import React from "react";
+
 import { useLocation, useNavigate } from "react-router-dom";
-import VideoRoom from "@/components/VideoRoom/VideoRoom";
+import VideoClassRoom from "@/components/VideoRoom/VideoClassRoom";
 import type { AgoraCredentials } from "@/redux/features/agora/agoraApi";
+
+interface LiveClassState {
+  agoraCredentials?: AgoraCredentials;
+  screenShareCredentials?: AgoraCredentials;
+  role?: "student" | "teacher";
+  lessonDetails?: {
+    title: string;
+    mentor: string;
+  };
+}
 
 export default function LiveClassPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const state = location.state as {
-    credentials?: AgoraCredentials;
-    screenShareCredentials?: AgoraCredentials;
-    role?: "student" | "teacher";
-  } | null;
+  const state = location.state as LiveClassState | null;
 
-  if (!state || !state.credentials) {
-    // If no credentials, redirect back to dashboard
+  if (!state || !state.agoraCredentials) {
+    // If no credentials, redirect back
     return (
       <div className="flex flex-col items-center justify-center h-screen bg-gray-900 text-white">
         <h1 className="text-2xl font-bold mb-4">No Class Credentials Found</h1>
@@ -28,21 +34,19 @@ export default function LiveClassPage() {
     );
   }
 
-  const { credentials, screenShareCredentials, role = "student" } = state;
+  const { agoraCredentials, screenShareCredentials, role = "student", lessonDetails } = state;
 
   return (
-    <VideoRoom
-      appId={credentials.appId}
-      channelName={credentials.channelName}
-      token={credentials.token}
-      uid={credentials.uid}
+    <VideoClassRoom
+      agoraCredentials={agoraCredentials}
+      screenShareCredentials={screenShareCredentials}
       role={role}
+      lessonTitle={lessonDetails?.title}
+      mentorName={lessonDetails?.mentor}
       onLeave={() => {
-        // Go back to the dashboard when leaving
-        navigate(role === "student" ? "/student/dashboard" : "/teacher/dashboard");
+        // Go back to the respective dashboard when leaving
+        navigate(role === "student" ? "/student/my-lesson" : "/teacher/dashboard");
       }}
-      screenShareUid={screenShareCredentials?.uid}
-      screenShareToken={screenShareCredentials?.token}
     />
   );
 }

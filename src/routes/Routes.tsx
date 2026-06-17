@@ -55,6 +55,7 @@ import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
 // ✅ NEW: Student Details Page (replaces the old placeholder)
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
+import TeacherWaitingRoom from "@/pages/teacher/LiveClass/TeacherWaitingRoom";
 
 const router = createBrowserRouter([
   {
@@ -193,6 +194,8 @@ const router = createBrowserRouter([
           { path: ":courseId", element: <ManageCoursePage /> },
         ],
       },
+      
+      { path: "live-class/preview/:courseId/:curriculumIndex", element: <TeacherWaitingRoom /> },
 
       // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarView></CalendarView> },

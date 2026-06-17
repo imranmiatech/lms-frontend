@@ -55,9 +55,13 @@ export default function TeacherJoinLessonModal({
         onOpenChange(false);
         navigate("/live-class", {
           state: {
-            credentials: res.data.agora,
+            agoraCredentials: res.data.agora,
             screenShareCredentials: res.data.screenShare,
             role: "teacher",
+            lessonDetails: {
+              title: res.data.lesson?.title || `Private Lesson with ${lesson.student?.name}`,
+              mentor: "You (Teacher)",
+            }
           },
         });
       } else {

@@ -3,6 +3,7 @@ import { Calendar, Clock, Camera, Mic, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { useJoinStudentLessonMutation } from "@/redux/features/agora/agoraApi";
 
 interface LessonData {
   id?: string;
@@ -31,26 +32,42 @@ export default function JoinLessonModal({
   lesson,
 }: JoinLessonModalProps) {
   const navigate = useNavigate();
+  const [joinLesson, { isLoading }] = useJoinStudentLessonMutation();
+
   if (!lesson) return null;
 
-  const handleJoinLesson = () => {
-    if (!lesson.courseId) {
-      toast.error("Lesson channel information is missing.");
+  const handleJoinLesson = async () => {
+    if (!lesson.courseId && !lesson.id) {
+      toast.error("Lesson ID is missing.");
       return;
     }
 
-    const curriculumIndex = lesson.curriculumIndex ?? 0;
-    const params = new URLSearchParams({
-      courseId: lesson.courseId,
-      curriculumIndex: String(curriculumIndex),
-      title: lesson.title || lesson.courseTitle || "Live class",
-      mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
-    });
+    try {
+      // The API endpoint usually takes the lesson string identifier
+      const lessonId = lesson.id || lesson.courseId;
+      if (!lessonId) return;
 
-    onOpenChange(false);
-    navigate(`/student/live-class/${lesson.id || lesson.courseId}?${params}`, {
-      state: { lesson },
-    });
+      const res = await joinLesson(lessonId).unwrap();
+
+      if (res.success && res.data.agora) {
+        onOpenChange(false);
+        navigate("/live-class", {
+          state: {
+            agoraCredentials: res.data.agora,
+            role: "student",
+            lessonDetails: {
+              title: lesson.title || lesson.courseTitle || "Live class",
+              mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
+            }
+          },
+        });
+      } else {
+        toast.error("Failed to retrieve join credentials.");
+      }
+    } catch (error) {
+      console.error("Failed to join lesson:", error);
+      toast.error("Failed to join the class. Please try again later.");
+    }
   };
 
   return (
@@ -124,14 +141,16 @@ export default function JoinLessonModal({
             variant="outline"
             className="flex-1 rounded-xl py-6 text-[16px] font-medium border-[#D1D5DB] hover:bg-gray-50 text-[#111827]"
             onClick={() => onOpenChange(false)}
+            disabled={isLoading}
           >
             Cancel
           </Button>
           <Button
             className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white"
             onClick={handleJoinLesson}
+            disabled={isLoading}
           >
-            Join now
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Join now"}
           </Button>
         </div>
       </DialogContent>
