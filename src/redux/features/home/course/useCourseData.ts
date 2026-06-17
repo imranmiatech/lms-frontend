@@ -1,7 +1,10 @@
 // src/redux/features/course/useCourseData.ts
 
 import { useState, useMemo } from "react";
-import { useGetAllCoursesQuery, useCreateCheckoutSessionMutation } from "./courseApi";
+import {
+  useGetAllCoursesQuery,
+  useCreateCheckoutSessionMutation,
+} from "./courseApi";
 import {
   transformToUICourses,
   filterCourses,
@@ -26,7 +29,7 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
   const [selectedSubject, setSelectedSubject] =
     useState<SubjectFilter>(initialSubject);
   const [selectedSort, setSelectedSort] = useState<SortOption>(initialSort);
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  const [enrolledCourseIds, _setEnrolledCourseIds] = useState<string[]>([]);
 
   // Fetch all courses from API
   const {
@@ -57,8 +60,8 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
   // Handle enrollment
   const handleEnroll = async (
     courseId: string,
-    name: string,
-    email: string,
+    _name: string,
+    _email: string,
   ) => {
     try {
       const result = await createCheckoutSession({ courseId }).unwrap();
@@ -66,7 +69,10 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
         window.location.href = result.data.url;
         return { success: true, message: result.message };
       }
-      return { success: false, message: result.message || "Checkout session creation failed" };
+      return {
+        success: false,
+        message: result.message || "Checkout session creation failed",
+      };
     } catch (error: any) {
       console.error("Payment session creation error:", error);
       return {
