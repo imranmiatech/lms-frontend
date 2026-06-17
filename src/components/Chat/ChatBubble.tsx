@@ -2,7 +2,7 @@ import React from "react";
 import { Message } from "../../types/chat.types";
 import { useAppSelector } from "../../redux/hooks/redux-hook";
 import { format } from "date-fns";
-import { Check, CheckCheck } from "lucide-react";
+import { Check, CheckCheck, Download, FileText } from "lucide-react";
 
 interface ChatBubbleProps {
   message: Message;
@@ -17,6 +17,8 @@ export default function ChatBubble({ message, isRead }: ChatBubbleProps) {
     message.senderId === currentUser?.id || 
     message.sender?.id === currentUser?.id || 
     message.sender?.email === currentUser?.email;
+  const hasAttachment = Boolean(message.fileUrl) && !message.isDeleted;
+  const isImage = message.messageType === "IMAGE";
 
   return (
     <div className={`flex flex-col mb-4 ${isMine ? "items-end" : "items-start"}`}>
@@ -35,13 +37,54 @@ export default function ChatBubble({ message, isRead }: ChatBubbleProps) {
             : "bg-white text-gray-800 border border-gray-100 rounded-tl-sm"
         }`}
       >
-        <p className="text-[14px] leading-relaxed break-words whitespace-pre-wrap">
-          {message.isDeleted ? (
+        {message.isDeleted ? (
+          <p className="text-[14px] leading-relaxed break-words whitespace-pre-wrap">
             <span className="italic opacity-70">This message was deleted</span>
-          ) : (
-            message.content
-          )}
-        </p>
+          </p>
+        ) : (
+          <>
+            {hasAttachment && isImage && (
+              <a
+                href={message.fileUrl || "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="mb-2 block overflow-hidden rounded-xl bg-black/5"
+              >
+                <img
+                  src={message.fileUrl || ""}
+                  alt={message.content || "Sent image"}
+                  className="max-h-[280px] w-full object-cover"
+                />
+              </a>
+            )}
+
+            {hasAttachment && !isImage && (
+              <a
+                href={message.fileUrl || "#"}
+                download={message.content || "attachment"}
+                target="_blank"
+                rel="noreferrer"
+                className={`mb-2 flex items-center gap-3 rounded-xl px-3 py-2 ${
+                  isMine
+                    ? "bg-white/15 text-white hover:bg-white/20"
+                    : "bg-gray-50 text-gray-800 hover:bg-gray-100"
+                }`}
+              >
+                <FileText size={20} className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                  {message.content || "Attachment"}
+                </span>
+                <Download size={16} className="shrink-0" />
+              </a>
+            )}
+
+            {message.content && (!hasAttachment || isImage) && (
+              <p className="text-[14px] leading-relaxed break-words whitespace-pre-wrap">
+                {message.content}
+              </p>
+            )}
+          </>
+        )}
 
         {/* Edited indicator */}
         {message.isEdited && !message.isDeleted && (

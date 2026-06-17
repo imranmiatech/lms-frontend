@@ -13,6 +13,10 @@ export interface ResourceInfo {
 }
 
 export interface GroupClassData {
+  courseId: string;
+  nextSessionId?: string;
+  nextSessionTitle?: string;
+  nextSessionCurriculumIndex?: number;
   image: string;
   title: string;
   instructor: string;
@@ -27,7 +31,12 @@ export interface GroupClassData {
   joinAvailable: boolean;
 }
 
-export default function GroupClassCard({ data }: { data: GroupClassData }) {
+interface GroupClassCardProps {
+  data: GroupClassData;
+  onJoin: (data: GroupClassData) => void;
+}
+
+export default function GroupClassCard({ data, onJoin }: GroupClassCardProps) {
   return (
     <div className="bg-white rounded-[24px] p-6 shadow-sm border border-gray-100 w-full mb-6">
       {/* Header Block */}
@@ -85,6 +94,7 @@ export default function GroupClassCard({ data }: { data: GroupClassData }) {
         <div className="shrink-0 w-full md:w-auto mt-4 md:mt-0">
           <Button 
             disabled={!data.joinAvailable}
+            onClick={() => onJoin(data)}
             className={`w-full md:w-auto text-white rounded-xl px-7 py-6 flex items-center justify-center gap-2 font-medium text-[15px] transition-colors ${
               data.joinAvailable 
                 ? "bg-[#0E3128] hover:bg-[#0a231c]" 

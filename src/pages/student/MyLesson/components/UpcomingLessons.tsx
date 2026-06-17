@@ -54,7 +54,26 @@ export default function UpcomingLessons({ lessons, isLoading }: UpcomingLessonsP
       <JoinLessonModal
         open={!!selectedLesson}
         onOpenChange={(open) => !open && setSelectedLesson(null)}
-        lesson={selectedLesson as any} // You might need to adjust JoinLessonModal props type later
+        lesson={
+          selectedLesson
+            ? {
+                id: selectedLesson.id,
+                courseId: selectedLesson.courseId,
+                curriculumIndex: selectedLesson.curriculumIndex,
+                image:
+                  selectedLesson.image ||
+                  "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+                title: selectedLesson.title || selectedLesson.courseTitle,
+                courseTitle: selectedLesson.courseTitle,
+                mentor: selectedLesson.tutor.name,
+                date: `${selectedLesson.dateLabel}, ${
+                  selectedLesson.timeLabel.split(" - ")[0]
+                }`,
+                duration: `${selectedLesson.durationMinutes} min`,
+                tutor: selectedLesson.tutor,
+              }
+            : null
+        }
       />
     </>
   );

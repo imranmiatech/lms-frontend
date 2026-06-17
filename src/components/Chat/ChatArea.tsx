@@ -1,5 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Send, Paperclip, ArrowLeft, MessageSquare } from "lucide-react";
+import {
+  ArrowLeft,
+  FileText,
+  Image as ImageIcon,
+  MessageSquare,
+  Paperclip,
+  Send,
+  X,
+} from "lucide-react";
+import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks/redux-hook";
 import { setActiveConversationId } from "../../redux/features/chat/chatSlice";
 import {
@@ -14,10 +23,23 @@ interface ChatAreaProps {
   className?: string;
 }
 
+const MAX_ATTACHMENT_SIZE = 5 * 1024 * 1024;
+
+const fileToDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
 export default function ChatArea({ className = "" }: ChatAreaProps) {
   const dispatch = useAppDispatch();
   const [input, setInput] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Read from Redux store
   const activeConversationId = useAppSelector(
@@ -66,13 +88,60 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [input, activeConversationId]);
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || !activeConversationId) return;
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    sendMessage(activeConversationId, input.trim());
-    setInput("");
-    stopTyping(activeConversationId);
+    if (file.size > MAX_ATTACHMENT_SIZE) {
+      toast.error("File must be 5MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedFile(file);
+  };
+
+  const removeSelectedFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if ((!input.trim() && !selectedFile) || !activeConversationId || isSending) {
+      return;
+    }
+
+    try {
+      setIsSending(true);
+      const trimmedInput = input.trim();
+
+      if (selectedFile) {
+        const fileUrl = await fileToDataUrl(selectedFile);
+        const isImage = selectedFile.type.startsWith("image/");
+        sendMessage(
+          activeConversationId,
+          trimmedInput || selectedFile.name,
+          {
+            messageType: isImage ? "IMAGE" : "FILE",
+            fileUrl,
+          },
+        );
+        removeSelectedFile();
+      } else {
+        sendMessage(activeConversationId, trimmedInput);
+      }
+
+      setInput("");
+      stopTyping(activeConversationId);
+    } catch (error) {
+      console.error("Failed to send attachment:", error);
+      toast.error("Could not send the attachment.");
+    } finally {
+      setIsSending(false);
+    }
   };
 
   // Empty state — no conversation selected
@@ -193,13 +262,52 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
 
       {/* Input Area */}
       <div className="p-4 bg-white border-t border-gray-100 shrink-0">
+        {selectedFile && (
+          <div className="max-w-[1000px] mx-auto mb-3 flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-blue-600 shadow-sm">
+                {selectedFile.type.startsWith("image/") ? (
+                  <ImageIcon size={20} />
+                ) : (
+                  <FileText size={20} />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-800">
+                  {selectedFile.name}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={removeSelectedFile}
+              className="rounded-lg p-2 text-gray-400 hover:bg-white hover:text-gray-700"
+              title="Remove attachment"
+            >
+              <X size={18} />
+            </button>
+          </div>
+        )}
+
         <form
           onSubmit={handleSend}
           className="flex items-center gap-2 max-w-[1000px] mx-auto"
         >
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+            onChange={handleFileChange}
+          />
           <button
             type="button"
+            onClick={() => fileInputRef.current?.click()}
             className="p-2.5 text-gray-400 hover:bg-gray-100 rounded-xl transition-colors shrink-0"
+            title="Attach image or file"
           >
             <Paperclip size={20} />
           </button>
@@ -217,10 +325,10 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
             />
             <button
               type="submit"
-              disabled={!input.trim() || !isConnected}
+              disabled={(!input.trim() && !selectedFile) || !isConnected || isSending}
               title={!isConnected ? "Not connected to chat server" : "Send message"}
               className={`transition-colors ${
-                input.trim() && isConnected
+                (input.trim() || selectedFile) && isConnected && !isSending
                   ? "text-blue-600 hover:text-blue-700"
                   : "text-gray-300 cursor-not-allowed"
               }`}

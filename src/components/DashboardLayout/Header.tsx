@@ -1,4 +1,6 @@
-import { Bell, Menu } from "lucide-react";
+// components/shared/Header.tsx
+
+import { Bell, Menu, Trash2, CheckCheck } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -9,6 +11,14 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import Sidebar, { SidebarLink } from "./Sidebar";
+import {
+  useGetNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkAllAsReadMutation,
+  useMarkOneAsReadMutation,
+  useDeleteNotificationMutation,
+} from "../../redux/features/TeacherDashApi/notification/notificationApi";
+import type { Notification } from "../../redux/features/TeacherDashApi/notification/notificationTypes";
 
 export interface HeaderProps {
   title?: string;
@@ -20,6 +30,8 @@ export interface HeaderProps {
   links: SidebarLink[];
   themeClass?: string;
 }
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function toReadableLabel(segment: string): string {
   return segment
@@ -47,52 +59,104 @@ function useBreadcrumb(links: SidebarLink[]): string {
   const remainingPath = pathname.slice(activeLink.path.length);
   const childSegments = remainingPath.split("/").filter(Boolean);
 
-  if (childSegments.length === 0) {
-    return `${parentLabel} / Overview`;
-  }
-
+  if (childSegments.length === 0) return `${parentLabel} / Overview`;
   const childLabel = toReadableLabel(childSegments[childSegments.length - 1]);
   return `${parentLabel} / ${childLabel}`;
 }
 
-const notifications = [
-  {
-    id: 1,
-    title: "New Enrollment",
-    message: "A new student joined your course.",
-    time: "2m ago",
-  },
-  {
-    id: 2,
-    title: "Payment Received",
-    message: "You received $50.00 from a student.",
-    time: "1h ago",
-  },
-  {
-    id: 3,
-    title: "System Update",
-    message: "Scheduled maintenance at 12 AM.",
-    time: "5h ago",
-  },
-  {
-    id: 4,
-    title: "New Message",
-    message: "You have a new message from Rahim.",
-    time: "8h ago",
-  },
-  {
-    id: 5,
-    title: "Course Completed",
-    message: "Sara completed 'React Basics'.",
-    time: "1d ago",
-  },
-  {
-    id: 6,
-    title: "Review Posted",
-    message: "A student left a 5-star review.",
-    time: "2d ago",
-  },
-];
+/** Turn ISO date string into a readable relative time */
+function relativeTime(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+// ─── Notification Item ────────────────────────────────────────────────────────
+
+interface NotificationItemProps {
+  notification: Notification;
+  onRead: (id: string) => void;
+  onDelete: (id: string) => void;
+}
+
+function NotificationItem({
+  notification,
+  onRead,
+  onDelete,
+}: NotificationItemProps) {
+  const { id, title, body, isRead, createdAt, targetUrl } = notification;
+
+  const handleClick = () => {
+    if (!isRead) onRead(id);
+    if (targetUrl) window.location.href = targetUrl;
+  };
+
+  return (
+    <div
+      className={`
+        px-5 py-4 border-b border-gray-50 last:border-0 
+        transition-all group cursor-pointer
+        ${isRead ? "bg-white" : "bg-orange-50/40"}
+      `}
+      onClick={handleClick}
+    >
+      <div className="flex justify-between items-start mb-1 gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {/* Unread dot */}
+          {!isRead && (
+            <span className="w-2 h-2 rounded-full bg-orange-400 shrink-0" />
+          )}
+          <p
+            className={`text-[13px] font-bold truncate group-hover:text-orange-500 transition-colors
+              ${isRead ? "text-gray-600" : "text-gray-900"}`}
+          >
+            {title}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          <span className="text-[10px] text-gray-400 font-medium">
+            {relativeTime(createdAt)}
+          </span>
+          {/* Delete button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(id);
+            }}
+            className="p-1 rounded text-gray-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100"
+            title="Delete"
+          >
+            <Trash2 size={12} />
+          </button>
+        </div>
+      </div>
+
+      <p className="text-[12px] text-gray-500 leading-relaxed pl-4">{body}</p>
+    </div>
+  );
+}
+
+// ─── Skeleton Loader ──────────────────────────────────────────────────────────
+
+function NotificationSkeleton() {
+  return (
+    <div className="px-5 py-4 border-b border-gray-50 animate-pulse">
+      <div className="flex justify-between mb-2">
+        <div className="h-3 bg-gray-200 rounded w-32" />
+        <div className="h-3 bg-gray-200 rounded w-10" />
+      </div>
+      <div className="h-3 bg-gray-100 rounded w-52 mt-1" />
+    </div>
+  );
+}
+
+// ─── Header ───────────────────────────────────────────────────────────────────
 
 export default function Header({
   title,
@@ -110,6 +174,28 @@ export default function Header({
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
+  // ─── API hooks ───────────────────────────────────────────────────────────────
+  const {
+    data: notificationsData,
+    isLoading,
+    isFetching,
+  } = useGetNotificationsQuery(
+    { page: 1, limit: 20 },
+    { skip: !showNotifications }, // only fetch when dropdown is open
+  );
+
+  const { data: unreadData } = useGetUnreadCountQuery(undefined, {
+    pollingInterval: 60_000, // poll every 60s for real-time badge
+  });
+
+  const [markAllAsRead] = useMarkAllAsReadMutation();
+  const [markOneAsRead] = useMarkOneAsReadMutation();
+  const [deleteNotification] = useDeleteNotificationMutation();
+
+  const notifications: Notification[] = notificationsData?.data ?? [];
+  const unreadCount = unreadData?.data?.unreadCount ?? 0;
+
+  // ─── Close on outside click ───────────────────────────────────────────────
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -124,6 +210,41 @@ export default function Header({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const handleBellClick = () => {
+    if (!showNotifications && bellBtnRef.current) {
+      const rect = bellBtnRef.current.getBoundingClientRect();
+      setDropdownPos({
+        top: rect.bottom + 12,
+        right: window.innerWidth - rect.right,
+      });
+    }
+    setShowNotifications((prev) => !prev);
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await markAllAsRead().unwrap();
+    } catch (err) {
+      console.error("Failed to mark all as read:", err);
+    }
+  };
+
+  const handleMarkOneRead = async (id: string) => {
+    try {
+      await markOneAsRead(id).unwrap();
+    } catch (err) {
+      console.error("Failed to mark notification as read:", err);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteNotification(id).unwrap();
+    } catch (err) {
+      console.error("Failed to delete notification:", err);
+    }
+  };
 
   return (
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
@@ -151,26 +272,23 @@ export default function Header({
       </div>
 
       <div className="flex items-center gap-6">
-        {/* Notification Bell */}
+        {/* ── Bell Button ── */}
         <button
           ref={bellBtnRef}
-          onClick={() => {
-            if (!showNotifications && bellBtnRef.current) {
-              const rect = bellBtnRef.current.getBoundingClientRect();
-              setDropdownPos({
-                top: rect.bottom + 12,
-                right: window.innerWidth - rect.right,
-              });
-            }
-            setShowNotifications((prev) => !prev);
-          }}
+          onClick={handleBellClick}
           className="relative text-gray-500 hover:text-orange-400 transition-colors cursor-pointer p-1"
         >
           <Bell size={22} strokeWidth={2} />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-0.5 bg-red-500 rounded-full border-2 border-white flex items-center justify-center">
+              <span className="text-[9px] font-bold text-white leading-none">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            </span>
+          )}
         </button>
 
-        {/* --- Animated & Responsive Notifications Dropdown --- */}
+        {/* ── Notifications Dropdown ── */}
         <AnimatePresence>
           {showNotifications && (
             <motion.div
@@ -178,52 +296,75 @@ export default function Header({
               initial={{ opacity: 0, y: 10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ duration: 0.15 }}
               style={{
                 position: "fixed",
                 top: dropdownPos.top,
-
                 right:
                   window.innerWidth < 640 ? "16px" : `${dropdownPos.right}px`,
                 zIndex: 9999,
               }}
               className="w-[calc(100vw-32px)] sm:w-80 md:w-96 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden"
             >
-              <div className="px-5 py-4 border-b border-gray-50 flex items-center justify-between bg-gray-50/50">
-                <span className="font-bold text-[15px] text-gray-800 italic">
-                  Notifications
-                </span>
-                <button className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline">
-                  Mark all read
-                </button>
+              {/* Header row */}
+              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-[15px] text-gray-800">
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <span className="text-[10px] font-bold text-white bg-orange-400 rounded-full px-1.5 py-0.5 leading-none">
+                      {unreadCount}
+                    </span>
+                  )}
+                </div>
+
+                {unreadCount > 0 && (
+                  <button
+                    onClick={handleMarkAllRead}
+                    className="flex items-center gap-1 text-[12px] text-blue-600 font-bold cursor-pointer hover:underline"
+                  >
+                    <CheckCheck size={13} />
+                    Mark all read
+                  </button>
+                )}
               </div>
 
+              {/* Body */}
               <div className="max-h-[380px] overflow-y-auto custom-scrollbar">
-                {notifications.length > 0 ? (
+                {isLoading || isFetching ? (
+                  <>
+                    <NotificationSkeleton />
+                    <NotificationSkeleton />
+                    <NotificationSkeleton />
+                  </>
+                ) : notifications.length > 0 ? (
                   notifications.map((n) => (
-                    <div
+                    <NotificationItem
                       key={n.id}
-                      className="px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group"
-                    >
-                      <div className="flex justify-between items-start mb-1">
-                        <p className="text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors">
-                          {n.title}
-                        </p>
-                        <p className="text-[10px] text-gray-400 font-medium">
-                          {n.time}
-                        </p>
-                      </div>
-                      <p className="text-[12px] text-gray-500 leading-relaxed">
-                        {n.message}
-                      </p>
-                    </div>
+                      notification={n}
+                      onRead={handleMarkOneRead}
+                      onDelete={handleDelete}
+                    />
                   ))
                 ) : (
-                  <div className="py-10 text-center text-gray-400 text-sm">
-                    No new notifications
+                  <div className="py-12 text-center">
+                    <Bell
+                      size={28}
+                      className="mx-auto mb-3 text-gray-200"
+                      strokeWidth={1.5}
+                    />
+                    <p className="text-sm text-gray-400 font-medium">
+                      You're all caught up!
+                    </p>
+                    <p className="text-xs text-gray-300 mt-1">
+                      No new notifications
+                    </p>
                   </div>
                 )}
               </div>
 
+              {/* Footer */}
               <div className="p-3 border-t border-gray-50 text-center">
                 <button className="text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1">
                   View all activity
@@ -233,7 +374,7 @@ export default function Header({
           )}
         </AnimatePresence>
 
-        {/* Profile Info */}
+        {/* ── Profile ── */}
         <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
           <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
             {user.image ? (

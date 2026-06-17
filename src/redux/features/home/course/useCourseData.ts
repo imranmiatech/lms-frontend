@@ -1,7 +1,10 @@
 // src/redux/features/course/useCourseData.ts
 
 import { useState, useMemo } from "react";
-import { useGetAllCoursesQuery, useEnrollInCourseMutation } from "./courseApi";
+import {
+  useGetAllCoursesQuery,
+  useCreateCheckoutSessionMutation,
+} from "./courseApi";
 import {
   transformToUICourses,
   filterCourses,
@@ -26,7 +29,7 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
   const [selectedSubject, setSelectedSubject] =
     useState<SubjectFilter>(initialSubject);
   const [selectedSort, setSelectedSort] = useState<SortOption>(initialSort);
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  const [enrolledCourseIds, _setEnrolledCourseIds] = useState<string[]>([]);
 
   // Fetch all courses from API
   const {
@@ -37,9 +40,9 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
     refetch: refetchCourses,
   } = useGetAllCoursesQuery();
 
-  // Enroll mutation
-  const [enrollInCourse, { isLoading: isEnrolling }] =
-    useEnrollInCourseMutation();
+  // Create checkout session mutation
+  const [createCheckoutSession, { isLoading: isEnrolling }] =
+    useCreateCheckoutSessionMutation();
 
   // Transform API data to UI format
   const uiCourses = useMemo(() => {
@@ -57,23 +60,24 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
   // Handle enrollment
   const handleEnroll = async (
     courseId: string,
-    name: string,
-    email: string,
+    _name: string,
+    _email: string,
   ) => {
     try {
-      const result = await enrollInCourse({ courseId }).unwrap();
-      if (result.success) {
-        setEnrolledCourseIds((prev) => [...prev, courseId]);
-        // Refetch courses to update enrollment counts
-        await refetchCourses();
+      const result = await createCheckoutSession({ courseId }).unwrap();
+      if (result.success && result.data?.url) {
+        window.location.href = result.data.url;
         return { success: true, message: result.message };
       }
-      return { success: false, message: "Enrollment failed" };
-    } catch (error: any) {
-      console.error("Enrollment error:", error);
       return {
         success: false,
-        message: error?.data?.message || "Failed to enroll in course",
+        message: result.message || "Checkout session creation failed",
+      };
+    } catch (error: any) {
+      console.error("Payment session creation error:", error);
+      return {
+        success: false,
+        message: error?.data?.message || "Failed to initiate payment",
       };
     }
   };

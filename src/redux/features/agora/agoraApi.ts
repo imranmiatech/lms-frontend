@@ -1,5 +1,6 @@
 import { baseApi } from "@/redux/hooks/baseApi";
 
+// ─── Types from HEAD ───────────────────────────────────────────────────────
 export interface AgoraCredentials {
   appId: string;
   channelName: string;
@@ -45,6 +46,41 @@ export interface JoinTeacherLessonResponse {
   };
 }
 
+// ─── Types from main ────────────────────────────────────────────────────────
+export interface AgoraConfigResponse {
+  success?: boolean;
+  data?: {
+    appId?: string;
+  };
+  appId?: string;
+}
+
+export interface AgoraRtcTokenRequest {
+  channelName: string;
+  uid: number;
+  role: "publisher" | "subscriber";
+  expireSeconds?: number;
+}
+
+export interface AgoraRtcTokenResponse {
+  success?: boolean;
+  data?: {
+    token?: string;
+    uid?: number;
+    channelName?: string;
+  };
+  token?: string;
+  uid?: number;
+  channelName?: string;
+}
+
+export const getAgoraAppId = (response?: AgoraConfigResponse) =>
+  response?.data?.appId || response?.appId || "";
+
+export const getAgoraRtcToken = (response?: AgoraRtcTokenResponse) =>
+  response?.data?.token || response?.token || "";
+
+// ─── API definition ─────────────────────────────────────────────────────────
 export const agoraApi = baseApi.injectEndpoints({
   overrideExisting: false,
   endpoints: (builder) => ({
@@ -76,6 +112,21 @@ export const agoraApi = baseApi.injectEndpoints({
         method: "POST",
       }),
     }),
+
+    // Main Branch Endpoints
+    getAgoraConfig: builder.query<AgoraConfigResponse, void>({
+      query: () => "/agora/config",
+    }),
+    createAgoraRtcToken: builder.mutation<
+      AgoraRtcTokenResponse,
+      AgoraRtcTokenRequest
+    >({
+      query: (body) => ({
+        url: "/agora/rtc-token",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -83,4 +134,6 @@ export const {
   useJoinStudentLessonMutation,
   useGetTeacherJoinPreviewQuery,
   useJoinTeacherLessonMutation,
+  useGetAgoraConfigQuery,
+  useCreateAgoraRtcTokenMutation,
 } = agoraApi;

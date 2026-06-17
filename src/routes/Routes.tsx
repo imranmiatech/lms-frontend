@@ -9,6 +9,7 @@ import ResetPassword from "@/pages/ResetPassword";
 
 import AdminLayout from "@/Layout/AdminLayout";
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
+import UserManagementPage from "@/pages/Admin/UserManagementPage";
 import SettingsPage from "@/pages/Admin/SettingsPage";
 
 import ClientLayout from "@/Layout/ClientLayout";
@@ -22,6 +23,7 @@ import CalendarPage from "@/pages/student/Calendar/Calendar";
 import PaymentsPage from "@/pages/student/Payments/Payments";
 import MessagesPage from "@/pages/student/Messages/Messages";
 import StudentSettingsPage from "@/pages/student/Settings/Settings";
+import LiveClassPage from "@/pages/student/LiveClass/LiveClass";
 import TeacherListPage from "@/components/Home/FindYourPerfectTeacher/TeacherListPage";
 import TeacherDetailsPage from "@/components/Home/FindYourPerfectTeacher/TeacherDetailsPage";
 
@@ -38,20 +40,22 @@ import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
 import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
 import PricingCapacityPage from "../pages/teacher/CreateCourse/PricingCapacityPage";
 import PublishPage from "../pages/teacher/CreateCourse/PublishPage";
-// import CalendarPages from "@/pages/teacher/CalendarPages";
 import CoursesPage from "@/pages/CoursesPage";
 import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
 import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
-import LiveClassPage from "@/pages/LiveClass/LiveClassPage";
+import GenericLiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
-// ✅ NEW IMPORTS
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
 import ManageCoursePage from "../pages/teacher/ManageCoursePage";
-
 import TeacherProfileSetup from "@/pages/TeacherProfileSetup/TeacherProfileSetup";
+import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
+
+// ✅ NEW: Student Details Page (replaces the old placeholder)
+import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
+import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
 
 const router = createBrowserRouter([
   {
@@ -108,6 +112,10 @@ const router = createBrowserRouter([
         element: <CourseDetailsPage />,
       },
       {
+        path: "/payment/success",
+        element: <PaymentSuccess />,
+      },
+      {
         path: "/about",
         element: <AboutPage />,
       },
@@ -121,7 +129,7 @@ const router = createBrowserRouter([
   /* Live Class Route (Full Screen) */
   {
     path: "/live-class",
-    element: <LiveClassPage />,
+    element: <GenericLiveClassPage />,
   },
 
   /* Client Dashboard */
@@ -141,6 +149,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
+      { path: "user", element: <UserManagementPage /> },
+      { path: "group-class", element: <AdminDashboardPage /> },
+      { path: "booking", element: <AdminDashboardPage /> },
+      { path: "payments", element: <AdminDashboardPage /> },
+      { path: "payouts", element: <AdminDashboardPage /> },
+      { path: "support", element: <AdminDashboardPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
@@ -153,7 +167,9 @@ const router = createBrowserRouter([
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
+      { path: "live-class/:lessonId", element: <LiveClassPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
+      // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
@@ -169,9 +185,8 @@ const router = createBrowserRouter([
       { index: true, element: <TeacherDashboardPage /> },
       { path: "dashboard", element: <TeacherDashboardPage /> },
       { path: "private-lessons", element: <PrivateLessonsPage /> },
-      { path: "group-classes", element: <GroupClassesPages /> },
 
-      // ✅ CHANGED: group-classes now has nested route for manage course
+      // Group Classes Routes
       {
         path: "group-classes",
         children: [
@@ -180,8 +195,13 @@ const router = createBrowserRouter([
         ],
       },
 
-      { path: "calendar", element: <CalendarPage /> },
+      // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
+      { path: "calendar", element: <CalendarView></CalendarView> },
+
+      // ✅ Students Routes
       { path: "students", element: <StudentsPage /> },
+      { path: "students/:id", element: <StudentDetailsPage /> },
+
       { path: "message", element: <MessagePage /> },
       { path: "earning", element: <EarningPage /> },
       { path: "settings", element: <TeacherSettingsPage /> },
@@ -209,15 +229,6 @@ const router = createBrowserRouter([
           { path: "publish", element: <PublishPage /> },
         ],
       },
-      {
-        index: true,
-        element: <div>Teacher Dashboard Content Placeholder</div>,
-      },
-      {
-        path: "dashboard",
-        element: <div>Teacher Dashboard Content Placeholder</div>,
-      },
-      { path: "private-lessons", element: <div>Private Lessons Content</div> },
     ],
   },
 

@@ -116,3 +116,14 @@ export type SortOption =
   | "this-week"
   | "this-month"
   | "all-upcoming";
+
+export interface CreateCheckoutSessionResponse {
+  success: boolean;
+  message: string;
+  data: {
+    payment: any;
+    sessionId: string;
+    url: string;
+  };
+}
+

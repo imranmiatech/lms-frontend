@@ -2,15 +2,21 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar, Clock, Camera, Mic, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { useJoinStudentLessonMutation } from "@/redux/features/agora/agoraApi";
-import { toast } from "react-hot-toast";
+import { toast } from "sonner";
 
 interface LessonData {
+  id?: string;
+  courseId?: string;
+  curriculumIndex?: number;
   image: string;
   title: string;
+  courseTitle?: string;
   mentor: string;
   date: string;
   duration: string;
+  tutor?: {
+    name?: string;
+  };
 }
 
 interface JoinLessonModalProps {
@@ -25,36 +31,26 @@ export default function JoinLessonModal({
   lesson,
 }: JoinLessonModalProps) {
   const navigate = useNavigate();
-  const [joinLesson, { isLoading }] = useJoinStudentLessonMutation();
-
   if (!lesson) return null;
 
-  const handleJoin = async () => {
-    try {
-      // Assuming lesson.id is in format 'courseId:index' or similar, we extract the lessonId
-      // Or if lesson.id is already the lessonId
-      if (!lesson.id) {
-        toast.error("Lesson ID is missing.");
-        return;
-      }
-      
-      const res = await joinLesson(lesson.id).unwrap();
-      
-      if (res.success && res.data.agora) {
-        onOpenChange(false);
-        navigate("/live-class", {
-          state: {
-            credentials: res.data.agora,
-            role: "student",
-          },
-        });
-      } else {
-        toast.error("Failed to retrieve join credentials.");
-      }
-    } catch (error) {
-      console.error("Failed to join lesson:", error);
-      toast.error("Failed to join the class. Please try again later.");
+  const handleJoinLesson = () => {
+    if (!lesson.courseId) {
+      toast.error("Lesson channel information is missing.");
+      return;
     }
+
+    const curriculumIndex = lesson.curriculumIndex ?? 0;
+    const params = new URLSearchParams({
+      courseId: lesson.courseId,
+      curriculumIndex: String(curriculumIndex),
+      title: lesson.title || lesson.courseTitle || "Live class",
+      mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
+    });
+
+    onOpenChange(false);
+    navigate(`/student/live-class/${lesson.id || lesson.courseId}?${params}`, {
+      state: { lesson },
+    });
   };
 
   return (
@@ -132,12 +128,11 @@ export default function JoinLessonModal({
           >
             Cancel
           </Button>
-          <Button 
-            onClick={handleJoin}
-            disabled={isLoading}
+          <Button
             className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white"
+            onClick={handleJoinLesson}
           >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Join now"}
+            Join now
           </Button>
         </div>
       </DialogContent>

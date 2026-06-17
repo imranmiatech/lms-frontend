@@ -1,6 +1,8 @@
-// components/StudentTable.tsx
+// pages/StudentTable.tsx
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import {
   Search,
   ChevronDown,
@@ -11,21 +13,21 @@ import {
   CheckCircle,
   Loader2,
 } from "lucide-react";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import type { Variants } from "framer-motion";
 import {
   useGetStudentsQuery,
   useDeleteStudentMutation,
 } from "../../../redux/features/TeacherDashApi/Students/studentApi";
-import { useNavigate } from "react-router-dom";
-import { useAppDispatch } from "../../../redux/hooks/redux-hook";
 import { useCreateConversationMutation } from "../../../redux/features/chat/chatApi";
 import { setActiveConversationId } from "../../../redux/features/chat/chatSlice";
 import type {
   StudentListItem,
   GetStudentsParams,
 } from "../../../redux/features/TeacherDashApi/Students/studentTypes";
+import StudentDetailDrawer from "./StudentDetailDrawer"; // ← new import
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const BADGE_STYLE: Record<string, string> = {
   group: "bg-blue-50 text-blue-600",
@@ -55,7 +57,9 @@ function CourseBadge({ type }: { type: string }) {
   const label = type.charAt(0).toUpperCase() + type.slice(1);
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[10px] md:text-[12px] font-medium px-1.5 md:px-2 py-0.5 rounded-full w-fit ${BADGE_STYLE[type] ?? "bg-gray-100 text-gray-600"}`}
+      className={`inline-flex items-center gap-1 text-[10px] md:text-[12px] font-medium px-1.5 md:px-2 py-0.5 rounded-full w-fit ${
+        BADGE_STYLE[type] ?? "bg-gray-100 text-gray-600"
+      }`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current" />
       {label}
@@ -88,7 +92,7 @@ function StudentAvatar({
   );
 }
 
-// ─── Modal variants ───────────────────────────────────────────────────────────
+// ─── Animation variants ───────────────────────────────────────────────────────
 
 const modalVariants: Variants = {
   hidden: { scale: 0.9, opacity: 0 },
@@ -96,76 +100,103 @@ const modalVariants: Variants = {
   exit: { scale: 0.9, opacity: 0, transition: { duration: 0.2 } },
 };
 
-// ─── TYPE filter options ──────────────────────────────────────────────────────
+// ─── Filter options ───────────────────────────────────────────────────────────
 
-const FILTER_OPTIONS: { label: string; value: GetStudentsParams["type"] }[] = [
+const FILTER_OPTIONS: {
+  label: string;
+  value: NonNullable<GetStudentsParams["type"]>;
+}[] = [
   { label: "All courses", value: "all" },
   { label: "Group", value: "group" },
   { label: "Private", value: "private" },
 ];
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Loading skeleton row ─────────────────────────────────────────────────────
+
+function SkeletonRow() {
+  return (
+    <tr className="animate-pulse">
+      <td className="px-3 md:px-5 py-3 md:py-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gray-200 shrink-0" />
+          <div className="space-y-1.5">
+            <div className="h-3 w-28 bg-gray-200 rounded" />
+            <div className="h-2.5 w-36 bg-gray-100 rounded" />
+          </div>
+        </div>
+      </td>
+      {[0, 1, 2, 3].map((i) => (
+        <td key={i} className="px-3 md:px-5 py-3 md:py-4">
+          <div className="h-3 w-16 bg-gray-200 rounded" />
+        </td>
+      ))}
+      <td className="px-3 md:px-5 py-3 md:py-4">
+        <div className="h-3 w-20 bg-gray-100 rounded" />
+      </td>
+    </tr>
+  );
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
 
 export default function StudentTable() {
-  // ── Query state ──
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [type, setType] = useState<GetStudentsParams["type"]>("all");
-  const [page, setPage] = useState(1);
-  const [showFilterDropdown, setShowFilterDropdown] = useState(false);
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
+  const dispatch = useDispatch();
 
-  // ── Modal state ──
+  // Query params state
+  const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+  const [type, setType] =
+    useState<NonNullable<GetStudentsParams["type"]>>("all");
+  const [page, setPage] = useState<number>(1);
+  const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
+
+  // Modal / drawer state
   const [studentToDelete, setStudentToDelete] =
     useState<StudentListItem | null>(null);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [showSuccess, setShowSuccess] = useState<boolean>(false);
+  const [selectedStudent, setSelectedStudent] = // ← NEW
+    useState<StudentListItem | null>(null);
 
-  // ── Debounce search ──
-  const [searchTimer, setSearchTimer] = useState<ReturnType<
-    typeof setTimeout
-  > | null>(null);
+  // Debounce timer ref
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleSearchChange = useCallback(
-    (value: string) => {
-      setSearch(value);
-      if (searchTimer) clearTimeout(searchTimer);
-      const timer = setTimeout(() => {
-        setDebouncedSearch(value);
-        setPage(1);
-      }, 400);
-      setSearchTimer(timer);
-    },
-    [searchTimer],
-  );
+  const handleSearchChange = useCallback((value: string) => {
+    setSearch(value);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setDebouncedSearch(value);
+      setPage(1);
+    }, 400);
+  }, []);
 
-  // ── RTK Query hooks ──
+  // RTK Query
   const { data, isLoading, isFetching, isError } = useGetStudentsQuery({
     page,
     limit: 10,
     type,
-    search: debouncedSearch || undefined,
+    search: debouncedSearch.trim() || undefined,
   });
 
   const [deleteStudent, { isLoading: isDeleting }] = useDeleteStudentMutation();
-  const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
+  const [createConversation, { isLoading: isCreatingChat }] =
+    useCreateConversationMutation();
 
-  const students = data?.data ?? [];
+  const students: StudentListItem[] = data?.data ?? [];
   const meta = data?.meta;
 
   // ── Handlers ──
+
   const handleChatClick = async (studentId: string) => {
     try {
-      // API call to create or get existing conversation
       const conversation = await createConversation(studentId).unwrap();
-      // Set as active chat in Redux
       dispatch(setActiveConversationId(conversation.id));
-      // Navigate to chat page
       navigate("/teacher/message");
     } catch (err) {
       console.error("Failed to open chat:", err);
     }
   };
+
   const handleDeleteClick = (student: StudentListItem) => {
     setStudentToDelete(student);
   };
@@ -182,7 +213,7 @@ export default function StudentTable() {
     }
   };
 
-  const handleTypeSelect = (value: GetStudentsParams["type"]) => {
+  const handleTypeSelect = (value: NonNullable<GetStudentsParams["type"]>) => {
     setType(value);
     setPage(1);
     setShowFilterDropdown(false);
@@ -204,7 +235,6 @@ export default function StudentTable() {
 
       {/* Search & Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-stretch gap-3 mb-4 md:mb-6">
-        {/* Search */}
         <div className="w-full sm:flex-1 bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center">
           <div className="flex-1 flex items-center gap-2 md:gap-3 bg-[#F9FAFB] px-3 py-2 rounded-xl border border-transparent focus-within:border-gray-200 transition-all">
             <Search size={16} className="text-gray-400 shrink-0" />
@@ -215,7 +245,7 @@ export default function StudentTable() {
               onChange={(e) => handleSearchChange(e.target.value)}
               className="flex-1 text-[12px] md:text-[14px] text-gray-700 outline-none placeholder-gray-400 bg-transparent"
             />
-            {isFetching && (
+            {isFetching && !isLoading && (
               <Loader2
                 size={14}
                 className="text-gray-400 animate-spin shrink-0"
@@ -224,19 +254,21 @@ export default function StudentTable() {
           </div>
         </div>
 
-        {/* Filter dropdown */}
         <div className="relative bg-white rounded-2xl border border-gray-200 shadow-sm p-2 md:p-2.5 flex items-center w-fit">
           <button
             onClick={() => setShowFilterDropdown((prev) => !prev)}
-            className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors group"
+            className="flex items-center gap-1.5 md:gap-2 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors"
           >
             {FILTER_OPTIONS.find((o) => o.value === type)?.label ??
               "All courses"}
             <ChevronDown
               size={14}
-              className={`text-gray-500 transition-transform ${showFilterDropdown ? "rotate-180" : ""}`}
+              className={`text-gray-500 transition-transform duration-200 ${
+                showFilterDropdown ? "rotate-180" : ""
+              }`}
             />
           </button>
+
           <AnimatePresence>
             {showFilterDropdown && (
               <motion.ul
@@ -250,7 +282,11 @@ export default function StudentTable() {
                   <li key={opt.value}>
                     <button
                       onClick={() => handleTypeSelect(opt.value)}
-                      className={`w-full text-left px-4 py-2 text-[13px] hover:bg-gray-50 transition-colors ${type === opt.value ? "text-blue-600 font-semibold" : "text-gray-700"}`}
+                      className={`w-full text-left px-4 py-2 text-[13px] hover:bg-gray-50 transition-colors ${
+                        type === opt.value
+                          ? "text-blue-600 font-semibold"
+                          : "text-gray-700"
+                      }`}
                     >
                       {opt.label}
                     </button>
@@ -285,33 +321,14 @@ export default function StudentTable() {
                 ))}
               </tr>
             </thead>
+
             <tbody className="divide-y divide-gray-100">
-              {/* Loading skeleton */}
               {isLoading &&
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="animate-pulse">
-                    <td className="px-3 md:px-5 py-3 md:py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gray-200" />
-                        <div className="space-y-1.5">
-                          <div className="h-3 w-28 bg-gray-200 rounded" />
-                          <div className="h-2.5 w-36 bg-gray-100 rounded" />
-                        </div>
-                      </div>
-                    </td>
-                    {Array.from({ length: 4 }).map((_, j) => (
-                      <td key={j} className="px-3 md:px-5 py-3 md:py-4">
-                        <div className="h-3 w-16 bg-gray-200 rounded" />
-                      </td>
-                    ))}
-                    <td className="px-3 md:px-5 py-3 md:py-4">
-                      <div className="h-3 w-20 bg-gray-100 rounded" />
-                    </td>
-                  </tr>
+                  <SkeletonRow key={i} />
                 ))}
 
-              {/* Error state */}
-              {isError && (
+              {isError && !isLoading && (
                 <tr>
                   <td
                     colSpan={6}
@@ -322,7 +339,6 @@ export default function StudentTable() {
                 </tr>
               )}
 
-              {/* Empty state */}
               {!isLoading && !isError && students.length === 0 && (
                 <tr>
                   <td
@@ -334,87 +350,86 @@ export default function StudentTable() {
                 </tr>
               )}
 
-              {/* Data rows */}
               {!isLoading &&
-                students.map(
-                  (
-                    s: StudentListItem, // Fixed: Added StudentListItem type
-                  ) => (
-                    <tr
-                      key={s.studentId}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      {/* Name & email */}
-                      <td className="px-3 md:px-5 py-3 md:py-4">
-                        <div className="flex items-center gap-2 md:gap-3">
-                          <StudentAvatar
-                            name={s.studentName}
-                            imageUrl={s.studentImage}
-                          />
-                          <div className="min-w-0">
-                            <div className="text-[12px] md:text-[14px] font-semibold text-gray-900 truncate">
-                              {s.studentName}
-                            </div>
-                            <div className="text-[10px] md:text-[12px] text-gray-500 truncate">
-                              {s.studentEmail}
-                            </div>
+                !isError &&
+                students.map((s: StudentListItem) => (
+                  <tr
+                    key={s.studentId}
+                    className="hover:bg-gray-50 transition-colors"
+                  >
+                    {/* Name & email */}
+                    <td className="px-3 md:px-5 py-3 md:py-4">
+                      <div className="flex items-center gap-2 md:gap-3">
+                        <StudentAvatar
+                          name={s.studentName}
+                          imageUrl={s.studentImage}
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[12px] md:text-[14px] font-semibold text-gray-900 truncate">
+                            {s.studentName}
+                          </div>
+                          <div className="text-[10px] md:text-[12px] text-gray-500 truncate">
+                            {s.studentEmail}
                           </div>
                         </div>
-                      </td>
+                      </div>
+                    </td>
 
-                      {/* Courses */}
-                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                        {s.courses}
-                      </td>
+                    <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                      {s.courses}
+                    </td>
 
-                      {/* Lesson completed */}
-                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                        {s.lessonCompleted} completed
-                      </td>
+                    <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                      {s.lessonCompleted} completed
+                    </td>
 
-                      {/* Joined */}
-                      <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
-                        {formatDate(s.joined)}
-                      </td>
+                    <td className="px-3 md:px-5 py-3 md:py-4 text-[12px] md:text-[14px] text-gray-700">
+                      {formatDate(s.joined)}
+                    </td>
 
-                      {/* Active courses badges */}
-                      <td className="px-3 md:px-5 py-3 md:py-4">
-                        <div className="flex flex-col gap-1">
-                          {s.activeCourses.map(
-                            (
-                              ac: string, // Fixed: Added string type
-                            ) => (
-                              <CourseBadge key={ac} type={ac} />
-                            ),
+                    <td className="px-3 md:px-5 py-3 md:py-4">
+                      <div className="flex flex-col gap-1">
+                        {s.activeCourses.map((ac: string) => (
+                          <CourseBadge key={ac} type={ac} />
+                        ))}
+                      </div>
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-3 md:px-5 py-3 md:py-4">
+                      <div className="flex items-center gap-1 md:gap-2">
+                        {/* ── Eye button → open drawer ── */}
+                        <button
+                          onClick={() => setSelectedStudent(s)}
+                          className="text-gray-400 hover:text-[#0E3128] p-1 cursor-pointer transition-colors"
+                          title="View student details"
+                        >
+                          <Eye size={17} />
+                        </button>
+
+                        <button
+                          onClick={() => handleChatClick(s.studentId)}
+                          disabled={isCreatingChat}
+                          className="text-gray-400 hover:text-blue-600 p-1 cursor-pointer transition-colors disabled:opacity-50"
+                          title="Chat with student"
+                        >
+                          {isCreatingChat ? (
+                            <Loader2 size={17} className="animate-spin" />
+                          ) : (
+                            <MessageSquare size={17} />
                           )}
-                        </div>
-                      </td>
+                        </button>
 
-                      {/* Actions */}
-                      <td className="px-3 md:px-5 py-3 md:py-4">
-                        <div className="flex items-center gap-1 md:gap-2">
-                          <button className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors">
-                            <Eye size={17} />
-                          </button>
-                          <button 
-                            onClick={() => handleChatClick(s.studentId)}
-                            disabled={isCreatingChat}
-                            className="text-gray-400 hover:text-blue-600 p-1 cursor-pointer transition-colors disabled:opacity-50"
-                            title="Chat with student"
-                          >
-                            {isCreatingChat ? <Loader2 size={17} className="animate-spin" /> : <MessageSquare size={17} />}
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClick(s)}
-                            className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
-                          >
-                            <Trash2 size={17} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ),
-                )}
+                        <button
+                          onClick={() => handleDeleteClick(s)}
+                          className="text-red-400 hover:text-red-600 p-1 cursor-pointer transition-colors"
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -448,7 +463,15 @@ export default function StudentTable() {
         </div>
       )}
 
-      {/* ── Delete Confirmation Modal ── */}
+      {/* ── Student Detail Drawer ── */}
+      <StudentDetailDrawer
+        student={selectedStudent}
+        onClose={() => setSelectedStudent(null)}
+        onChat={handleChatClick}
+        isCreatingChat={isCreatingChat}
+      />
+
+      {/* ── Delete confirmation modal ── */}
       <AnimatePresence>
         {studentToDelete && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -457,7 +480,9 @@ export default function StudentTable() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => !isDeleting && setStudentToDelete(null)}
+              onClick={() => {
+                if (!isDeleting) setStudentToDelete(null);
+              }}
             />
             <motion.div
               variants={modalVariants}
@@ -475,7 +500,7 @@ export default function StudentTable() {
               <p className="text-gray-500 text-[14px] mb-6 px-4">
                 Are you sure you want to remove{" "}
                 <span className="font-bold text-gray-900">
-                  "{studentToDelete.studentName}"
+                  &ldquo;{studentToDelete.studentName}&rdquo;
                 </span>
                 ? This action cannot be undone.
               </p>
@@ -507,7 +532,7 @@ export default function StudentTable() {
         )}
       </AnimatePresence>
 
-      {/* ── Success Modal ── */}
+      {/* ── Success modal ── */}
       <AnimatePresence>
         {showSuccess && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
@@ -540,7 +565,7 @@ export default function StudentTable() {
               </p>
               <button
                 onClick={() => setShowSuccess(false)}
-                className="w-full py-3 bg-[#1A3C34] text-white rounded-xl font-bold cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
+                className="w-full py-3 bg-[#0E3128] text-white rounded-xl font-bold cursor-pointer hover:bg-[#14302a] transition-all active:scale-95 shadow-xl shadow-emerald-900/10"
               >
                 Done
               </button>

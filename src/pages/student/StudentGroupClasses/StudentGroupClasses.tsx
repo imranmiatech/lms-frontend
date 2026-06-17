@@ -1,8 +1,11 @@
+import { useState } from "react";
 import GroupClassCard, { GroupClassData } from "./components/GroupClassCard";
 import { useGetStudentGroupClassesQuery } from "@/redux/features/studentDashboard/groupClasses/groupClassesApi";
+import JoinLessonModal from "../components/JoinLessonModal";
 
 export default function StudentGroupClasses() {
   const { data: response, isLoading } = useGetStudentGroupClassesQuery();
+  const [selectedClass, setSelectedClass] = useState<GroupClassData | null>(null);
 
   if (isLoading) {
     return (
@@ -24,6 +27,10 @@ export default function StudentGroupClasses() {
     response?.data?.map((course) => {
       const nextSession = course.upcomingSessions?.[0];
       return {
+        courseId: course.courseId,
+        nextSessionId: nextSession?.id,
+        nextSessionTitle: nextSession?.title,
+        nextSessionCurriculumIndex: nextSession?.curriculumIndex,
         image: course.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
         title: course.title,
         instructor: course.tutor.name,
@@ -65,10 +72,35 @@ export default function StudentGroupClasses() {
           </div>
         ) : (
           groupClasses.map((course, index) => (
-            <GroupClassCard key={index} data={course} />
+            <GroupClassCard
+              key={course.courseId || index}
+              data={course}
+              onJoin={setSelectedClass}
+            />
           ))
         )}
       </div>
+
+      <JoinLessonModal
+        open={!!selectedClass}
+        onOpenChange={(open) => !open && setSelectedClass(null)}
+        lesson={
+          selectedClass
+            ? {
+                id: selectedClass.nextSessionId || selectedClass.courseId,
+                courseId: selectedClass.courseId,
+                curriculumIndex: selectedClass.nextSessionCurriculumIndex ?? 0,
+                image: selectedClass.image,
+                title: selectedClass.nextSessionTitle || selectedClass.title,
+                courseTitle: selectedClass.title,
+                mentor: selectedClass.instructor,
+                date: selectedClass.nextSessionDate,
+                duration: selectedClass.nextSessionDuration,
+                tutor: { name: selectedClass.instructor },
+              }
+            : null
+        }
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
   SingleCourseResponse,
   EnrollResponse,
   EnrollRequest,
+  CreateCheckoutSessionResponse,
 } from "./courseTypes";
 
 export const courseApi = baseApi.injectEndpoints({
@@ -50,6 +51,15 @@ export const courseApi = baseApi.injectEndpoints({
         "Course",
       ],
     }),
+
+    // Create checkout session
+    createCheckoutSession: builder.mutation<CreateCheckoutSessionResponse, { courseId: string }>({
+      query: ({ courseId }) => ({
+        url: "/payment/create-checkout-session",
+        method: "POST",
+        body: { courseId },
+      }),
+    }),
   }),
 });
 
@@ -58,4 +68,5 @@ export const {
   useGetAllCoursesQuery,
   useGetCourseByIdQuery,
   useEnrollInCourseMutation,
+  useCreateCheckoutSessionMutation,
 } = courseApi;
