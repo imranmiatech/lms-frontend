@@ -27,6 +27,7 @@ export interface StudentDashboardNextLessonResponse {
   data: {
     id: string;
     courseId: string;
+    curriculumIndex?: number;
     courseTitle: string;
     title: string;
     image: string;

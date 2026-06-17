@@ -22,6 +22,7 @@ import CalendarPage from "@/pages/student/Calendar/Calendar";
 import PaymentsPage from "@/pages/student/Payments/Payments";
 import MessagesPage from "@/pages/student/Messages/Messages";
 import StudentSettingsPage from "@/pages/student/Settings/Settings";
+import LiveClassPage from "@/pages/student/LiveClass/LiveClass";
 import TeacherListPage from "@/components/Home/FindYourPerfectTeacher/TeacherListPage";
 import TeacherDetailsPage from "@/components/Home/FindYourPerfectTeacher/TeacherDetailsPage";
 
@@ -101,6 +102,7 @@ const router = createBrowserRouter([
       { index: true, element: <StudentDashboardPage /> },
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
+      { path: "live-class/:lessonId", element: <LiveClassPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
       // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },

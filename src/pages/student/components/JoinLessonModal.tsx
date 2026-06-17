@@ -1,13 +1,22 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Calendar, Clock, Camera, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface LessonData {
+  id?: string;
+  courseId?: string;
+  curriculumIndex?: number;
   image: string;
   title: string;
+  courseTitle?: string;
   mentor: string;
   date: string;
   duration: string;
+  tutor?: {
+    name?: string;
+  };
 }
 
 interface JoinLessonModalProps {
@@ -21,7 +30,29 @@ export default function JoinLessonModal({
   onOpenChange,
   lesson,
 }: JoinLessonModalProps) {
+  const navigate = useNavigate();
+
   if (!lesson) return null;
+
+  const handleJoinLesson = () => {
+    if (!lesson.courseId) {
+      toast.error("Lesson channel information is missing.");
+      return;
+    }
+
+    const curriculumIndex = lesson.curriculumIndex ?? 0;
+    const params = new URLSearchParams({
+      courseId: lesson.courseId,
+      curriculumIndex: String(curriculumIndex),
+      title: lesson.title || lesson.courseTitle || "Live class",
+      mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
+    });
+
+    onOpenChange(false);
+    navigate(`/student/live-class/${lesson.id || lesson.courseId}?${params}`, {
+      state: { lesson },
+    });
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -97,7 +128,10 @@ export default function JoinLessonModal({
           >
             Cancel
           </Button>
-          <Button className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white">
+          <Button
+            className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white"
+            onClick={handleJoinLesson}
+          >
             Join now
           </Button>
         </div>

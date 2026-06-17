@@ -53,12 +53,22 @@ export const chatApi = baseApi.injectEndpoints({
     // 5. Send Message (REST Fallback)
     sendMessage: builder.mutation<
       Message,
-      { conversationId: string; content: string; messageType?: string }
+      {
+        conversationId: string;
+        content: string;
+        messageType?: Message["messageType"];
+        fileUrl?: string | null;
+      }
     >({
-      query: ({ conversationId, content, messageType = "TEXT" }) => ({
+      query: ({
+        conversationId,
+        content,
+        messageType = "TEXT",
+        fileUrl = null,
+      }) => ({
         url: `/chat/conversations/${conversationId}/messages`,
         method: "POST",
-        body: { content, messageType, fileUrl: null },
+        body: { content, messageType, fileUrl },
       }),
       transformResponse: (response: ApiResponse<Message>) => response.data,
       invalidatesTags: (_result, _error, { conversationId }) => [

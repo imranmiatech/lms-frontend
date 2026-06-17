@@ -8,6 +8,11 @@ import {
 import { chatApi } from "../redux/features/chat/chatApi";
 import { Message } from "../types/chat.types";
 
+interface SendMessageOptions {
+  messageType?: Message["messageType"];
+  fileUrl?: string | null;
+}
+
 export const useChatSocket = () => {
   const { socket, isConnected } = useSocket();
   const dispatch = useAppDispatch();
@@ -127,7 +132,11 @@ export const useChatSocket = () => {
 
   // --- Expose helper functions for the UI ---
 
-  const sendMessage = (conversationId: string, content: string) => {
+  const sendMessage = (
+    conversationId: string,
+    content: string,
+    options: SendMessageOptions = {},
+  ) => {
     // Guard: must be connected before emitting
     if (!socket || !isConnected) {
       console.warn("[Socket] Cannot send message: not connected");
@@ -137,13 +146,15 @@ export const useChatSocket = () => {
     // --- Optimistic Update ---
     if (currentUser) {
       const tempId = `optimistic-${Date.now()}`;
+      const messageType = options.messageType || "TEXT";
+      const fileUrl = options.fileUrl || null;
       const optimisticMessage: Message = {
         id: tempId,
         conversationId,
         senderId: currentUser.id,
         content,
-        messageType: "TEXT",
-        fileUrl: null,
+        messageType,
+        fileUrl,
         isEdited: false,
         isDeleted: false,
         createdAt: new Date().toISOString(),
@@ -172,8 +183,8 @@ export const useChatSocket = () => {
     socket.emit("sendMessage", {
       conversationId,
       content,
-      messageType: "TEXT",
-      fileUrl: null,
+      messageType: options.messageType || "TEXT",
+      fileUrl: options.fileUrl || null,
     });
   };
 
