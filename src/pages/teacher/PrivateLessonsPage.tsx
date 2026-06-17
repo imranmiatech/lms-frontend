@@ -4,7 +4,7 @@ import { Plus, Search, ChevronDown } from "lucide-react";
 import PrivateLessonsTable from "../../components/TeacherDashboard/privateLesson/PrivateLessonsTable";
 
 export interface Lesson {
-  id: number;
+  id: string | number;
   userName: string;
   email: string;
   lessonName: string;
@@ -18,7 +18,7 @@ export interface Lesson {
 
 const ALL_LESSONS: Lesson[] = [
   {
-    id: 1,
+    id: "61317580-5283-481a-b138-5264b15f7549-0",
     userName: "Albert Flores",
     email: "georgia.young@example.com",
     lessonName: "Jango Courses",
@@ -30,7 +30,7 @@ const ALL_LESSONS: Lesson[] = [
     isLive: true,
   },
   {
-    id: 2,
+    id: "61317580-5283-481a-b138-5264b15f7549-1",
     userName: "Jacob Jones",
     email: "nathan.roberts@example.com",
     lessonName: "Html",
@@ -41,7 +41,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Upcoming",
   },
   {
-    id: 3,
+    id: "61317580-5283-481a-b138-5264b15f7549-2",
     userName: "Floyd Miles",
     email: "debra.holt@example.com",
     lessonName: "Angular Courses",
@@ -52,7 +52,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Upcoming",
   },
   {
-    id: 4,
+    id: "61317580-5283-481a-b138-5264b15f7549-3",
     userName: "Robert Fox",
     email: "sara.cruz@example.com",
     lessonName: "LaravelCourses",
@@ -63,7 +63,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Upcoming",
   },
   {
-    id: 5,
+    id: "61317580-5283-481a-b138-5264b15f7549-4",
     userName: "Darlene Robertson",
     email: "michelle.rivera@example.com",
     lessonName: "NodeJS Courses",
@@ -74,7 +74,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Completed",
   },
   {
-    id: 6,
+    id: "61317580-5283-481a-b138-5264b15f7549-5",
     userName: "Leslie Alexander",
     email: "alma.lawson@example.com",
     lessonName: "Objective C Courses",
@@ -85,7 +85,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Cancelled",
   },
   {
-    id: 7,
+    id: "61317580-5283-481a-b138-5264b15f7549-6",
     userName: "Savannah Nguyen",
     email: "michael.mitc@example.com",
     lessonName: "CSS3 Courses",
@@ -96,7 +96,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Completed",
   },
   {
-    id: 8,
+    id: "61317580-5283-481a-b138-5264b15f7549-7",
     userName: "Courtney Henry",
     email: "courtney.henry@example.com",
     lessonName: "React Fundamentals",
@@ -107,7 +107,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Upcoming",
   },
   {
-    id: 9,
+    id: "61317580-5283-481a-b138-5264b15f7549-8",
     userName: "Jerome Bell",
     email: "jerome.bell@example.com",
     lessonName: "Python Basics",
@@ -118,7 +118,7 @@ const ALL_LESSONS: Lesson[] = [
     status: "Completed",
   },
   {
-    id: 10,
+    id: "61317580-5283-481a-b138-5264b15f7549-9",
     userName: "Kristin Watson",
     email: "kristin.watson@example.com",
     lessonName: "Vue.js Advanced",

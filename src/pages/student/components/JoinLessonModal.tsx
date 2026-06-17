@@ -1,6 +1,9 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Calendar, Clock, Camera, Mic } from "lucide-react";
+import { Calendar, Clock, Camera, Mic, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useJoinStudentLessonMutation } from "@/redux/features/agora/agoraApi";
+import { toast } from "react-hot-toast";
 
 interface LessonData {
   image: string;
@@ -21,7 +24,38 @@ export default function JoinLessonModal({
   onOpenChange,
   lesson,
 }: JoinLessonModalProps) {
+  const navigate = useNavigate();
+  const [joinLesson, { isLoading }] = useJoinStudentLessonMutation();
+
   if (!lesson) return null;
+
+  const handleJoin = async () => {
+    try {
+      // Assuming lesson.id is in format 'courseId:index' or similar, we extract the lessonId
+      // Or if lesson.id is already the lessonId
+      if (!lesson.id) {
+        toast.error("Lesson ID is missing.");
+        return;
+      }
+      
+      const res = await joinLesson(lesson.id).unwrap();
+      
+      if (res.success && res.data.agora) {
+        onOpenChange(false);
+        navigate("/live-class", {
+          state: {
+            credentials: res.data.agora,
+            role: "student",
+          },
+        });
+      } else {
+        toast.error("Failed to retrieve join credentials.");
+      }
+    } catch (error) {
+      console.error("Failed to join lesson:", error);
+      toast.error("Failed to join the class. Please try again later.");
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,11 +128,16 @@ export default function JoinLessonModal({
             variant="outline"
             className="flex-1 rounded-xl py-6 text-[16px] font-medium border-[#D1D5DB] hover:bg-gray-50 text-[#111827]"
             onClick={() => onOpenChange(false)}
+            disabled={isLoading}
           >
             Cancel
           </Button>
-          <Button className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white">
-            Join now
+          <Button 
+            onClick={handleJoin}
+            disabled={isLoading}
+            className="flex-1 rounded-xl py-6 text-[16px] font-medium bg-[#13322B] hover:bg-[#0e2520] text-white"
+          >
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Join now"}
           </Button>
         </div>
       </DialogContent>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, Pencil, Trash2, CheckCircle } from "lucide-react";
 import type { Lesson } from "@/pages/teacher/PrivateLessonsPage";
 import StatusBadge from "../privateLesson/StatusBadge";
+import TeacherJoinLessonModal from "./TeacherJoinLessonModal";
 
 interface PrivateLessonsTableProps {
   lessons: Lesson[];
@@ -11,16 +12,8 @@ export default function PrivateLessonsTable({
   lessons,
 }: PrivateLessonsTableProps) {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [joinedLessons, setJoinedLessons] = useState<Set<number>>(new Set());
-
+  const [joinedLessons, setJoinedLessons] = useState<Set<string | number>>(new Set());
   const closeConfirmModal = () => setSelectedLesson(null);
-
-  const handleJoinConfirm = () => {
-    if (selectedLesson) {
-      setJoinedLessons((prev) => new Set(prev).add(selectedLesson.id));
-      closeConfirmModal();
-    }
-  };
 
   return (
     <div className="w-full">
@@ -161,38 +154,11 @@ export default function PrivateLessonsTable({
       </div>
 
       {selectedLesson && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-orange-100 mb-4">
-                <div className="h-3 w-3 rounded-full bg-orange-500 animate-pulse"></div>
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">
-                Want to join this lesson?
-              </h3>
-              <p className="text-sm text-gray-500 mb-6">
-                You are about to join the live session for <br />
-                <span className="font-semibold text-gray-700">
-                  {selectedLesson.lessonName}
-                </span>
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={closeConfirmModal}
-                  className="flex-1 px-4 py-2.5 border border-gray-200 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleJoinConfirm}
-                  className="flex-1 px-4 py-2.5 bg-[#F97316] text-white text-sm font-semibold rounded-xl hover:bg-[#ea6c0c] transition-colors shadow-sm shadow-orange-200 cursor-pointer"
-                >
-                  Confirm Join
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <TeacherJoinLessonModal
+          open={!!selectedLesson}
+          onOpenChange={(open) => !open && setSelectedLesson(null)}
+          lesson={selectedLesson}
+        />
       )}
     </div>
   );

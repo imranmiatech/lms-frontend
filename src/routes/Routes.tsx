@@ -45,6 +45,7 @@ import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
 import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
+import LiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
 // ✅ NEW IMPORTS
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
@@ -115,6 +116,12 @@ const router = createBrowserRouter([
         element: <ContactPage />,
       },
     ],
+  },
+  
+  /* Live Class Route (Full Screen) */
+  {
+    path: "/live-class",
+    element: <LiveClassPage />,
   },
 
   /* Client Dashboard */
