@@ -45,7 +45,6 @@ import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
-import GroupClassesPages from "@/pages/teacher/GroupClassesPages";
 import GenericLiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";

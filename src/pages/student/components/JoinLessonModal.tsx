@@ -124,7 +124,6 @@ export default function JoinLessonModal({
             variant="outline"
             className="flex-1 rounded-xl py-6 text-[16px] font-medium border-[#D1D5DB] hover:bg-gray-50 text-[#111827]"
             onClick={() => onOpenChange(false)}
-            disabled={isLoading}
           >
             Cancel
           </Button>
