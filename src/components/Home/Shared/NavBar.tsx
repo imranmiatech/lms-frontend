@@ -55,11 +55,11 @@ const NavBar: React.FC = () => {
     if (!user) return "/dashboard";
     switch (user.role) {
       case "admin":
-        return "/admin/dashboard";
+        return "/admin-dashboard";
       case "tutor":
-        return "/tutor/dashboard";
+        return "/teacher";
       case "student":
-        return "/student/dashboard";
+        return "/student";
       default:
         return "/dashboard";
     }

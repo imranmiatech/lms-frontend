@@ -1,0 +1,205 @@
+import React from "react";
+import { Eye, Check, X, Trash2, Star } from "lucide-react";
+
+export interface UserItem {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  student: string; // e.g. "40" or "-"
+  rating: string; // e.g. "4.0" or "-"
+  status: "Active" | "Pending" | "Suspended";
+  joined: string;
+  image: string;
+}
+
+interface StudentAndTeacherManagementTableProps {
+  users: UserItem[];
+  onView: (id: string) => void;
+  onApprove: (id: string) => void;
+  onReject: (id: string) => void;
+  onDelete: (id: string) => void;
+  userType: "Teacher" | "Student";
+}
+
+const StudentAndTeacherManagementTable: React.FC<StudentAndTeacherManagementTableProps> = ({
+  users,
+  onView,
+  onApprove,
+  onReject,
+  onDelete,
+  userType,
+}) => {
+  return (
+    <div className="w-full bg-white border border-[#F2F4F7] rounded-[12px] shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left">
+          <thead>
+            <tr className="bg-[#F8F9FA] border-b border-gray-100">
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                {userType} Name
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Subject
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Student
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Rating
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Status
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Joined
+              </th>
+              <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {users.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-6 py-8 text-center text-gray-500 font-sans">
+                  No {userType.toLowerCase()}s found.
+                </td>
+              </tr>
+            ) : (
+              users.map((user) => {
+                // Determine status badge classes
+                let statusBadgeClass = "";
+                if (user.status === "Active") {
+                  statusBadgeClass = "bg-[#ECFDF5] text-[#079455] border-[#D1FADF]";
+                } else if (user.status === "Pending") {
+                  statusBadgeClass = "bg-[#FFF9F2] text-[#B54708] border-[#FFEADA]";
+                } else if (user.status === "Suspended") {
+                  statusBadgeClass = "bg-[#FEF2F2] text-[#D92D20] border-[#FEE2E2]";
+                }
+
+                return (
+                  <tr
+                    key={user.id}
+                    className="hover:bg-gray-50/50 transition-colors duration-150"
+                  >
+                    {/* User Name & Image */}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={user.image}
+                          alt={user.name}
+                          className="w-10 h-10 rounded-full object-cover border border-gray-100"
+                        />
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-gray-900 text-sm sm:text-[15px] font-sans leading-tight">
+                            {user.name}
+                          </span>
+                          <span className="text-xs text-gray-500 font-sans mt-0.5">
+                            {user.email}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Subject */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                      {user.subject}
+                    </td>
+
+                    {/* Student */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                      {user.student}
+                    </td>
+
+                    {/* Rating */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                      <div className="flex items-center gap-1">
+                        <Star
+                          className={`w-4 h-4 ${
+                            user.rating === "-" ? "text-gray-300" : "text-[#E27E36] fill-[#E27E36]"
+                          }`}
+                        />
+                        <span>{user.rating}</span>
+                      </div>
+                    </td>
+
+                    {/* Status Badge */}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${statusBadgeClass} font-sans`}
+                      >
+                        {user.status}
+                      </span>
+                    </td>
+
+                    {/* Joined Date */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#475467] font-sans">
+                      {user.joined}
+                    </td>
+
+                    {/* Actions */}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      <div className="flex items-center gap-3">
+                        {/* View action (always present) */}
+                        <button
+                          onClick={() => onView(user.id)}
+                          className="p-1 hover:bg-[#EFF8FF] rounded-lg transition-colors text-[#1570EF]"
+                          title={`View ${userType.toLowerCase()} details`}
+                        >
+                          <Eye className="w-5 h-5" />
+                        </button>
+
+                        {/* Status specific actions */}
+                        {user.status === "Active" && (
+                          <button
+                            onClick={() => onDelete(user.id)}
+                            className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20]"
+                            title="Suspend user"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        )}
+
+                        {user.status === "Pending" && (
+                          <>
+                            <button
+                              onClick={() => onApprove(user.id)}
+                              className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455]"
+                              title="Approve user"
+                            >
+                              <Check className="w-5 h-5" />
+                            </button>
+                            <button
+                              onClick={() => onReject(user.id)}
+                              className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20]"
+                              title="Reject user"
+                            >
+                              <X className="w-5 h-5" />
+                            </button>
+                          </>
+                        )}
+
+                        {user.status === "Suspended" && (
+                          <button
+                            onClick={() => onApprove(user.id)}
+                            className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455]"
+                            title="Re-activate user"
+                          >
+                            <Check className="w-5 h-5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default StudentAndTeacherManagementTable;

@@ -1,104 +1,217 @@
 import { FaArrowUp } from "react-icons/fa";
+import {
+  DollarSign,
+  Users,
+  GraduationCap,
+  BookOpen,
+  Clock,
+  Calendar,
+  Wallet,
+  Layers,
+  HelpCircle,
+} from "lucide-react";
 
-import activestaff from "@/assets/Logo/activestaff.svg";
-import totalpatients from "@/assets/Logo/totalpatients.svg";
-import warningerror from "@/assets/Logo/warningerror.svg";
-import success from "@/assets/Logo/success.svg";
+export interface StatusItem {
+  title: string;
+  amount: string;
+  change?: string;
+  unit?: string;
+}
 
-const DashboardCard = () => {
-  const statusData = [
+interface DashboardCardProps {
+  statusData?: StatusItem[];
+}
+
+const DashboardCard = ({ statusData }: DashboardCardProps) => {
+  // Fallback default data matching the screenshot exactly
+  const defaultStatusData: StatusItem[] = [
     {
-      title: "Active Staff",
-      amount: "23",
-      change: "30",
-      unit: "Total",
-      icon: activestaff,
+      title: "Total Revenue",
+      amount: "$328,500",
     },
     {
-      title: "Total Patients",
-      amount: "148",
-      change: "",
-      unit: "Patients",
-      icon: totalpatients,
+      title: "Total User",
+      amount: "757",
     },
     {
-      title: "CRITICAL: Unsigned Notes",
-      amount: "7",
-      change: "",
-      unit: "Notes Pending Signature",
-      icon: warningerror,
+      title: "Active Students",
+      amount: "673",
     },
     {
-      title: "Last Audit",
-      amount: "Successful",
-      change: "2",
-      unit: "hours ago",
-      icon: success,
+      title: "Active Teacher",
+      amount: "84",
+    },
+    {
+      title: "Pending teacher",
+      amount: "5",
+    },
+    {
+      title: "Active Courses",
+      amount: "96",
+    },
+    {
+      title: "Pending Payouts",
+      amount: "$45,230",
+    },
+    {
+      title: "Active Group",
+      amount: "22",
     },
   ];
 
-  const colors = ["#767676", "#767676", "#F3AA4B", "#4CAF50"];
+  const dataToRender = statusData || defaultStatusData;
+
+  const getCardTheme = (title: string, amount: string) => {
+    const normalizedTitle = title.toLowerCase();
+
+    if (normalizedTitle.includes("revenue")) {
+      return {
+        Icon: DollarSign,
+        containerClass: "bg-[#ECFDF5] border border-[#D1FADF]",
+        iconColor: "#079455",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (amount === "Successful" || normalizedTitle.includes("audit")) {
+      return {
+        Icon: DollarSign,
+        containerClass: "bg-[#ECFDF5] border border-[#D1FADF]",
+        iconColor: "#079455",
+        amountColor: "text-[#079455]", // success green
+      };
+    }
+    if (normalizedTitle.includes("payout")) {
+      return {
+        Icon: Wallet,
+        containerClass: "bg-[#FEF2F2] border border-[#FEE2E2]",
+        iconColor: "#D92D20",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (
+      normalizedTitle.includes("pending teacher") ||
+      normalizedTitle.includes("critical")
+    ) {
+      return {
+        Icon: Clock,
+        containerClass: "bg-[#FEF2F2] border border-[#FEE2E2]",
+        iconColor: "#D92D20",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (normalizedTitle.includes("student")) {
+      return {
+        Icon: GraduationCap,
+        containerClass: "bg-[#FFF1F2] border border-[#FFE4E6]",
+        iconColor: "#E11D48",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (normalizedTitle.includes("teacher")) {
+      return {
+        Icon: BookOpen,
+        containerClass: "bg-[#F0FDFA] border border-[#CCFBF1]",
+        iconColor: "#0D9488",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (
+      normalizedTitle.includes("user") ||
+      normalizedTitle.includes("staff") ||
+      normalizedTitle.includes("patient")
+    ) {
+      return {
+        Icon: Users,
+        containerClass: "bg-[#EFF8FF] border border-[#D1E9FF]",
+        iconColor: "#1570EF",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (normalizedTitle.includes("course")) {
+      return {
+        Icon: Calendar,
+        containerClass: "bg-[#F8F9FA] border border-[#E4E7EC]",
+        iconColor: "#475467",
+        amountColor: "text-[#101828]",
+      };
+    }
+    if (normalizedTitle.includes("group")) {
+      return {
+        Icon: Layers,
+        containerClass: "bg-[#EFF8FF] border border-[#D1E9FF]",
+        iconColor: "#1570EF",
+        amountColor: "text-[#101828]",
+      };
+    }
+
+    // Fallback
+    return {
+      Icon: HelpCircle,
+      containerClass: "bg-[#F8F9FA] border border-[#E4E7EC]",
+      iconColor: "#475467",
+      amountColor: "text-[#101828]",
+    };
+  };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5 w-full">
-      {statusData.map((single, index) => {
-        const isNegative = single.change.includes("-");
-        const changeColor = isNegative ? "#E35A5F" : "#12CC1E";
-
-        // Determine color for amount
-        let amountColor = "#000000";
-        if (single.amount === "Successful") amountColor = "#4CAF50";
-        if (single.amount === "7") amountColor = "#F3AA4B";
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+      {dataToRender.map((single) => {
+        const isNegative = single.change?.includes("-") || false;
+        const changeColorClass = isNegative
+          ? "text-[#E35A5F]"
+          : "text-[#12CC1E]";
+        const theme = getCardTheme(single.title, single.amount);
+        const IconComponent = theme.Icon;
 
         return (
           <div
             key={single.title}
-            className="w-full h-[198px] p-5 sm:p-6 bg-white rounded-[16px] flex flex-col justify-between shadow-sm space-y-4"
+            className="w-full bg-white rounded-[12px] border border-[#F2F4F7] p-5 flex flex-col justify-between shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] hover:shadow-md transition-shadow duration-200"
           >
-            {/* Top Row */}
-            <div className="space-y-2">
-              <div className="bg-[#F9F8F6] border-[#F6F4F2] w-[48px] h-[48px] rounded-[12px] p-[12px] flex items-center justify-center">
-                <img
-                  src={single.icon}
-                  alt={single.title}
-                  className="w-6 h-6 object-contain"
+            {/* Top Row: Icon & Title */}
+            <div className="flex items-center gap-3">
+              <div
+                className={`w-10 h-10 rounded-[8px] flex items-center justify-center ${theme.containerClass}`}
+              >
+                <IconComponent
+                  className="w-5 h-5"
+                  style={{ color: theme.iconColor }}
                 />
               </div>
-
-              <h1
-                className="text-[18px] leading-[160%] font-sans font-medium"
-                style={{ color: colors[index] }}
-              >
+              <span className="text-[15px] font-medium text-[#344054] leading-tight font-sans">
                 {single.title}
-              </h1>
+              </span>
             </div>
 
-            {/* Centered Amount */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-start">
-                <h2
-                  className="text-xl sm:text-2xl md:text-3xl font-semibold font-Robot tracking-[-0.68px]"
-                  style={{ color: amountColor }}
-                >
-                  {single.amount}
-                </h2>
-              </div>
+            {/* Bottom Row: Amount and Subtext */}
+            <div className="mt-5 flex flex-col gap-1">
+              <h2
+                className={`text-2xl sm:text-[28px] font-semibold tracking-[-0.6px] font-sans ${theme.amountColor}`}
+              >
+                {single.amount}
+              </h2>
 
-              {/* Bottom Row */}
-              <div className="flex items-center justify-start gap-1 text-sm font-Robot">
-                {single.change && (
-                  <>
-                    <FaArrowUp
-                      style={{
-                        color: changeColor,
-                        transform: isNegative ? "rotate(180deg)" : "none",
-                      }}
-                    />
-                    <span style={{ color: changeColor }}>{single.change}</span>
-                  </>
-                )}
-                <span className="text-[#767676] ml-1">{single.unit}</span>
-              </div>
+              {/* Change/Unit row */}
+              {(single.change || single.unit) && (
+                <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-medium font-sans">
+                  {single.change && (
+                    <span
+                      className={`flex items-center gap-0.5 ${changeColorClass}`}
+                    >
+                      <FaArrowUp
+                        className="w-3 h-3"
+                        style={{
+                          transform: isNegative ? "rotate(180deg)" : "none",
+                        }}
+                      />
+                      {single.change}
+                    </span>
+                  )}
+                  {single.unit && (
+                    <span className="text-[#475467]">{single.unit}</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         );

@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import {
   useGetUpcomingCoursesQuery,
-  useEnrollInCourseMutation,
+  useCreateCheckoutSessionMutation,
 } from "./courseApi";
 import {
   transformToUICourses,
@@ -46,9 +46,9 @@ export const useUpcomingCourseData = (options?: UseCourseDataOptions) => {
     return transformToUICourses(upcomingCoursesData.data);
   }, [upcomingCoursesData?.data]);
 
-  // Enroll mutation
-  const [enrollInCourse, { isLoading: isEnrolling }] =
-    useEnrollInCourseMutation();
+  // Create checkout session mutation
+  const [createCheckoutSession, { isLoading: isEnrolling }] =
+    useCreateCheckoutSessionMutation();
 
   // Filter and sort courses
   const processedCourses = useMemo(() => {
@@ -64,19 +64,17 @@ export const useUpcomingCourseData = (options?: UseCourseDataOptions) => {
     email: string,
   ) => {
     try {
-      const result = await enrollInCourse({ courseId }).unwrap();
-      if (result.success) {
-        setEnrolledCourseIds((prev) => [...prev, courseId]);
-        // Refetch courses to update enrollment counts
-        await refetchCourses();
+      const result = await createCheckoutSession({ courseId }).unwrap();
+      if (result.success && result.data?.url) {
+        window.location.href = result.data.url;
         return { success: true, message: result.message };
       }
-      return { success: false, message: "Enrollment failed" };
+      return { success: false, message: result.message || "Checkout session creation failed" };
     } catch (error: any) {
-      console.error("Enrollment error:", error);
+      console.error("Payment session creation error:", error);
       return {
         success: false,
-        message: error?.data?.message || "Failed to enroll in course",
+        message: error?.data?.message || "Failed to initiate payment",
       };
     }
   };

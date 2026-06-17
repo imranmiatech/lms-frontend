@@ -9,6 +9,7 @@ import ResetPassword from "@/pages/ResetPassword";
 
 import AdminLayout from "@/Layout/AdminLayout";
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
+import UserManagementPage from "@/pages/Admin/UserManagementPage";
 import SettingsPage from "@/pages/Admin/SettingsPage";
 
 import ClientLayout from "@/Layout/ClientLayout";
@@ -48,6 +49,7 @@ import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGrou
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
 import ManageCoursePage from "../pages/teacher/ManageCoursePage";
 import TeacherProfileSetup from "@/pages/TeacherProfileSetup/TeacherProfileSetup";
+import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
 
 // ✅ NEW: Student Details Page (replaces the old placeholder)
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
@@ -59,17 +61,66 @@ const router = createBrowserRouter([
     element: <App />,
     children: [
       { index: true, element: <Home /> },
-      { path: "login", element: <Login /> },
-      { path: "signup", element: <Signup /> },
-      { path: "teacher-setup", element: <TeacherProfileSetup /> },
-      { path: "forgot-password", element: <ForgotPassword /> },
-      { path: "reset-password", element: <ResetPassword /> },
-      { path: "teachers", element: <TeacherListPage /> },
-      { path: "teachers/:id", element: <TeacherDetailsPage /> },
-      { path: "courses", element: <CoursesPage /> },
-      { path: "course-details/:courseId", element: <CourseDetailsPage /> },
-      { path: "about", element: <AboutPage /> },
-      { path: "contact", element: <ContactPage /> },
+      { path: "/login", element: <Login /> },
+      { path: "/signup", element: <Signup /> },
+      {
+        path: "/teacher-setup",
+        element: <TeacherProfileSetup />,
+      },
+      {
+        // path: "/",
+        index: true,
+        element: <Home />,
+      },
+
+      {
+        path: "/login",
+        element: <Login />,
+      },
+      {
+        path: "/signup",
+        element: <Signup />,
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/reset-password",
+        element: <ResetPassword />,
+      },
+      {
+        path: "/teachers",
+        element: <TeacherListPage />,
+      },
+      {
+        path: "/teachers/:id",
+        element: <TeacherDetailsPage />,
+      },
+      {
+        path: "/courses",
+        element: <CoursesPage />,
+      },
+      // {
+      //   path: "/course-details",
+      //   element: <CourseDetailsPage />,
+      // },
+      {
+        path: "/course-details/:courseId",
+        element: <CourseDetailsPage />,
+      },
+      {
+        path: "/payment/success",
+        element: <PaymentSuccess />,
+      },
+      {
+        path: "/about",
+        element: <AboutPage />,
+      },
+      {
+        path: "/contact",
+        element: <ContactPage />,
+      },
     ],
   },
 
@@ -90,6 +141,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
+      { path: "user", element: <UserManagementPage /> },
+      { path: "group-class", element: <AdminDashboardPage /> },
+      { path: "booking", element: <AdminDashboardPage /> },
+      { path: "payments", element: <AdminDashboardPage /> },
+      { path: "payouts", element: <AdminDashboardPage /> },
+      { path: "support", element: <AdminDashboardPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
