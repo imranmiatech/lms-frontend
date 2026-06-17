@@ -54,6 +54,11 @@ import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
 // ✅ NEW: Student Details Page (replaces the old placeholder)
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
+import GroupClassPage from "@/pages/Admin/GroupClassPage";
+import GroupClassDetails from "@/components/AdminDashboard/GroupClass/GroupClassDetails";
+import SupportPage from "@/pages/Admin/SupportPage";
+import PayoutsPages from "@/pages/Admin/PayoutsPages";
+import BookingPage from "@/pages/Admin/BookingPage";
 
 const router = createBrowserRouter([
   {
@@ -142,11 +147,12 @@ const router = createBrowserRouter([
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
       { path: "user", element: <UserManagementPage /> },
-      { path: "group-class", element: <AdminDashboardPage /> },
-      { path: "booking", element: <AdminDashboardPage /> },
-      { path: "payments", element: <AdminDashboardPage /> },
-      { path: "payouts", element: <AdminDashboardPage /> },
-      { path: "support", element: <AdminDashboardPage /> },
+      { path: "group-class", element: <GroupClassPage /> },
+      { path: "group-class/:id", element: <GroupClassDetails /> },
+      { path: "booking", element: <BookingPage /> },
+      { path: "payments", element: <PaymentsPage /> },
+      { path: "payouts", element: <PayoutsPages /> },
+      { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
