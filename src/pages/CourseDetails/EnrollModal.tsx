@@ -261,11 +261,21 @@ export default function EnrollModal({
                     Cancel
                   </button>
                   <button
-                    onClick={handleNextStep}
-                    className="flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer"
+                    onClick={() => onConfirm("", "")}
+                    disabled={isEnrolling}
+                    className="flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <span>Continue payment</span>
-                    <ChevronRight className="w-4 h-4" />
+                    {isEnrolling ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Continue payment</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
                 </div>
               </motion.div>

@@ -88,7 +88,10 @@ const DashboardCard = ({ statusData }: DashboardCardProps) => {
         amountColor: "text-[#101828]",
       };
     }
-    if (normalizedTitle.includes("pending teacher") || normalizedTitle.includes("critical")) {
+    if (
+      normalizedTitle.includes("pending teacher") ||
+      normalizedTitle.includes("critical")
+    ) {
       return {
         Icon: Clock,
         containerClass: "bg-[#FEF2F2] border border-[#FEE2E2]",
@@ -154,7 +157,9 @@ const DashboardCard = ({ statusData }: DashboardCardProps) => {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
       {dataToRender.map((single) => {
         const isNegative = single.change?.includes("-") || false;
-        const changeColorClass = isNegative ? "text-[#E35A5F]" : "text-[#12CC1E]";
+        const changeColorClass = isNegative
+          ? "text-[#E35A5F]"
+          : "text-[#12CC1E]";
         const theme = getCardTheme(single.title, single.amount);
         const IconComponent = theme.Icon;
 
@@ -187,10 +192,12 @@ const DashboardCard = ({ statusData }: DashboardCardProps) => {
               </h2>
 
               {/* Change/Unit row */}
-              { (single.change || single.unit) && (
+              {(single.change || single.unit) && (
                 <div className="flex items-center gap-1.5 text-xs sm:text-[13px] font-medium font-sans">
                   {single.change && (
-                    <span className={`flex items-center gap-0.5 ${changeColorClass}`}>
+                    <span
+                      className={`flex items-center gap-0.5 ${changeColorClass}`}
+                    >
                       <FaArrowUp
                         className="w-3 h-3"
                         style={{
@@ -200,7 +207,9 @@ const DashboardCard = ({ statusData }: DashboardCardProps) => {
                       {single.change}
                     </span>
                   )}
-                  {single.unit && <span className="text-[#475467]">{single.unit}</span>}
+                  {single.unit && (
+                    <span className="text-[#475467]">{single.unit}</span>
+                  )}
                 </div>
               )}
             </div>

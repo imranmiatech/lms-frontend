@@ -33,7 +33,7 @@ export const tutorsApi = baseApi.injectEndpoints({
         url: `/users/${id}`,
         method: "GET",
       }),
-      providesTags: (result, error, id) => [{ type: "Tutors", id }],
+      providesTags: (_result, _error, id) => [{ type: "Tutors", id }],
     }),
   }),
   overrideExisting: false,
