@@ -12,17 +12,12 @@ src/components/Home/Hero/UpcomingGroupClasses.tsx(78,14): error TS6133: 'refetch
 src/components/Home/Hero/UpcomingGroupClasses.tsx(97,5): error TS6133: 'name' is declared but its value is never read.
 src/components/Home/Hero/UpcomingGroupClasses.tsx(98,5): error TS6133: 'email' is declared but its value is never read.
 src/components/TeacherDashboard/Message/MessageLayout.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
-src/components/TeacherDashboard/privateLesson/PrivateLessonsTable.tsx(105,25): error TS6133: 'setJoinedLessons' is declared but its value is never read.
-src/components/TeacherDashboard/privateLesson/PrivateLessonsTable.tsx(340,33): error TS2367: This comparison appears to be unintentional because the types 'LessonStatus' and '"upcoming"' have no overlap.
-src/components/TeacherDashboard/privateLesson/PrivateLessonsTable.tsx(340,77): error TS2367: This comparison appears to be unintentional because the types 'LessonStatus' and '"live"' have no overlap.
-src/components/TeacherDashboard/privateLesson/PrivateLessonsTable.tsx(340,113): error TS2367: This comparison appears to be unintentional because the types 'LessonStatus' and '"completed"' have no overlap.
-src/components/TeacherDashboard/privateLesson/PrivateLessonsTable.tsx(341,33): error TS2367: This comparison appears to be unintentional because the types 'LessonStatus' and '"live"' have no overlap.
-src/components/TeacherDashboard/privateLesson/TeacherJoinLessonModal.tsx(1,1): error TS6192: All imports in import declaration are unused.
 src/pages/CourseDetails/CourseDetailsPage.tsx(13,3): error TS6133: 'Loader2' is declared but its value is never read.
 src/pages/CourseDetails/EnrollModal.tsx(63,9): error TS6133: 'handleNextStep' is declared but its value is never read.
 src/pages/CoursesPage/EnrollModal.tsx(103,9): error TS6133: 'handleNextStep' is declared but its value is never read.
 src/pages/student/Dashboard/Dashboard.tsx(12,31): error TS6133: 'isLoading' is declared but its value is never read.
 src/pages/student/Messages/Messages.tsx(1,1): error TS6133: 'React' is declared but its value is never read.
+src/pages/teacher/LiveClass/TeacherPrivateWaitingRoom.tsx(79,15): error TS6133: 'lessonInfo' is declared but its value is never read.
 src/pages/teacher/ManageCoursePage.tsx(46,11): error TS2322: Type '{ title: any; description: any; image: any; }' is not assignable to type 'IntrinsicAttributes & CourseHeaderProps'.
   Property 'title' does not exist on type 'IntrinsicAttributes & CourseHeaderProps'.
 src/pages/teacher/ManageCoursePage.tsx(54,11): error TS2322: Type '{ enrolledStudents: any; totalEarning: any; nextLesson: any; }' is not assignable to type 'IntrinsicAttributes & CourseStatsCardsProps'.
@@ -30,3 +25,4 @@ src/pages/teacher/ManageCoursePage.tsx(54,11): error TS2322: Type '{ enrolledStu
 src/pages/teacher/ManageCoursePage.tsx(64,37): error TS2741: Property 'courseId' is missing in type '{}' but required in type 'StudentsTabProps'.
 src/pages/teacher/ManageCoursePage.tsx(65,36): error TS2741: Property 'courseId' is missing in type '{}' but required in type 'LessonsTabProps'.
 src/pages/teacher/ManageCoursePage.tsx(66,38): error TS2741: Property 'courseId' is missing in type '{}' but required in type 'ResourcesTabProps'.
+src/redux/features/studentDashboard/privateLessons/privateLessonsApi.ts(18,22): error TS2322: Type '"StudentPrivateLessons"' is not assignable to type 'TagDescription<"User" | "Course" | "Enrollment" | "Contact" | "Tutors" | "Calendar" | "Settings" | "Dashboard" | "Conversation" | "Message" | "Notifications"> | null | undefined'.

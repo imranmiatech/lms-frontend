@@ -8,26 +8,48 @@ import {
 interface ParticipantGridProps {
   localVideoTrack: ICameraVideoTrack | null;
   localAudioTrack: IMicrophoneAudioTrack | null;
+  localScreenTrack?: ILocalVideoTrack | null;
   remoteUsers: IAgoraRTCRemoteUser[];
   isCameraOn: boolean;
 }
 
 export default function ParticipantGrid({
   localVideoTrack,
+  localScreenTrack,
   remoteUsers,
   isCameraOn,
 }: ParticipantGridProps) {
   const localVideoRef = useRef<HTMLDivElement>(null);
+  const localScreenRef = useRef<HTMLDivElement>(null);
 
   // Play local video track when it's available and camera is on
   useEffect(() => {
     if (localVideoTrack && isCameraOn && localVideoRef.current) {
       localVideoTrack.play(localVideoRef.current);
     }
+    
+    return () => {
+      if (localVideoTrack) {
+        localVideoTrack.stop();
+      }
+    };
   }, [localVideoTrack, isCameraOn]);
 
+  // Play local screen track when it's available
+  useEffect(() => {
+    if (localScreenTrack && localScreenRef.current) {
+      localScreenTrack.play(localScreenRef.current);
+    }
+    
+    return () => {
+      if (localScreenTrack) {
+        localScreenTrack.stop();
+      }
+    };
+  }, [localScreenTrack]);
+
   // Determine grid layout based on participant count
-  const totalParticipants = 1 + remoteUsers.length;
+  const totalParticipants = 1 + (localScreenTrack ? 1 : 0) + remoteUsers.length;
   let gridClass = "grid-cols-1";
   if (totalParticipants === 2) gridClass = "grid-cols-1 md:grid-cols-2";
   else if (totalParticipants <= 4) gridClass = "grid-cols-2";
@@ -55,6 +77,19 @@ export default function ParticipantGrid({
         </div>
       </div>
 
+      {/* Local Screen Share */}
+      {localScreenTrack && (
+        <div className="relative w-full h-full min-h-[200px] bg-gray-900 rounded-2xl overflow-hidden shadow-lg border border-blue-500/50 group">
+          <div ref={localScreenRef} className="w-full h-full object-contain" />
+          
+          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <div className="bg-blue-600/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-blue-400/50">
+              <span className="text-white text-sm font-medium">Your Screen</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Remote Users */}
       {remoteUsers.map((user) => (
         <RemoteUserCard key={user.uid} user={user} />
@@ -72,9 +107,13 @@ function RemoteUserCard({ user }: { user: IAgoraRTCRemoteUser }) {
     if (user.videoTrack && remoteVideoRef.current) {
       user.videoTrack.play(remoteVideoRef.current);
     }
-    // Note: Audio track playing is usually handled at the root connection level,
-    // but can be safely called here if needed.
-  }, [user.videoTrack]);
+    
+    return () => {
+      if (user.videoTrack) {
+        user.videoTrack.stop();
+      }
+    };
+  }, [user.videoTrack, user.hasVideo]);
 
   return (
     <div className="relative w-full h-full min-h-[200px] bg-gray-800 rounded-2xl overflow-hidden shadow-lg border border-gray-700/50 group">

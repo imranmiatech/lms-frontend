@@ -43,6 +43,7 @@ export default function VideoClassRoom({
   // Screen Share Client
   const screenClientRef = useRef<IAgoraRTCClient | null>(null);
   const screenTrackRef = useRef<ILocalVideoTrack | null>(null);
+  const screenAudioTrackRef = useRef<ILocalAudioTrack | null>(null);
 
   const [remoteUsers, setRemoteUsers] = useState<IAgoraRTCRemoteUser[]>([]);
   const [isJoined, setIsJoined] = useState(false);
@@ -55,22 +56,27 @@ export default function VideoClassRoom({
   const isJoinedRef = useRef(false);
 
   useEffect(() => {
-    if (isJoiningRef.current || isJoinedRef.current) return;
-
     let cancelled = false;
-    const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-    clientRef.current = client;
-    isJoiningRef.current = true;
+    let localClient: IAgoraRTCClient | null = null;
+    let localAudio: IMicrophoneAudioTrack | null = null;
+    let localVideo: ICameraVideoTrack | null = null;
 
     const handleUserPublished = async (
       user: IAgoraRTCRemoteUser,
       mediaType: "audio" | "video"
     ) => {
-      await client.subscribe(user, mediaType);
+      if (!localClient) return;
+
+      // CRITICAL: Prevent subscribing to our OWN screen share stream
+      // This causes infinite mirroring, bandwidth exhaustion, and instability!
+      if (screenShareCredentials && user.uid === screenShareCredentials.uid) {
+        return;
+      }
+
+      await localClient.subscribe(user, mediaType);
       
       if (mediaType === "video") {
-        setRemoteUsers(Array.from(client.remoteUsers));
-        // We let the ParticipantGrid component handle the play() using a ref.
+        setRemoteUsers(Array.from(localClient.remoteUsers));
       }
       if (mediaType === "audio") {
         user.audioTrack?.play();
@@ -78,17 +84,25 @@ export default function VideoClassRoom({
     };
 
     const handleUserUnpublished = () => {
-      setRemoteUsers(Array.from(client.remoteUsers));
+      if (!localClient) return;
+      setRemoteUsers(Array.from(localClient.remoteUsers));
     };
 
-    const joinClass = async () => {
-      try {
-        client.on("user-published", handleUserPublished);
-        client.on("user-unpublished", handleUserUnpublished);
-        client.on("user-left", handleUserUnpublished);
+    const initClass = async () => {
+      // 1. Wait out React 18 StrictMode double-mount
+      await new Promise((r) => setTimeout(r, 100));
+      if (cancelled) return;
 
+      try {
         setStatus("Joining channel...");
-        await client.join(
+        localClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+        clientRef.current = localClient;
+
+        localClient.on("user-published", handleUserPublished);
+        localClient.on("user-unpublished", handleUserUnpublished);
+        localClient.on("user-left", handleUserUnpublished);
+
+        await localClient.join(
           agoraCredentials.appId,
           agoraCredentials.channelName,
           agoraCredentials.token,
@@ -98,6 +112,10 @@ export default function VideoClassRoom({
         if (cancelled) return;
 
         setStatus("Starting camera and microphone...");
+        // 2. Add delay to ensure WaitingRoom has fully released the camera
+        await new Promise((r) => setTimeout(r, 500));
+        if (cancelled) return;
+
         const [audioTrack, videoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
 
         if (cancelled) {
@@ -106,51 +124,62 @@ export default function VideoClassRoom({
           return;
         }
 
+        localAudio = audioTrack;
+        localVideo = videoTrack;
         localAudioTrackRef.current = audioTrack;
         localVideoTrackRef.current = videoTrack;
         
-        await client.publish([audioTrack, videoTrack]);
+        await localClient.publish([audioTrack, videoTrack]);
 
-        isJoinedRef.current = true;
+        if (cancelled) return;
+
         setIsJoined(true);
         setStatus("You are in the live class");
-      } catch (error) {
+      } catch (error: any) {
+        const errStr = error?.toString?.() || String(error);
+        if (cancelled || errStr.includes("OPERATION_ABORTED") || errStr.includes("cancel token")) {
+          console.log("Join cancelled or aborted cleanly.");
+          return;
+        }
         console.error("Failed to join Agora class:", error);
         toast.error("Could not join the live class.");
         setStatus("Failed to join class");
-      } finally {
-        isJoiningRef.current = false;
       }
     };
 
-    joinClass();
+    initClass();
 
     return () => {
       cancelled = true;
-      client.removeAllListeners();
       
-      localAudioTrackRef.current?.close();
-      localVideoTrackRef.current?.close();
+      if (localAudio) localAudio.close();
+      if (localVideo) localVideo.close();
+      
       localAudioTrackRef.current = null;
       localVideoTrackRef.current = null;
 
-      if (isJoinedRef.current || isJoiningRef.current) {
-        client.leave().catch(console.error);
+      if (localClient) {
+        localClient.removeAllListeners();
+        localClient.leave().catch(console.error);
       }
-
+      
       // Cleanup screen share
       if (screenTrackRef.current) {
         screenTrackRef.current.close();
         screenTrackRef.current = null;
       }
+      if (screenAudioTrackRef.current) {
+        screenAudioTrackRef.current.close();
+        screenAudioTrackRef.current = null;
+      }
       if (screenClientRef.current) {
         screenClientRef.current.leave().catch(console.error);
       }
-
-      isJoinedRef.current = false;
-      isJoiningRef.current = false;
+      
+      setIsJoined(false);
     };
-  }, [agoraCredentials]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agoraCredentials.channelName, agoraCredentials.token]);
 
   const toggleMic = async () => {
     const nextValue = !isMicOn;
@@ -187,20 +216,28 @@ export default function VideoClassRoom({
         );
 
         const screenTrackResult = await AgoraRTC.createScreenVideoTrack(
-          { encoderConfig: "1080p_1" },
+          { encoderConfig: "1080p_1", optimizationMode: "detail" },
           "auto"
         );
         
-        const trackToPublish = Array.isArray(screenTrackResult)
-          ? screenTrackResult[0]
-          : screenTrackResult;
-        
-        screenTrackRef.current = trackToPublish;
+        let videoTrack;
+        let audioTrack;
 
-        await screenClient.publish(trackToPublish);
+        if (Array.isArray(screenTrackResult)) {
+          videoTrack = screenTrackResult[0];
+          audioTrack = screenTrackResult[1];
+        } else {
+          videoTrack = screenTrackResult;
+        }
+        
+        screenTrackRef.current = videoTrack;
+        screenAudioTrackRef.current = audioTrack || null;
+
+        const tracksToPublish = audioTrack ? [videoTrack, audioTrack] : [videoTrack];
+        await screenClient.publish(tracksToPublish);
 
         // Handle browser "Stop sharing" button
-        trackToPublish.on("track-ended", async () => {
+        videoTrack.on("track-ended", async () => {
           await stopScreenSharing();
         });
 
@@ -216,13 +253,26 @@ export default function VideoClassRoom({
 
   const stopScreenSharing = async () => {
     try {
-      if (screenTrackRef.current) {
-        if (screenClientRef.current) {
-          await screenClientRef.current.unpublish(screenTrackRef.current);
+      if (screenClientRef.current) {
+        // Collect tracks to unpublish
+        const tracksToUnpublish = [];
+        if (screenTrackRef.current) tracksToUnpublish.push(screenTrackRef.current);
+        if (screenAudioTrackRef.current) tracksToUnpublish.push(screenAudioTrackRef.current);
+        
+        if (tracksToUnpublish.length > 0) {
+          await screenClientRef.current.unpublish(tracksToUnpublish);
         }
+      }
+
+      if (screenTrackRef.current) {
         screenTrackRef.current.close();
         screenTrackRef.current = null;
       }
+      if (screenAudioTrackRef.current) {
+        screenAudioTrackRef.current.close();
+        screenAudioTrackRef.current = null;
+      }
+
       if (screenClientRef.current) {
         await screenClientRef.current.leave();
       }
@@ -279,6 +329,7 @@ export default function VideoClassRoom({
         <ParticipantGrid
           localVideoTrack={localVideoTrackRef.current}
           localAudioTrack={localAudioTrackRef.current}
+          localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
           remoteUsers={remoteUsers}
           isCameraOn={isCameraOn}
         />

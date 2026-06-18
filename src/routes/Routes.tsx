@@ -46,6 +46,7 @@ import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
 import StudentPrivateLessonsPage from "@/pages/student/PrivateLessons/PrivateLessonsPage";
+import StudentWaitingRoom from "@/pages/student/PrivateLessons/StudentWaitingRoom";
 import GenericLiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
@@ -57,6 +58,7 @@ import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
 import TeacherWaitingRoom from "@/pages/teacher/LiveClass/TeacherWaitingRoom";
+import TeacherPrivateWaitingRoom from "@/pages/teacher/LiveClass/TeacherPrivateWaitingRoom";
 
 const router = createBrowserRouter([
   {
@@ -170,6 +172,7 @@ const router = createBrowserRouter([
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "live-class/:lessonId", element: <LiveClassPage /> },
       { path: "private-lessons", element: <StudentPrivateLessonsPage /> },
+      { path: "private-lessons/:paymentId/preview", element: <StudentWaitingRoom /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
@@ -197,6 +200,7 @@ const router = createBrowserRouter([
       },
       
       { path: "live-class/preview/:courseId/:curriculumIndex", element: <TeacherWaitingRoom /> },
+      { path: "private-lessons/:paymentId/preview", element: <TeacherPrivateWaitingRoom /> },
 
       { path: "calendar", element: <CalendarView></CalendarView> },
 

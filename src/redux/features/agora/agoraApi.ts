@@ -46,6 +46,28 @@ export interface JoinTeacherLessonResponse {
   };
 }
 
+export interface JoinPrivatePreviewResponse {
+  success: boolean;
+  data: {
+    lesson: any;
+    deviceChecks: DeviceCheck[];
+    agora: {
+      appId: string;
+      tokenExpireSeconds: number;
+      channelName: string;
+    };
+  };
+}
+
+export interface JoinPrivateLessonResponse {
+  success: boolean;
+  data: {
+    lesson: any;
+    agora: AgoraCredentials;
+    screenShare: AgoraCredentials;
+  };
+}
+
 // ─── Types from main ────────────────────────────────────────────────────────
 export interface AgoraConfigResponse {
   success?: boolean;
@@ -91,6 +113,32 @@ export const agoraApi = baseApi.injectEndpoints({
         method: "POST",
       }),
     }),
+    getStudentPrivateJoinPreview: builder.query<JoinPrivatePreviewResponse, string>({
+      query: (paymentId) => ({
+        url: `/payment/student/private-lessons/${paymentId}/join-preview`,
+        method: "GET",
+      }),
+    }),
+    joinStudentPrivateLesson: builder.mutation<JoinPrivateLessonResponse, string>({
+      query: (paymentId) => ({
+        url: `/payment/student/private-lessons/${paymentId}/join`,
+        method: "POST",
+      }),
+    }),
+
+    // Teacher Private Lessons
+    getTeacherPrivateJoinPreview: builder.query<JoinPrivatePreviewResponse, string>({
+      query: (paymentId) => ({
+        url: `/payment/tutor/private-lessons/${paymentId}/join-preview`,
+        method: "GET",
+      }),
+    }),
+    joinTeacherPrivateLesson: builder.mutation<JoinPrivateLessonResponse, string>({
+      query: (paymentId) => ({
+        url: `/payment/tutor/private-lessons/${paymentId}/join`,
+        method: "POST",
+      }),
+    }),
 
     // Teacher Endpoints
     getTeacherJoinPreview: builder.query<
@@ -132,6 +180,10 @@ export const agoraApi = baseApi.injectEndpoints({
 
 export const {
   useJoinStudentLessonMutation,
+  useGetStudentPrivateJoinPreviewQuery,
+  useJoinStudentPrivateLessonMutation,
+  useGetTeacherPrivateJoinPreviewQuery,
+  useJoinTeacherPrivateLessonMutation,
   useGetTeacherJoinPreviewQuery,
   useJoinTeacherLessonMutation,
   useGetAgoraConfigQuery,

@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Eye,
   Pencil,
@@ -15,7 +16,6 @@ import type {
   PrivateLesson,
   GetPrivateLessonsParams,
 } from "../../../redux/features/TeacherDashApi/Lesson/lessonTypes";
-import TeacherJoinLessonModal from "./TeacherJoinLessonModal";
 
 // ─── Extended API shape ───────────────────────────────────────────────────────
 interface PrivateLessonExtended extends PrivateLesson {
@@ -101,8 +101,8 @@ export default function PrivateLessonsTable() {
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
 
   // ── Modal state ──
-  const [selectedLesson, setSelectedLesson] = useState<PrivateLesson | null>(null);
-  const [joinedLessons, setJoinedLessons] = useState<Set<string | number>>(new Set());
+  const [joinedLessons] = useState<Set<string | number>>(new Set());
+  const navigate = useNavigate();
 
   // ── Debounce ──
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,7 +138,7 @@ export default function PrivateLessonsTable() {
   };
 
   const handleJoinClick = (lesson: PrivateLesson) => {
-    setSelectedLesson(lesson);
+    navigate(`/teacher/private-lessons/${lesson.id}/preview`);
   };
 
   return (
@@ -337,8 +337,8 @@ export default function PrivateLessonsTable() {
                     {/* Status */}
                     <td className="px-4 py-3 sm:py-4">
                       <StatusBadge
-                        status={lesson.status === "upcoming" ? "Upcoming" : lesson.status === "live" ? "Live" : lesson.status === "completed" ? "Completed" : "Cancelled"}
-                        isLive={lesson.status === "live"}
+                        status={lesson.status === "Upcoming" ? "Upcoming" : lesson.status === "Live" ? "Live" : lesson.status === "Completed" ? "Completed" : "Cancelled"}
+                        isLive={lesson.status === "Live"}
                       />
                     </td>
 
@@ -413,14 +413,6 @@ export default function PrivateLessonsTable() {
             </button>
           </div>
         </div>
-      )}
-
-      {selectedLesson && (
-        <TeacherJoinLessonModal
-          open={!!selectedLesson}
-          onOpenChange={(open) => !open && setSelectedLesson(null)}
-          lesson={selectedLesson as any}
-        />
       )}
     </div>
   );

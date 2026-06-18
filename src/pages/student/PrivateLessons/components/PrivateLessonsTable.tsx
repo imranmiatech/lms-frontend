@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Eye, Search, ChevronDown, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import StatusBadge from "@/components/TeacherDashboard/privateLesson/StatusBadge";
@@ -74,6 +75,7 @@ export default function PrivateLessonsTable() {
     useState<NonNullable<GetStudentPrivateLessonsParams["status"]>>("all");
   const [page, setPage] = useState<number>(1);
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   // ── Debounce ──
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -109,9 +111,7 @@ export default function PrivateLessonsTable() {
   };
 
   const handleJoinClick = (lesson: StudentPrivateLesson) => {
-    // Implement private join API later
-    console.log("Join private lesson clicked for", lesson.id);
-    alert("Private Join API will be integrated later!");
+    navigate(`/student/private-lessons/${lesson.paymentId}/preview`);
   };
 
   return (
