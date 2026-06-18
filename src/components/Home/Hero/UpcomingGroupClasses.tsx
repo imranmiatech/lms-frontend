@@ -68,14 +68,13 @@ export default function UpcomingGroupClasses() {
   const [successNotification, setSuccessNotification] = useState<string | null>(
     null,
   );
-  const [enrolledCourseIds, setEnrolledCourseIds] = useState<string[]>([]);
+  const [enrolledCourseIds] = useState<string[]>([]);
 
   // Fetch upcoming courses directly
   const {
     data: upcomingCoursesData,
     isLoading,
     isError,
-    refetch: refetchCourses,
   } = useGetUpcomingCoursesQuery();
 
   // Create checkout session mutation
@@ -94,8 +93,8 @@ export default function UpcomingGroupClasses() {
 
   const handleConfirmEnrollment = async (
     courseId: string,
-    name: string,
-    email: string,
+    _name: string,
+    _email: string,
   ) => {
     try {
       const result = await createCheckoutSession({ courseId }).unwrap();

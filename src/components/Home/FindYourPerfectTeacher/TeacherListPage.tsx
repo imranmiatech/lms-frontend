@@ -13,7 +13,7 @@ export default function TeacherListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("All Subjects");
   const [priceRange, setPriceRange] = useState("All Prices");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage] = useState(1);
   const itemsPerPage = 6;
 
   const {

@@ -15,7 +15,7 @@ export const studentPrivateLessonsApi = baseApi.injectEndpoints({
         method: "GET",
         params,
       }),
-      providesTags: ["StudentPrivateLessons"],
+      providesTags: ["Enrollment"],
     }),
   }),
 });

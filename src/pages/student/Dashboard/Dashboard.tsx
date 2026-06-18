@@ -9,7 +9,7 @@ import RecentActivity from "./components/RecentActivity";
 import { useGetStudentDashboardOverviewQuery } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
 
 export default function StudentDashboardPage() {
-  const { data: overviewData, isLoading } =
+  const { data: overviewData } =
     useGetStudentDashboardOverviewQuery();
 
   return (

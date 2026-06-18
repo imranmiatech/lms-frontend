@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Search } from "lucide-react";
 import { useGetConversationsQuery } from "../../redux/features/chat/chatApi";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks/redux-hook";
