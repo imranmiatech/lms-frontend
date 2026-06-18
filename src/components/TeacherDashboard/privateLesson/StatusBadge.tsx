@@ -2,25 +2,29 @@ import type { LessonStatus } from "../../../redux/features/TeacherDashApi/Lesson
 
 interface StatusBadgeProps {
   status: LessonStatus;
-  isLive?: boolean;
+  canJoin?: boolean;
 }
 
-const STATUS_CONFIG: Record<
-  LessonStatus,
-  { bg: string; text: string; label: string; dot?: boolean }
-> = {
-  Live: {
+type StatusConfig = {
+  bg: string;
+  text: string;
+  label: string;
+  dot?: boolean;
+};
+
+const STATUS_CONFIG: Record<LessonStatus, StatusConfig> = {
+  live: {
     bg: "bg-[#FFF3E0]",
     text: "text-[#F97316]",
     label: "Live",
     dot: true,
   },
-  Upcoming: { bg: "bg-[#EFF6FF]", text: "text-[#3B82F6]", label: "Upcoming" },
-  Completed: { bg: "bg-[#F0FDF4]", text: "text-[#22C55E]", label: "Completed" },
-  Cancelled: { bg: "bg-[#FFF1F2]", text: "text-[#F43F5E]", label: "Cancelled" },
+  upcoming: { bg: "bg-[#EFF6FF]", text: "text-[#3B82F6]", label: "Upcoming" },
+  completed: { bg: "bg-[#F0FDF4]", text: "text-[#22C55E]", label: "Completed" },
+  cancelled: { bg: "bg-[#FFF1F2]", text: "text-[#F43F5E]", label: "Cancelled" },
 };
 
-export default function StatusBadge({ status, isLive }: StatusBadgeProps) {
+export default function StatusBadge({ status, canJoin }: StatusBadgeProps) {
   const config = STATUS_CONFIG[status];
 
   if (!config) return null;
@@ -32,7 +36,7 @@ export default function StatusBadge({ status, isLive }: StatusBadgeProps) {
       {config.dot && (
         <span
           className={`w-1.5 h-1.5 rounded-full bg-current ${
-            isLive ? "animate-pulse" : ""
+            canJoin ? "animate-pulse" : ""
           }`}
         />
       )}

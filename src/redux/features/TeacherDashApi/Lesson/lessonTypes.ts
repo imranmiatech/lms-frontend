@@ -1,20 +1,49 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
-export type LessonStatus = "Live" | "Upcoming" | "Completed" | "Cancelled";
+export type LessonStatus = "live" | "upcoming" | "completed" | "cancelled";
+
+// ─── Nested Shapes ────────────────────────────────────────────────────────────
+
+export interface LessonStudent {
+    id: string;
+    name: string;
+    email: string;
+    image: string | null;
+}
+
+export interface LessonDateTime {
+    startsAt: string;
+    endsAt: string;
+    date: string;
+    time: string;
+}
+
+export interface LessonDuration {
+    minutes: number;
+    label: string;
+    sessionCount: number;
+}
 
 // ─── Single Lesson ────────────────────────────────────────────────────────────
 
 export interface PrivateLesson {
     id: string;
-    lessonName: string;
-    lessonType: string;
-    userName: string;
-    email: string;
-    date: string;       // ISO date string from API
-    time: string;       // e.g. "10:00 AM"
-    duration: string;   // e.g. "60 min"
+    paymentId: string;
+    student: LessonStudent;
+    dateTime: LessonDateTime;
+    duration: LessonDuration;
+    amount: number;
+    commissionAmount: number;
+    tutorAmount: number;
+    holdUntil: string | null;
+    paidOutAt: string | null;
+    currency: string;
     status: LessonStatus;
-    isLive: boolean;
+    paymentStatus: string;
+    payoutStatus: string;
+    canJoin: boolean;
+    createdAt: string;
+    updatedAt: string;
 }
 
 // ─── Meta ─────────────────────────────────────────────────────────────────────
