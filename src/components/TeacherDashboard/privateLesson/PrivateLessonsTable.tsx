@@ -17,19 +17,7 @@ import type {
   GetPrivateLessonsParams,
 } from "../../../redux/features/TeacherDashApi/Lesson/lessonTypes";
 
-// ─── Extended API shape ───────────────────────────────────────────────────────
-interface PrivateLessonExtended extends PrivateLesson {
-  student?: {
-    name?: string;
-    email?: string;
-  };
-  dateTime?: {
-    startsAt?: string;
-    endsAt?: string;
-    date?: string;
-    time?: string;
-  };
-}
+
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STATUS_FILTER_OPTIONS: {
@@ -37,10 +25,10 @@ const STATUS_FILTER_OPTIONS: {
   value: NonNullable<GetPrivateLessonsParams["status"]>;
 }[] = [
   { label: "All", value: "all" },
-  { label: "Live", value: "Live" },
-  { label: "Upcoming", value: "Upcoming" },
-  { label: "Completed", value: "Completed" },
-  { label: "Cancelled", value: "Cancelled" },
+  { label: "Live", value: "live" },
+  { label: "Upcoming", value: "upcoming" },
+  { label: "Completed", value: "completed" },
+  { label: "Cancelled", value: "cancelled" },
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -124,7 +112,7 @@ export default function PrivateLessonsTable() {
     search: debouncedSearch.trim() || undefined,
   });
 
-  const lessons: PrivateLessonExtended[] = (data?.data ?? []) as PrivateLessonExtended[];
+  const lessons: PrivateLesson[] = (data?.data ?? []) as PrivateLesson[];
   const meta = data?.meta;
   const showPagination = meta && meta.totalPages > 1;
 
@@ -138,7 +126,7 @@ export default function PrivateLessonsTable() {
   };
 
   const handleJoinClick = (lesson: PrivateLesson) => {
-    navigate(`/teacher/private-lessons/${lesson.id}/preview`);
+    navigate(`/teacher/private-lessons/${lesson.paymentId}/preview`);
   };
 
   return (
@@ -261,15 +249,11 @@ export default function PrivateLessonsTable() {
 
             {/* Data rows */}
             {!isLoading && !isError && lessons.length > 0 &&
-              lessons.map((lesson: PrivateLessonExtended, index: number) => {
+              lessons.map((lesson: PrivateLesson, index: number) => {
                 const isJoined = joinedLessons.has(lesson.id);
 
                 // ── duration ──
-                const durationObj = lesson.duration as unknown as {
-                  label?: string;
-                  minutes?: number;
-                  sessionCount?: number;
-                };
+                const durationObj = lesson.duration;
                 const durationLabel =
                   durationObj?.label ||
                   (durationObj?.minutes ? `${durationObj.minutes} min` : "N/A");
@@ -337,8 +321,8 @@ export default function PrivateLessonsTable() {
                     {/* Status */}
                     <td className="px-4 py-3 sm:py-4">
                       <StatusBadge
-                        status={lesson.status === "Upcoming" ? "Upcoming" : lesson.status === "Live" ? "Live" : lesson.status === "Completed" ? "Completed" : "Cancelled"}
-                        isLive={lesson.status === "Live"}
+                        status={lesson.status}
+                        canJoin={lesson.canJoin}
                       />
                     </td>
 
@@ -364,20 +348,20 @@ export default function PrivateLessonsTable() {
                           <Trash2 size={15} strokeWidth={1.75} />
                         </button>
 
-                        {/* Always show Join for now, matching your previous logic for PrivateLessons */}
+                        {/* Conditionally show Join button based on lesson.canJoin */}
                         {isJoined ? (
                           <div className="ml-1 flex items-center gap-1.5 bg-green-50 text-green-600 text-[11px] sm:text-[13px] font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl border border-green-200 whitespace-nowrap">
                             <CheckCircle size={13} strokeWidth={2} />
                             You're In!
                           </div>
-                        ) : (
+                        ) : lesson.canJoin ? (
                           <button
-                            onClick={() => handleJoinClick(lesson as any)}
+                            onClick={() => handleJoinClick(lesson)}
                             className="ml-1 bg-[#F97316] hover:bg-[#ea6c0c] text-white text-[11px] sm:text-[13px] font-semibold px-3 sm:px-5 py-1.5 sm:py-2 rounded-xl cursor-pointer transition-colors whitespace-nowrap"
                           >
                             Join
                           </button>
-                        )}
+                        ) : null}
                       </div>
                     </td>
                   </tr>

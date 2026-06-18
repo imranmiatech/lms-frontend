@@ -59,6 +59,11 @@ import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
 import TeacherWaitingRoom from "@/pages/teacher/LiveClass/TeacherWaitingRoom";
 import TeacherPrivateWaitingRoom from "@/pages/teacher/LiveClass/TeacherPrivateWaitingRoom";
+import GroupClassPage from "@/pages/Admin/GroupClassPage";
+import GroupClassDetails from "@/components/AdminDashboard/GroupClass/GroupClassDetails";
+import BookingPage from "@/pages/Admin/BookingPage";
+import PayoutsPages from "@/pages/Admin/PayoutsPages";
+import SupportPage from "@/pages/Admin/SupportPage";
 
 const router = createBrowserRouter([
   {
@@ -153,11 +158,12 @@ const router = createBrowserRouter([
       { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
       { path: "user", element: <UserManagementPage /> },
-      { path: "group-class", element: <AdminDashboardPage /> },
-      { path: "booking", element: <AdminDashboardPage /> },
-      { path: "payments", element: <AdminDashboardPage /> },
-      { path: "payouts", element: <AdminDashboardPage /> },
-      { path: "support", element: <AdminDashboardPage /> },
+      { path: "group-class", element: <GroupClassPage /> },
+      { path: "group-class/:id", element: <GroupClassDetails /> },
+      { path: "booking", element: <BookingPage /> },
+      { path: "payments", element: <PaymentsPage /> },
+      { path: "payouts", element: <PayoutsPages /> },
+      { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
   },
