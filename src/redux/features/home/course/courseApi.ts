@@ -52,10 +52,21 @@ export const courseApi = baseApi.injectEndpoints({
       ],
     }),
 
+    // // Create checkout session
+    // createCheckoutSession: builder.mutation<CreateCheckoutSessionResponse, { courseId: string }>({
+    //   query: ({ courseId }) => ({
+    //     url: "/payment/create-checkout-session",
+    //     method: "POST",
+    //     body: { courseId },
+    //   }),
+    // }),
     // Create checkout session
-    createCheckoutSession: builder.mutation<CreateCheckoutSessionResponse, { courseId: string }>({
+    createCheckoutCourseSession: builder.mutation<
+      CreateCheckoutSessionResponse,
+      { courseId: string }
+    >({
       query: ({ courseId }) => ({
-        url: "/payment/create-checkout-session",
+        url: "/payment/group-class/create-checkout-session",
         method: "POST",
         body: { courseId },
       }),
@@ -68,5 +79,6 @@ export const {
   useGetAllCoursesQuery,
   useGetCourseByIdQuery,
   useEnrollInCourseMutation,
-  useCreateCheckoutSessionMutation,
+  useCreateCheckoutCourseSessionMutation,
+  // useCreateCheckoutSessionMutation,
 } = courseApi;

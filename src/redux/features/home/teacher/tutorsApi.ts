@@ -38,12 +38,23 @@ export const tutorsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "Tutors", id }],
     }),
 
+    // createCheckoutSession: builder.mutation<
+    //   CreateCheckoutSessionResponse,
+    //   CreateCheckoutSessionRequest
+    // >({
+    //   query: (body) => ({
+    //     url: "/payment/create-checkout-session",
+    //     method: "POST",
+    //     body,
+    //   }),
+    //   invalidatesTags: ["Tutors"],
+    // }),
     createCheckoutSession: builder.mutation<
       CreateCheckoutSessionResponse,
       CreateCheckoutSessionRequest
     >({
       query: (body) => ({
-        url: "/payment/create-checkout-session",
+        url: "/payment/private-booking/create-checkout-session",
         method: "POST",
         body,
       }),
@@ -117,4 +128,3 @@ export const {
 //   useGetTutorByIdQuery,
 //   useCreateCheckoutSessionMutation,
 // } = tutorsApi;
-

@@ -20,17 +20,6 @@ const PayoutManagementTable: React.FC = () => {
 
   return (
     <div className="w-full space-y-6">
-      
-      {/* Header Panel */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 font-sans tracking-tight">
-          Payout Management
-        </h1>
-        <p className="text-sm text-gray-500 font-sans mt-0.5">
-          Manage teacher payouts and payment processing.
-        </p>
-      </div>
-
       {/* Table Container Card */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] overflow-hidden">
         <div className="overflow-x-auto student-table-scroll">
@@ -57,7 +46,10 @@ const PayoutManagementTable: React.FC = () => {
             <tbody className="divide-y divide-gray-100">
               {paginatedPayouts.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-sans">
+                  <td
+                    colSpan={5}
+                    className="px-6 py-12 text-center text-gray-500 font-sans"
+                  >
                     No payouts found.
                   </td>
                 </tr>
@@ -96,9 +88,7 @@ const PayoutManagementTable: React.FC = () => {
 
                     {/* Status Badge */}
                     <td className="px-6 py-4 text-center whitespace-nowrap">
-                      <span
-                        className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans text-[#10B981] bg-[#ECFDF5] border border-[#D1FADF]"
-                      >
+                      <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans text-[#10B981] bg-[#ECFDF5] border border-[#D1FADF]">
                         {item.status}
                       </span>
                     </td>
@@ -112,13 +102,11 @@ const PayoutManagementTable: React.FC = () => {
 
       {/* Pagination Footer */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 bg-white border border-gray-100 rounded-xl p-4 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
-        
         <span className="text-sm text-gray-500 font-sans">
           Showing {displayStart} to {displayEnd} of {totalItems} payouts
         </span>
 
         <div className="flex items-center gap-2">
-          
           {/* Previous Page Button */}
           <button
             onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
@@ -154,11 +142,8 @@ const PayoutManagementTable: React.FC = () => {
           >
             Next
           </button>
-
         </div>
-
       </div>
-
     </div>
   );
 };
