@@ -4,6 +4,7 @@ import type {
     CourseResponse,
     CoursesListResponse,
     DeleteCourseResponse,
+    TutorGroupClassesResponse,
 } from "./courseTypes";
 
 export const courseApi = baseApi.injectEndpoints({
@@ -41,6 +42,18 @@ export const courseApi = baseApi.injectEndpoints({
             providesTags: ["Course"],
         }),
 
+        getTutorGroupClasses: builder.query<TutorGroupClassesResponse, { search?: string; status?: string }>({
+            query: (filters) => ({
+                url: "/classes/tutor/group-classes",
+                method: "GET",
+                params: {
+                    ...(filters?.search && { search: filters.search }),
+                    ...(filters?.status && { status: filters.status }),
+                },
+            }),
+            providesTags: ["Course"],
+        }),
+
         updateCourse: builder.mutation<CourseResponse, { id: string; body: Partial<CoursePayload> }>({
             query: ({ id, body }) => ({
                 url: `/course/${id}`,
@@ -72,6 +85,7 @@ export const {
     useCreateCourseMutation,
     useGetUpcomingCoursesQuery,
     useGetTutorCoursesQuery,
+    useGetTutorGroupClassesQuery,
     useUpdateCourseMutation,
     useDeleteCourseMutation,
     useEnrollInCourseMutation,

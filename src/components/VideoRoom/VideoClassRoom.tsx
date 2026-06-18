@@ -1,0 +1,387 @@
+import { useEffect, useRef, useState } from "react";
+import AgoraRTC, {
+  IAgoraRTCClient,
+  IAgoraRTCRemoteUser,
+  ICameraVideoTrack,
+  IMicrophoneAudioTrack,
+  ILocalVideoTrack,
+  ILocalAudioTrack,
+} from "agora-rtc-sdk-ng";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import ControlBar from "./ControlBar";
+import ParticipantGrid from "./ParticipantGrid";
+
+export interface AgoraCredentials {
+  appId: string;
+  channelName: string;
+  uid: number;
+  token: string;
+}
+
+export interface VideoClassRoomProps {
+  agoraCredentials: AgoraCredentials;
+  screenShareCredentials?: AgoraCredentials;
+  role: "teacher" | "student";
+  lessonTitle?: string;
+  mentorName?: string;
+  studentName?: string;
+  onLeave: () => void;
+}
+
+export default function VideoClassRoom({
+  agoraCredentials,
+  screenShareCredentials,
+  role,
+  lessonTitle = "Live Class",
+  mentorName = "Tutor",
+  studentName = "Student",
+  onLeave,
+}: VideoClassRoomProps) {
+  // Main Client
+  const clientRef = useRef<IAgoraRTCClient | null>(null);
+  const localAudioTrackRef = useRef<IMicrophoneAudioTrack | null>(null);
+  const localVideoTrackRef = useRef<ICameraVideoTrack | null>(null);
+
+  // Screen Share Client
+  const screenClientRef = useRef<IAgoraRTCClient | null>(null);
+  const screenTrackRef = useRef<ILocalVideoTrack | null>(null);
+  const screenAudioTrackRef = useRef<ILocalAudioTrack | null>(null);
+
+  const [remoteUsers, setRemoteUsers] = useState<IAgoraRTCRemoteUser[]>([]);
+  const [isJoined, setIsJoined] = useState(false);
+  const [isMicOn, setIsMicOn] = useState(true);
+  const [isCameraOn, setIsCameraOn] = useState(true);
+  const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [status, setStatus] = useState("Connecting to live class...");
+
+  const isJoinedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let localClient: IAgoraRTCClient | null = null;
+    let localAudio: IMicrophoneAudioTrack | null = null;
+    let localVideo: ICameraVideoTrack | null = null;
+
+    const handleUserPublished = async (
+      user: IAgoraRTCRemoteUser,
+      mediaType: "audio" | "video"
+    ) => {
+      if (!localClient) return;
+
+      // CRITICAL: Prevent subscribing to our OWN screen share stream
+      // This causes infinite mirroring, bandwidth exhaustion, and instability!
+      if (screenShareCredentials && user.uid === screenShareCredentials.uid) {
+        return;
+      }
+
+      await localClient.subscribe(user, mediaType);
+      
+      if (mediaType === "video") {
+        setRemoteUsers(Array.from(localClient.remoteUsers));
+      }
+      if (mediaType === "audio") {
+        user.audioTrack?.play();
+      }
+    };
+
+    const handleUserUnpublished = () => {
+      if (!localClient) return;
+      setRemoteUsers(Array.from(localClient.remoteUsers));
+    };
+
+    const initClass = async () => {
+      // 1. Wait out React 18 StrictMode double-mount
+      await new Promise((r) => setTimeout(r, 100));
+      if (cancelled) return;
+
+      try {
+        setStatus("Joining channel...");
+        // Use h264 instead of vp8 to prevent flickering/encoding issues on mobile devices
+        localClient = AgoraRTC.createClient({ mode: "rtc", codec: "h264" });
+        clientRef.current = localClient;
+
+        localClient.on("user-published", handleUserPublished);
+        localClient.on("user-unpublished", handleUserUnpublished);
+        localClient.on("user-left", handleUserUnpublished);
+
+        await localClient.join(
+          agoraCredentials.appId,
+          agoraCredentials.channelName,
+          agoraCredentials.token,
+          agoraCredentials.uid
+        );
+
+        if (cancelled) return;
+
+        setStatus("Starting camera and microphone...");
+        // 2. Add delay to ensure WaitingRoom has fully released the camera
+        await new Promise((r) => setTimeout(r, 500));
+        if (cancelled) return;
+
+        const [audioTrack, videoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+
+        if (cancelled) {
+          audioTrack.close();
+          videoTrack.close();
+          return;
+        }
+
+        localAudio = audioTrack;
+        localVideo = videoTrack;
+        localAudioTrackRef.current = audioTrack;
+        localVideoTrackRef.current = videoTrack;
+        
+        await localClient.publish([audioTrack, videoTrack]);
+
+        if (cancelled) return;
+
+        setIsJoined(true);
+        setStatus("You are in the live class");
+      } catch (error: any) {
+        const errStr = error?.toString?.() || String(error);
+        if (cancelled || errStr.includes("OPERATION_ABORTED") || errStr.includes("cancel token")) {
+          console.log("Join cancelled or aborted cleanly.");
+          return;
+        }
+        console.error("Failed to join Agora class:", error);
+        toast.error("Could not join the live class.");
+        setStatus("Failed to join class");
+      }
+    };
+
+    initClass();
+
+    return () => {
+      cancelled = true;
+      
+      if (localAudio) localAudio.close();
+      if (localVideo) localVideo.close();
+      
+      localAudioTrackRef.current = null;
+      localVideoTrackRef.current = null;
+
+      if (localClient) {
+        localClient.removeAllListeners();
+        localClient.leave().catch(console.error);
+      }
+      
+      // Cleanup screen share
+      if (screenTrackRef.current) {
+        screenTrackRef.current.close();
+        screenTrackRef.current = null;
+      }
+      if (screenAudioTrackRef.current) {
+        screenAudioTrackRef.current.close();
+        screenAudioTrackRef.current = null;
+      }
+      if (screenClientRef.current) {
+        screenClientRef.current.leave().catch(console.error);
+      }
+      
+      setIsJoined(false);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agoraCredentials.channelName, agoraCredentials.token]);
+
+  const toggleMic = async () => {
+    const nextValue = !isMicOn;
+    if (localAudioTrackRef.current) {
+      await localAudioTrackRef.current.setEnabled(nextValue);
+    }
+    setIsMicOn(nextValue);
+  };
+
+  const toggleCamera = async () => {
+    const nextValue = !isCameraOn;
+    if (localVideoTrackRef.current) {
+      await localVideoTrackRef.current.setEnabled(nextValue);
+    }
+    setIsCameraOn(nextValue);
+  };
+
+  const toggleScreenShare = async () => {
+    if (!screenShareCredentials) {
+      toast.error("Screen sharing is not configured for this session.");
+      return;
+    }
+
+    if (!isScreenSharing) {
+      try {
+        const screenClient = AgoraRTC.createClient({ mode: "rtc", codec: "h264" });
+        screenClientRef.current = screenClient;
+
+        await screenClient.join(
+          screenShareCredentials.appId,
+          screenShareCredentials.channelName,
+          screenShareCredentials.token,
+          screenShareCredentials.uid
+        );
+
+        let screenTrackResult;
+        try {
+          // First attempt: try with system audio ('auto')
+          screenTrackResult = await AgoraRTC.createScreenVideoTrack(
+            { encoderConfig: "1080p_1", optimizationMode: "detail" },
+            "auto"
+          );
+        } catch (err: any) {
+          console.warn("Screen share with audio failed, retrying without audio...", err);
+          try {
+            // Second attempt: fallback for mobile/browsers that don't support system audio share
+            screenTrackResult = await AgoraRTC.createScreenVideoTrack(
+              { encoderConfig: "1080p_1", optimizationMode: "detail" },
+              "disable"
+            );
+          } catch (fallbackErr: any) {
+            console.error("Screen share fallback failed:", fallbackErr);
+            toast.error("Screen sharing is not supported on this browser or device.");
+            if (screenClientRef.current) await screenClientRef.current.leave();
+            return;
+          }
+        }
+        
+        let videoTrack;
+        let audioTrack;
+
+        if (Array.isArray(screenTrackResult)) {
+          videoTrack = screenTrackResult[0];
+          audioTrack = screenTrackResult[1];
+        } else {
+          videoTrack = screenTrackResult;
+        }
+        
+        screenTrackRef.current = videoTrack;
+        screenAudioTrackRef.current = audioTrack || null;
+
+        const tracksToPublish = audioTrack ? [videoTrack, audioTrack] : [videoTrack];
+        await screenClient.publish(tracksToPublish);
+
+        // Handle browser "Stop sharing" button
+        videoTrack.on("track-ended", async () => {
+          await stopScreenSharing();
+        });
+
+        setIsScreenSharing(true);
+      } catch (error) {
+        console.error("Failed to start screen share", error);
+        toast.error("Failed to start screen sharing.");
+      }
+    } else {
+      await stopScreenSharing();
+    }
+  };
+
+  const stopScreenSharing = async () => {
+    try {
+      if (screenClientRef.current) {
+        // Collect tracks to unpublish
+        const tracksToUnpublish = [];
+        if (screenTrackRef.current) tracksToUnpublish.push(screenTrackRef.current);
+        if (screenAudioTrackRef.current) tracksToUnpublish.push(screenAudioTrackRef.current);
+        
+        if (tracksToUnpublish.length > 0) {
+          await screenClientRef.current.unpublish(tracksToUnpublish);
+        }
+      }
+
+      if (screenTrackRef.current) {
+        screenTrackRef.current.close();
+        screenTrackRef.current = null;
+      }
+      if (screenAudioTrackRef.current) {
+        screenAudioTrackRef.current.close();
+        screenAudioTrackRef.current = null;
+      }
+
+      if (screenClientRef.current) {
+        await screenClientRef.current.leave();
+      }
+      setIsScreenSharing(false);
+    } catch (error) {
+      console.error("Failed to stop screen share", error);
+    }
+  };
+
+  const handleLeave = async () => {
+    await stopScreenSharing();
+    
+    if (localAudioTrackRef.current) {
+      localAudioTrackRef.current.close();
+      localAudioTrackRef.current = null;
+    }
+    if (localVideoTrackRef.current) {
+      localVideoTrackRef.current.close();
+      localVideoTrackRef.current = null;
+    }
+    
+    if (clientRef.current) {
+      await clientRef.current.leave();
+    }
+    
+    isJoinedRef.current = false;
+    onLeave();
+  };
+
+  const isActuallyLoading = !isJoined && status !== "Failed to join class";
+
+  // Calculate remote user name based on role
+  const remoteUserName = role === "teacher" ? studentName : mentorName;
+
+  return (
+    <div className="flex flex-col h-screen w-full bg-[#111827] text-white overflow-hidden relative">
+      {/* Header overlay */}
+      <div className="absolute top-0 left-0 right-0 p-4 sm:p-6 z-10 pointer-events-none">
+        <div className="flex items-start justify-between">
+          <div className="bg-black/40 backdrop-blur-md border border-white/10 rounded-2xl p-4 inline-flex flex-col pointer-events-auto shadow-xl">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              <span className="text-xs font-bold text-red-500 tracking-wider uppercase">Live</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-bold text-white leading-tight">
+              {lessonTitle}
+            </h1>
+            <p className="text-sm text-gray-300 mt-0.5">
+              with {mentorName}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Video Area */}
+      <div className="flex-1 overflow-hidden relative pt-24 pb-4 px-4 sm:px-6 z-0">
+        <ParticipantGrid
+          localVideoTrack={localVideoTrackRef.current}
+          localAudioTrack={localAudioTrackRef.current}
+          localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
+          remoteUsers={remoteUsers}
+          remoteUserName={remoteUserName}
+          isCameraOn={isCameraOn}
+        />
+        
+        {isActuallyLoading && (
+          <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#111827]/80 backdrop-blur-sm">
+            <div className="flex flex-col items-center">
+              <Loader2 className="w-12 h-12 animate-spin text-white mb-4" />
+              <p className="text-lg font-medium text-white">{status}</p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Control Bar Area */}
+      <div className="h-[90px] sm:h-[100px] bg-black/60 backdrop-blur-xl border-t border-white/5 flex items-center justify-center px-4 sm:px-6 shrink-0 z-10">
+        <ControlBar
+          micOn={isMicOn}
+          cameraOn={isCameraOn}
+          screenSharing={isScreenSharing}
+          role={role}
+          toggleMic={toggleMic}
+          toggleCamera={toggleCamera}
+          toggleScreenShare={toggleScreenShare}
+          onLeave={handleLeave}
+        />
+      </div>
+    </div>
+  );
+}

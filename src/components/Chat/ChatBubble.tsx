@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Message } from "../../types/chat.types";
 import { useAppSelector } from "../../redux/hooks/redux-hook";
 import { format } from "date-fns";

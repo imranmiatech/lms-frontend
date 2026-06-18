@@ -100,9 +100,7 @@ export default function EnrollModal({
           `1-on-1 office hours with ${course.instructor.split(" ")[0] || "Instructor"}`,
         ];
 
-  const handleNextStep = () => {
-    setStep("checkout");
-  };
+
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

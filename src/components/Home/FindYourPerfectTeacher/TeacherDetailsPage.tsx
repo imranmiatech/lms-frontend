@@ -1,6 +1,6 @@
 // src/pages/TeacherDetailsPage.tsx
 import { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import {
   Star,
   Play,
@@ -24,7 +24,7 @@ import { toast } from "sonner";
 
 export default function TeacherDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  // const navigate = useNavigate();
+  // Removed unused useNavigate
   const [activeTab, setActiveTab] = useState("about");
   const [selectedDuration, setSelectedDuration] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);

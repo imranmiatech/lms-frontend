@@ -45,6 +45,9 @@ import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
+import StudentPrivateLessonsPage from "@/pages/student/PrivateLessons/PrivateLessonsPage";
+import StudentWaitingRoom from "@/pages/student/PrivateLessons/StudentWaitingRoom";
+import GenericLiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
 import ManageCoursePage from "../pages/teacher/ManageCoursePage";
@@ -54,11 +57,13 @@ import PaymentSuccess from "@/components/Home/Hero/PaymentSuccess";
 // ✅ NEW: Student Details Page (replaces the old placeholder)
 import StudentDetailsPage from "@/pages/teacher/Students/StudentDetailsPage";
 import CalendarView from "@/components/TeacherDashboard/Calender/CalendarView";
+import TeacherWaitingRoom from "@/pages/teacher/LiveClass/TeacherWaitingRoom";
+import TeacherPrivateWaitingRoom from "@/pages/teacher/LiveClass/TeacherPrivateWaitingRoom";
 import GroupClassPage from "@/pages/Admin/GroupClassPage";
 import GroupClassDetails from "@/components/AdminDashboard/GroupClass/GroupClassDetails";
-import SupportPage from "@/pages/Admin/SupportPage";
-import PayoutsPages from "@/pages/Admin/PayoutsPages";
 import BookingPage from "@/pages/Admin/BookingPage";
+import PayoutsPages from "@/pages/Admin/PayoutsPages";
+import SupportPage from "@/pages/Admin/SupportPage";
 
 const router = createBrowserRouter([
   {
@@ -128,6 +133,12 @@ const router = createBrowserRouter([
       },
     ],
   },
+  
+  /* Live Class Route (Full Screen) */
+  {
+    path: "/live-class",
+    element: <GenericLiveClassPage />,
+  },
 
   /* Client Dashboard */
   {
@@ -166,8 +177,9 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "live-class/:lessonId", element: <LiveClassPage /> },
+      { path: "private-lessons", element: <StudentPrivateLessonsPage /> },
+      { path: "private-lessons/:paymentId/preview", element: <StudentWaitingRoom /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
-      // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
@@ -192,8 +204,10 @@ const router = createBrowserRouter([
           { path: ":courseId", element: <ManageCoursePage /> },
         ],
       },
+      
+      { path: "live-class/preview/:courseId/:curriculumIndex", element: <TeacherWaitingRoom /> },
+      { path: "private-lessons/:paymentId/preview", element: <TeacherPrivateWaitingRoom /> },
 
-      // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarView></CalendarView> },
 
       // ✅ Students Routes

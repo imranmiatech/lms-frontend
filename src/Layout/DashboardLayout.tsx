@@ -69,6 +69,11 @@ const STUDENT_LINKS: SidebarLink[] = [
     icon: <BookOpen size={20} />,
   },
   {
+    label: "Private Lessons",
+    path: "/student/private-lessons",
+    icon: <BookOpen size={20} />,
+  },
+  {
     label: "Group Classes",
     path: "/student/group-classes",
     icon: <Users size={20} />,
