@@ -296,13 +296,8 @@ export default function PrivateLessonsTable() {
                     {/* Status */}
                     <td className="px-4 py-3 sm:py-4">
                       <StatusBadge
-                        status={
-                          lesson.status === "upcoming" ? "Upcoming" : 
-                          lesson.status === "live" ? "Live" : 
-                          lesson.status === "completed" ? "Completed" : 
-                          "Cancelled"
-                        }
-                        isLive={lesson.status === "live"}
+                        status={lesson.status}
+                        canJoin={lesson.canJoin}
                       />
                     </td>
 
