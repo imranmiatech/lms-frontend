@@ -3,8 +3,7 @@ import { Search, ChevronDown } from "lucide-react";
 import { initialBookings, BookingItem } from "@/data/bookingsData";
 
 const BookingManagementTable: React.FC = () => {
-  // Toggle for the development annotations overlay matching the screenshot notes
-  const [showDesignSpecs, setShowDesignSpecs] = useState(true);
+
 
   // Search & Filter states
   const [searchQuery, setSearchQuery] = useState("");

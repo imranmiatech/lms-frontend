@@ -2,7 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Trash2, ArrowLeft } from "lucide-react";
 import Swal from "sweetalert2";
-import { initialGroupClasses, GroupClassItem, EnrolledStudent } from "@/data/groupClassesData";
+import { initialGroupClasses, GroupClassItem } from "@/data/groupClassesData";
 
 const GroupClassDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();

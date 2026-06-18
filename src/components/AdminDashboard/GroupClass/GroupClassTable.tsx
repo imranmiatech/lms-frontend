@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from "react";
-import { Search, ChevronDown, Eye, Trash2, HelpCircle } from "lucide-react";
+import { Search, ChevronDown, Eye, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { initialGroupClasses, GroupClassItem } from "@/data/groupClassesData";
@@ -8,7 +8,7 @@ const GroupClassTable: React.FC = () => {
   const navigate = useNavigate();
 
   // Toggle for the development annotations overlay matching the screenshot notes
-  const [showDesignSpecs, setShowDesignSpecs] = useState(true);
+  const [showDesignSpecs] = useState(true);
 
   // Filter & Search states
   const [searchQuery, setSearchQuery] = useState("");
