@@ -20,9 +20,35 @@ export interface StatusItem {
 
 interface DashboardCardProps {
   statusData?: StatusItem[];
+  isLoading?: boolean;
 }
 
-const DashboardCard = ({ statusData }: DashboardCardProps) => {
+const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <div
+            key={index}
+            className="w-full bg-white rounded-[12px] border border-[#F2F4F7] p-5 flex flex-col justify-between shadow-[0px_1px_2px_0px_rgba(16,24,40,0.05)] animate-pulse"
+          >
+            {/* Skeleton Top Row */}
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-[8px] bg-gray-200 shrink-0" />
+              <div className="h-4 bg-gray-200 rounded w-24" />
+            </div>
+
+            {/* Skeleton Bottom Row */}
+            <div className="mt-5 flex flex-col gap-2">
+              <div className="h-8 bg-gray-200 rounded w-20" />
+              <div className="h-3 bg-gray-100 rounded w-32" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   // Fallback default data matching the screenshot exactly
   const defaultStatusData: StatusItem[] = [
     {
