@@ -171,7 +171,6 @@ const router = createBrowserRouter([
       { path: "live-class/:lessonId", element: <LiveClassPage /> },
       { path: "private-lessons", element: <StudentPrivateLessonsPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
-      // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
       { path: "messages", element: <MessagesPage /> },
@@ -199,7 +198,6 @@ const router = createBrowserRouter([
       
       { path: "live-class/preview/:courseId/:curriculumIndex", element: <TeacherWaitingRoom /> },
 
-      // ✅ FIXED: এখান থেকেও role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarView></CalendarView> },
 
       // ✅ Students Routes
