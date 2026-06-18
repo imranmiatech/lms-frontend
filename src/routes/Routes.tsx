@@ -45,6 +45,7 @@ import CourseDetailsPage from "@/pages/CourseDetails/CourseDetailsPage";
 import AboutPage from "@/pages/AboutPage/AboutPage";
 import ContactPage from "@/pages/ContactPage/ContactPage";
 import StudentGroupClasses from "@/pages/student/StudentGroupClasses/StudentGroupClasses";
+import StudentPrivateLessonsPage from "@/pages/student/PrivateLessons/PrivateLessonsPage";
 import GenericLiveClassPage from "@/pages/LiveClass/LiveClassPage";
 
 import TeacherGroupClassesPage from "../pages/teacher/GroupClassesPages";
@@ -168,6 +169,7 @@ const router = createBrowserRouter([
       { path: "dashboard", element: <StudentDashboardPage /> },
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "live-class/:lessonId", element: <LiveClassPage /> },
+      { path: "private-lessons", element: <StudentPrivateLessonsPage /> },
       { path: "group-classes", element: <StudentGroupClasses /> },
       // ✅ FIXED: role প্রপ্সটি সরিয়ে দেওয়া হয়েছে
       { path: "calendar", element: <CalendarPage /> },
