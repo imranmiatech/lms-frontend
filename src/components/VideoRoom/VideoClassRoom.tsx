@@ -5,6 +5,7 @@ import AgoraRTC, {
   ICameraVideoTrack,
   IMicrophoneAudioTrack,
   ILocalVideoTrack,
+  ILocalAudioTrack,
 } from "agora-rtc-sdk-ng";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ export interface VideoClassRoomProps {
   role: "teacher" | "student";
   lessonTitle?: string;
   mentorName?: string;
+  studentName?: string;
   onLeave: () => void;
 }
 
@@ -33,6 +35,7 @@ export default function VideoClassRoom({
   role,
   lessonTitle = "Live Class",
   mentorName = "Tutor",
+  studentName = "Student",
   onLeave,
 }: VideoClassRoomProps) {
   // Main Client
@@ -52,7 +55,6 @@ export default function VideoClassRoom({
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [status, setStatus] = useState("Connecting to live class...");
 
-  const isJoiningRef = useRef(false);
   const isJoinedRef = useRef(false);
 
   useEffect(() => {
@@ -95,7 +97,8 @@ export default function VideoClassRoom({
 
       try {
         setStatus("Joining channel...");
-        localClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+        // Use h264 instead of vp8 to prevent flickering/encoding issues on mobile devices
+        localClient = AgoraRTC.createClient({ mode: "rtc", codec: "h264" });
         clientRef.current = localClient;
 
         localClient.on("user-published", handleUserPublished);
@@ -205,7 +208,7 @@ export default function VideoClassRoom({
 
     if (!isScreenSharing) {
       try {
-        const screenClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+        const screenClient = AgoraRTC.createClient({ mode: "rtc", codec: "h264" });
         screenClientRef.current = screenClient;
 
         await screenClient.join(
@@ -215,10 +218,28 @@ export default function VideoClassRoom({
           screenShareCredentials.uid
         );
 
-        const screenTrackResult = await AgoraRTC.createScreenVideoTrack(
-          { encoderConfig: "1080p_1", optimizationMode: "detail" },
-          "auto"
-        );
+        let screenTrackResult;
+        try {
+          // First attempt: try with system audio ('auto')
+          screenTrackResult = await AgoraRTC.createScreenVideoTrack(
+            { encoderConfig: "1080p_1", optimizationMode: "detail" },
+            "auto"
+          );
+        } catch (err: any) {
+          console.warn("Screen share with audio failed, retrying without audio...", err);
+          try {
+            // Second attempt: fallback for mobile/browsers that don't support system audio share
+            screenTrackResult = await AgoraRTC.createScreenVideoTrack(
+              { encoderConfig: "1080p_1", optimizationMode: "detail" },
+              "disable"
+            );
+          } catch (fallbackErr: any) {
+            console.error("Screen share fallback failed:", fallbackErr);
+            toast.error("Screen sharing is not supported on this browser or device.");
+            if (screenClientRef.current) await screenClientRef.current.leave();
+            return;
+          }
+        }
         
         let videoTrack;
         let audioTrack;
@@ -304,6 +325,9 @@ export default function VideoClassRoom({
 
   const isActuallyLoading = !isJoined && status !== "Failed to join class";
 
+  // Calculate remote user name based on role
+  const remoteUserName = role === "teacher" ? studentName : mentorName;
+
   return (
     <div className="flex flex-col h-screen w-full bg-[#111827] text-white overflow-hidden relative">
       {/* Header overlay */}
@@ -331,6 +355,7 @@ export default function VideoClassRoom({
           localAudioTrack={localAudioTrackRef.current}
           localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
           remoteUsers={remoteUsers}
+          remoteUserName={remoteUserName}
           isCameraOn={isCameraOn}
         />
         

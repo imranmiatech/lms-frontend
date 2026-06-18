@@ -10,6 +10,7 @@ interface LiveClassState {
   lessonDetails?: {
     title: string;
     mentor: string;
+    student?: string;
   };
 }
 
@@ -43,6 +44,7 @@ export default function LiveClassPage() {
       role={role}
       lessonTitle={lessonDetails?.title}
       mentorName={lessonDetails?.mentor}
+      studentName={lessonDetails?.student}
       onLeave={() => {
         // Go back to the respective dashboard when leaving
         navigate(role === "student" ? "/student/my-lesson" : "/teacher/dashboard");

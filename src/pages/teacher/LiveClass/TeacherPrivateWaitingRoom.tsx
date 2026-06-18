@@ -84,6 +84,7 @@ export default function TeacherPrivateWaitingRoom() {
             lessonDetails: {
               title: "Private Lesson",
               mentor: "You (Teacher)",
+              student: lessonInfo?.student?.name || "Student",
             },
           },
         });
