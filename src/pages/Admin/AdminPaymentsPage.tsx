@@ -1,20 +1,20 @@
 import SectionTitleDashboard from "@/common/SectionTitleDashboard";
-import PaymentHistoryTable from "@/components/AdminDashboard/AdminPayement/PaymentHistoryTable";
-import PaymentStats from "@/components/AdminDashboard/AdminPayement/PaymentStats";
+import AdminPaymentHistoryTable from "@/components/AdminDashboard/AdminPayement/AdminPaymentHistoryTable";
+import AdminPaymentStats from "@/components/AdminDashboard/AdminPayement/AdminPaymentStats";
 
 export default function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
       <SectionTitleDashboard
-        title="Payments & Billing"
+        title="Admin Payments & Billing"
         description="View and manage your upcoming lessons"
       />
       {/* Stats Section */}
-      <PaymentStats />
+      <AdminPaymentStats />
 
       {/* Table Section */}
-      <PaymentHistoryTable />
+      <AdminPaymentHistoryTable />
     </div>
   );
 }
