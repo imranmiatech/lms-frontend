@@ -64,6 +64,7 @@ import GroupClassDetails from "@/components/AdminDashboard/GroupClass/GroupClass
 import BookingPage from "@/pages/Admin/BookingPage";
 import PayoutsPages from "@/pages/Admin/PayoutsPages";
 import SupportPage from "@/pages/Admin/SupportPage";
+import AdminPaymentsPage from "@/pages/Admin/AdminPaymentsPage";
 
 const router = createBrowserRouter([
   {
@@ -161,7 +162,7 @@ const router = createBrowserRouter([
       { path: "group-class", element: <GroupClassPage /> },
       { path: "group-class/:id", element: <GroupClassDetails /> },
       { path: "booking", element: <BookingPage /> },
-      { path: "payments", element: <PaymentsPage /> },
+      { path: "payments", element: < AdminPaymentsPage /> },
       { path: "payouts", element: <PayoutsPages /> },
       { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
