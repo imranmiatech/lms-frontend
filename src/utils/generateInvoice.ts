@@ -72,8 +72,8 @@ export const generateInvoice = async (tx: Transaction, studentName?: string) => 
     try {
       const logoBase64 = await getBase64ImageFromURL(BrandLogo);
       const imgProps = doc.getImageProperties(logoBase64);
-      const maxWidth = 120;
-      const maxHeight = 50;
+      const maxWidth = 160;
+      const maxHeight = 65;
       const ratio = Math.min(maxWidth / imgProps.width, maxHeight / imgProps.height);
       const finalWidth = imgProps.width * ratio;
       const finalHeight = imgProps.height * ratio;
