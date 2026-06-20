@@ -1,81 +1,62 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, Check, X, ArrowRight } from "lucide-react";
+import { Eye, Check, X, ArrowRight, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import TeacherRequestDetails, { TeacherRequestItem } from "./TeacherRequestDetails";
+import {
+  useGetTutorsAdminQuery,
+  useApproveTutorMutation,
+  useRejectTutorMutation,
+  useDeleteUserMutation,
+} from "@/redux/features/admin/adminStudentTeacher/adminStudentTeacherApi";
 
 const TeacherRequest: React.FC = () => {
   const navigate = useNavigate();
 
-  // Mock data matching the screenshot exactly
-  const [requests, setRequests] = useState<TeacherRequestItem[]>([
-    {
-      id: "1",
-      name: "Albert Flores",
-      email: "georgia.young@example.com",
-      subject: "Physics, Math",
-      status: "Pending",
-      requested: "May 20, 2026",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
-    },
-    {
-      id: "2",
-      name: "Jacob Jones",
-      email: "nathan.roberts@example.com",
-      subject: "Health and Wellness",
-      status: "Pending",
-      requested: "Jun 1, 2026",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
-    },
-    {
-      id: "3",
-      name: "Floyd Miles",
-      email: "debra.holt@example.com",
-      subject: "Mathematics",
-      status: "Pending",
-      requested: "Jan 19, 2026",
-      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150",
-    },
-    {
-      id: "4",
-      name: "Robert Fox",
-      email: "sara.cruz@example.com",
-      subject: "Music",
-      status: "Pending",
-      requested: "Jan 19, 2026",
-      image: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=150",
-    },
-    {
-      id: "5",
-      name: "Darlene Robertson",
-      email: "michelle.rivera@example.com",
-      subject: "Environmental Studies",
-      status: "Pending",
-      requested: "Jan 24, 2026",
-      image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150",
-    },
-    {
-      id: "6",
-      name: "Leslie Alexander",
-      email: "alma.lawson@example.com",
-      subject: "Film and Media",
-      status: "Pending",
-      requested: "Jan 24, 2026",
-      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150",
-    },
-    {
-      id: "7",
-      name: "Savannah Nguyen",
-      email: "michael.mitc@example.com",
-      subject: "Economics",
-      status: "Pending",
-      requested: "Jan 19, 2026",
-      image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150",
-    },
-  ]);
+  // Query only pending tutors for the dashboard request widget
+  const { data, isLoading, error } = useGetTutorsAdminQuery({ status: "PENDING" });
+  const [approveTutor] = useApproveTutorMutation();
+  const [rejectTutor] = useRejectTutorMutation();
+  const [deleteUser] = useDeleteUserMutation();
 
   const [selectedRequest, setSelectedRequest] = useState<TeacherRequestItem | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+
+  // Map API data to TeacherRequestItem structure
+  const requests = useMemo(() => {
+    if (!data?.data) return [];
+    return data.data.map((user: any): TeacherRequestItem => {
+      const appStatus = user.profile?.applicationStatus || "APPROVED";
+
+      let status: "Active" | "Pending" | "Suspended" = "Active";
+      if (appStatus === "PENDING") {
+        status = "Pending";
+      } else if (appStatus === "REJECTED") {
+        status = "Suspended";
+      }
+
+      const joinedDate = user.createdAt
+        ? new Date(user.createdAt).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "N/A";
+
+      return {
+        id: user.id,
+        profileId: user.profile?.id || "",
+        name: user.fullName || "Unknown",
+        email: user.email || "",
+        subject: user.profile?.teachingCategory || "All Subjects",
+        status,
+        requested: joinedDate,
+        image:
+          user.profile?.avatarUrl ||
+          "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
+      };
+    });
+  }, [data]);
 
   const handleViewDetails = (id: string) => {
     const req = requests.find((r) => r.id === id);
@@ -85,16 +66,16 @@ const TeacherRequest: React.FC = () => {
     }
   };
 
-  const handleApprove = (id: string) => {
-    const request = requests.find((r) => r.id === id);
-    if (!request) return;
+  const handleApprove = async (id: string, profileId?: string) => {
+    const targetProfileId = profileId || requests.find((r) => r.id === id)?.profileId;
+    if (!targetProfileId) return;
 
     Swal.fire({
       title: "Approve Teacher?",
-      text: `Are you sure you want to approve "${request.name}" to teach on the platform?`,
+      text: "Are you sure you want to approve this teacher to teach on the platform?",
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#124E66",
+      confirmButtonColor: "#123C32",
       cancelButtonColor: "#4B5563",
       confirmButtonText: "Yes, approve",
       cancelButtonText: "Cancel",
@@ -106,34 +87,37 @@ const TeacherRequest: React.FC = () => {
         confirmButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
         cancelButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
       },
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        setRequests((prev) => prev.filter((r) => r.id !== id));
-        setIsDetailsOpen(false);
-        setSelectedRequest(null);
-        Swal.fire({
-          title: "Approved!",
-          text: `"${request.name}" has been approved.`,
-          icon: "success",
-          confirmButtonColor: "#124E66",
-          customClass: {
-            popup: "rounded-2xl font-sans",
-            title: "font-sans text-xl font-bold text-gray-900",
-            htmlContainer: "font-sans text-sm text-gray-500",
-            confirmButton: "rounded-lg font-semibold text-sm px-4 py-2",
-          },
-        });
+        try {
+          await approveTutor(targetProfileId).unwrap();
+          setIsDetailsOpen(false);
+          setSelectedRequest(null);
+          Swal.fire({
+            title: "Approved!",
+            text: "Teacher has been approved successfully.",
+            icon: "success",
+            confirmButtonColor: "#123C32",
+          });
+        } catch (err: any) {
+          Swal.fire({
+            title: "Error!",
+            text: err?.data?.message || "Failed to approve teacher.",
+            icon: "error",
+            confirmButtonColor: "#D92D20",
+          });
+        }
       }
     });
   };
 
-  const handleReject = (id: string) => {
-    const request = requests.find((r) => r.id === id);
-    if (!request) return;
+  const handleReject = async (id: string, profileId?: string) => {
+    const targetProfileId = profileId || requests.find((r) => r.id === id)?.profileId;
+    if (!targetProfileId) return;
 
     Swal.fire({
       title: "Reject Teacher Request?",
-      text: `Are you sure you want to reject the application from "${request.name}"?`,
+      text: "Are you sure you want to reject this teacher's application?",
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#D92D20",
@@ -148,23 +132,63 @@ const TeacherRequest: React.FC = () => {
         confirmButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
         cancelButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
       },
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
-        setRequests((prev) => prev.filter((r) => r.id !== id));
-        setIsDetailsOpen(false);
-        setSelectedRequest(null);
-        Swal.fire({
-          title: "Rejected!",
-          text: `"${request.name}"'s request has been rejected.`,
-          icon: "success",
-          confirmButtonColor: "#124E66",
-          customClass: {
-            popup: "rounded-2xl font-sans",
-            title: "font-sans text-xl font-bold text-gray-900",
-            htmlContainer: "font-sans text-sm text-gray-500",
-            confirmButton: "rounded-lg font-semibold text-sm px-4 py-2",
-          },
-        });
+        try {
+          await rejectTutor(targetProfileId).unwrap();
+          setIsDetailsOpen(false);
+          setSelectedRequest(null);
+          Swal.fire({
+            title: "Rejected!",
+            text: "Teacher application has been rejected.",
+            icon: "success",
+            confirmButtonColor: "#123C32",
+          });
+        } catch (err: any) {
+          Swal.fire({
+            title: "Error!",
+            text: err?.data?.message || "Failed to reject teacher.",
+            icon: "error",
+            confirmButtonColor: "#D92D20",
+          });
+        }
+      }
+    });
+  };
+
+  const handleDeleteUser = async (id: string) => {
+    const req = requests.find((r) => r.id === id);
+    const displayName = req?.name || "this user";
+
+    Swal.fire({
+      title: "Delete Account?",
+      text: `Are you sure you want to permanently delete the account for "${displayName}"? This action cannot be undone.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#D92D20",
+      cancelButtonColor: "#4B5563",
+      confirmButtonText: "Yes, delete",
+      cancelButtonText: "Cancel",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteUser(id).unwrap();
+          setIsDetailsOpen(false);
+          setSelectedRequest(null);
+          Swal.fire({
+            title: "Deleted!",
+            text: "The account has been deleted successfully.",
+            icon: "success",
+            confirmButtonColor: "#123C32",
+          });
+        } catch (err: any) {
+          Swal.fire({
+            title: "Error!",
+            text: err?.data?.message || "Failed to delete user account.",
+            icon: "error",
+            confirmButtonColor: "#D92D20",
+          });
+        }
       }
     });
   };
@@ -177,7 +201,7 @@ const TeacherRequest: React.FC = () => {
           Teacher Request
         </h2>
         <button
-          onClick={() => navigate("/admin-dashboard/user")}
+          onClick={() => navigate("/admindashboard/user")}
           className="flex items-center gap-1 text-sm font-semibold text-[#E27E36] hover:text-[#c9621b] transition-colors font-sans cursor-pointer group"
         >
           View all
@@ -209,7 +233,39 @@ const TeacherRequest: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {requests.length === 0 ? (
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, idx) => (
+                  <tr key={idx} className="animate-pulse">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-gray-200" />
+                        <div className="flex flex-col gap-1.5">
+                          <div className="h-4 bg-gray-200 rounded w-24" />
+                          <div className="h-3 bg-gray-100 rounded w-32" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="h-4 bg-gray-200 rounded w-20" />
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="h-5 bg-gray-250 rounded-full w-16" />
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="h-4 bg-gray-200 rounded w-20" />
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="h-8 bg-gray-200 rounded w-24" />
+                    </td>
+                  </tr>
+                ))
+              ) : error ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-8 text-center text-rose-500 font-sans font-medium">
+                    Failed to load teacher requests.
+                  </td>
+                </tr>
+              ) : requests.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-sans">
                     No pending teacher requests found.
@@ -268,23 +324,36 @@ const TeacherRequest: React.FC = () => {
                         >
                           <Eye className="w-5 h-5" />
                         </button>
-                        
-                        {/* Approve check button */}
-                        <button
-                          onClick={() => handleApprove(request.id)}
-                          className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455] cursor-pointer"
-                          title="Approve teacher"
-                        >
-                          <Check className="w-5 h-5" />
-                        </button>
 
-                        {/* Reject cross button */}
+                        {/* Approve button: Show when Pending or Suspended */}
+                        {(request.status === "Pending" || request.status === "Suspended") && (
+                          <button
+                            onClick={() => handleApprove(request.id, request.profileId)}
+                            className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455] cursor-pointer"
+                            title={request.status === "Suspended" ? "Re-activate tutor" : "Approve teacher"}
+                          >
+                            <Check className="w-5 h-5" />
+                          </button>
+                        )}
+
+                        {/* Reject button: Show when Pending or Active */}
+                        {(request.status === "Pending" || request.status === "Active") && (
+                          <button
+                            onClick={() => handleReject(request.id, request.profileId)}
+                            className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
+                            title="Reject request"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        )}
+
+                        {/* Delete action (permanently delete account) */}
                         <button
-                          onClick={() => handleReject(request.id)}
+                          onClick={() => handleDeleteUser(request.id)}
                           className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
-                          title="Reject request"
+                          title="Delete account"
                         >
-                          <X className="w-5 h-5" />
+                          <Trash2 className="w-5 h-5" />
                         </button>
                       </div>
                     </td>

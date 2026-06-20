@@ -78,6 +78,7 @@ export const baseApi = createApi({
   tagTypes: [
     "User",
     "Course",
+    "GroupClass",
     "Enrollment",
     "Contact",
     "Tutors",
