@@ -2,7 +2,9 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye, Check, X, ArrowRight, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
-import TeacherRequestDetails, { TeacherRequestItem } from "./TeacherRequestDetails";
+import TeacherRequestDetails, {
+  TeacherRequestItem,
+} from "./TeacherRequestDetails";
 import {
   useGetTutorsAdminQuery,
   useApproveTutorMutation,
@@ -14,12 +16,15 @@ const TeacherRequest: React.FC = () => {
   const navigate = useNavigate();
 
   // Query only pending tutors for the dashboard request widget
-  const { data, isLoading, error } = useGetTutorsAdminQuery({ status: "PENDING" });
+  const { data, isLoading, error } = useGetTutorsAdminQuery({
+    status: "PENDING",
+  });
   const [approveTutor] = useApproveTutorMutation();
   const [rejectTutor] = useRejectTutorMutation();
   const [deleteUser] = useDeleteUserMutation();
 
-  const [selectedRequest, setSelectedRequest] = useState<TeacherRequestItem | null>(null);
+  const [selectedRequest, setSelectedRequest] =
+    useState<TeacherRequestItem | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   // Map API data to TeacherRequestItem structure
@@ -67,7 +72,8 @@ const TeacherRequest: React.FC = () => {
   };
 
   const handleApprove = async (id: string, profileId?: string) => {
-    const targetProfileId = profileId || requests.find((r) => r.id === id)?.profileId;
+    const targetProfileId =
+      profileId || requests.find((r) => r.id === id)?.profileId;
     if (!targetProfileId) return;
 
     Swal.fire({
@@ -84,8 +90,10 @@ const TeacherRequest: React.FC = () => {
         popup: "rounded-2xl font-sans",
         title: "font-sans text-xl font-bold text-gray-900",
         htmlContainer: "font-sans text-sm text-gray-500",
-        confirmButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
-        cancelButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
+        confirmButton:
+          "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
+        cancelButton:
+          "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
       },
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -112,7 +120,8 @@ const TeacherRequest: React.FC = () => {
   };
 
   const handleReject = async (id: string, profileId?: string) => {
-    const targetProfileId = profileId || requests.find((r) => r.id === id)?.profileId;
+    const targetProfileId =
+      profileId || requests.find((r) => r.id === id)?.profileId;
     if (!targetProfileId) return;
 
     Swal.fire({
@@ -129,8 +138,10 @@ const TeacherRequest: React.FC = () => {
         popup: "rounded-2xl font-sans",
         title: "font-sans text-xl font-bold text-gray-900",
         htmlContainer: "font-sans text-sm text-gray-500",
-        confirmButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
-        cancelButton: "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
+        confirmButton:
+          "rounded-lg font-semibold text-sm px-4 py-2 hover:opacity-90",
+        cancelButton:
+          "rounded-lg font-semibold text-sm px-4 py-2 hover:bg-gray-100",
       },
     }).then(async (result) => {
       if (result.isConfirmed) {
@@ -201,7 +212,7 @@ const TeacherRequest: React.FC = () => {
           Teacher Request
         </h2>
         <button
-          onClick={() => navigate("/admindashboard/user")}
+          onClick={() => navigate("/admin-dashboard/user")}
           className="flex items-center gap-1 text-sm font-semibold text-[#E27E36] hover:text-[#c9621b] transition-colors font-sans cursor-pointer group"
         >
           View all
@@ -261,13 +272,19 @@ const TeacherRequest: React.FC = () => {
                 ))
               ) : error ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-rose-500 font-sans font-medium">
+                  <td
+                    colSpan={5}
+                    className="px-6 py-8 text-center text-rose-500 font-sans font-medium"
+                  >
                     Failed to load teacher requests.
                   </td>
                 </tr>
               ) : requests.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500 font-sans">
+                  <td
+                    colSpan={5}
+                    className="px-6 py-12 text-center text-gray-500 font-sans"
+                  >
                     No pending teacher requests found.
                   </td>
                 </tr>
@@ -326,20 +343,30 @@ const TeacherRequest: React.FC = () => {
                         </button>
 
                         {/* Approve button: Show when Pending or Suspended */}
-                        {(request.status === "Pending" || request.status === "Suspended") && (
+                        {(request.status === "Pending" ||
+                          request.status === "Suspended") && (
                           <button
-                            onClick={() => handleApprove(request.id, request.profileId)}
+                            onClick={() =>
+                              handleApprove(request.id, request.profileId)
+                            }
                             className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455] cursor-pointer"
-                            title={request.status === "Suspended" ? "Re-activate tutor" : "Approve teacher"}
+                            title={
+                              request.status === "Suspended"
+                                ? "Re-activate tutor"
+                                : "Approve teacher"
+                            }
                           >
                             <Check className="w-5 h-5" />
                           </button>
                         )}
 
                         {/* Reject button: Show when Pending or Active */}
-                        {(request.status === "Pending" || request.status === "Active") && (
+                        {(request.status === "Pending" ||
+                          request.status === "Active") && (
                           <button
-                            onClick={() => handleReject(request.id, request.profileId)}
+                            onClick={() =>
+                              handleReject(request.id, request.profileId)
+                            }
                             className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
                             title="Reject request"
                           >
