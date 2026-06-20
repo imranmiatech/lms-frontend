@@ -53,12 +53,13 @@ export interface DeleteResourceResponse extends ApiResponse<null> {
 
 // ─── Student ──────────────────────────────────────────────────────────────────
 export interface Student {
-    id: string;
-    name: string;
-    email: string;
-    avatar?: string;
-    enrolledDate: string;
-    enrolledTime: string;
+    enrollmentId: string;
+    studentId: string;
+    studentName: string;
+    studentEmail: string;
+    studentImage?: string | null;
+    enrolled: string;
+    lessonCompleted: number;
 }
 
 export interface StudentsResponse extends ApiResponse<Student[]> {

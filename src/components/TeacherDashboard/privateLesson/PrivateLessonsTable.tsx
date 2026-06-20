@@ -17,8 +17,6 @@ import type {
   GetPrivateLessonsParams,
 } from "../../../redux/features/TeacherDashApi/Lesson/lessonTypes";
 
-
-
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STATUS_FILTER_OPTIONS: {
   label: string;
@@ -159,7 +157,8 @@ export default function PrivateLessonsTable() {
             onClick={() => setShowFilterDropdown((prev) => !prev)}
             className="flex items-center gap-1.5 border border-gray-200 rounded-xl px-3 py-1.5 md:px-4 md:py-2 cursor-pointer text-[12px] md:text-[14px] text-gray-700 whitespace-nowrap bg-white hover:bg-gray-50 transition-colors"
           >
-            {STATUS_FILTER_OPTIONS.find((o) => o.value === status)?.label ?? "All"}
+            {STATUS_FILTER_OPTIONS.find((o) => o.value === status)?.label ??
+              "All"}
             <ChevronDown
               size={14}
               className={`text-gray-500 transition-transform duration-200 ${showFilterDropdown ? "rotate-180" : ""}`}
@@ -248,7 +247,9 @@ export default function PrivateLessonsTable() {
             )}
 
             {/* Data rows */}
-            {!isLoading && !isError && lessons.length > 0 &&
+            {!isLoading &&
+              !isError &&
+              lessons.length > 0 &&
               lessons.map((lesson: PrivateLesson, index: number) => {
                 const isJoined = joinedLessons.has(lesson.id);
 
