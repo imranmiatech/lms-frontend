@@ -5,8 +5,8 @@ const SupportPage = () => {
   return (
     <div className="space-y-6">
       <SectionTitleDashboard
-        title="Group Classes"
-        description="Manage group learning sessions and classes."
+        title="Support Tickets"
+        description="Manage customer support requests."
       />
       <SupportTable />
     </div>
