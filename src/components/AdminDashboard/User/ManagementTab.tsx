@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { Search, ChevronDown } from "lucide-react";
 import Swal from "sweetalert2";
-import StudentAndTeacherManagementTable, { UserItem } from "./StudentAndTeacherManagementTable";
+import StudentAndTeacherManagementTable, {
+  UserItem,
+} from "./StudentAndTeacherManagementTable";
 import ViewDetails from "./ViewDetails";
 import {
   useGetTutorsAdminQuery,
@@ -16,7 +18,9 @@ const ManagementTab: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"Teacher" | "Student">("Teacher");
 
   // Filter dropdown state
-  const [selectedFilter, setSelectedFilter] = useState<"All" | "Pending" | "Active" | "Suspended">("All");
+  const [selectedFilter, setSelectedFilter] = useState<
+    "All" | "Pending" | "Active" | "Suspended"
+  >("All");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   // Search input state
@@ -46,10 +50,10 @@ const ManagementTab: React.FC = () => {
     error: tutorsError,
   } = useGetTutorsAdminQuery(
     { status: statusParam },
-    { skip: activeTab !== "Teacher" }
+    { skip: activeTab !== "Teacher" },
   );
 
-  console.log(tutorsData)
+  console.log(tutorsData);
 
   const {
     data: studentsData,
@@ -61,8 +65,10 @@ const ManagementTab: React.FC = () => {
   const [rejectTutor] = useRejectTutorMutation();
   const [deleteUser] = useDeleteUserMutation();
 
-  const currentRawData = activeTab === "Teacher" ? tutorsData?.data : studentsData?.data;
-  const isLoading = activeTab === "Teacher" ? isTutorsLoading : isStudentsLoading;
+  const currentRawData =
+    activeTab === "Teacher" ? tutorsData?.data : studentsData?.data;
+  const isLoading =
+    activeTab === "Teacher" ? isTutorsLoading : isStudentsLoading;
   const error = activeTab === "Teacher" ? tutorsError : studentsError;
 
   // Convert raw API response list to table representation UserItem
@@ -92,7 +98,8 @@ const ManagementTab: React.FC = () => {
         profileId: user.profile?.id || "",
         name: user.fullName || "Unknown",
         email: user.email || "",
-        subject: user.profile?.teachingCategory || (isTutor ? "All Subjects" : "N/A"),
+        subject:
+          user.profile?.teachingCategory || (isTutor ? "All Subjects" : "N/A"),
         student: isTutor
           ? user.profile?.totalReviews !== undefined
             ? String(user.profile.totalReviews)
@@ -121,7 +128,8 @@ const ManagementTab: React.FC = () => {
   };
 
   const handleApprove = async (id: string, profileId?: string) => {
-    const targetProfileId = profileId || mappedUsers.find((u) => u.id === id)?.profileId;
+    const targetProfileId =
+      profileId || mappedUsers.find((u) => u.id === id)?.profileId;
     if (!targetProfileId) {
       Swal.fire({
         title: "Error!",
@@ -151,7 +159,8 @@ const ManagementTab: React.FC = () => {
   };
 
   const handleReject = async (id: string, profileId?: string) => {
-    const targetProfileId = profileId || mappedUsers.find((u) => u.id === id)?.profileId;
+    const targetProfileId =
+      profileId || mappedUsers.find((u) => u.id === id)?.profileId;
     if (!targetProfileId) {
       Swal.fire({
         title: "Error!",
@@ -253,7 +262,9 @@ const ManagementTab: React.FC = () => {
     setCurrentPage(1);
   };
 
-  const handleFilterChange = (filter: "All" | "Pending" | "Active" | "Suspended") => {
+  const handleFilterChange = (
+    filter: "All" | "Pending" | "Active" | "Suspended",
+  ) => {
     setSelectedFilter(filter);
     setCurrentPage(1);
     setIsDropdownOpen(false);
@@ -263,7 +274,10 @@ const ManagementTab: React.FC = () => {
   const totalItems = filteredUsers.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedUsers = filteredUsers.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedUsers = filteredUsers.slice(
+    startIndex,
+    startIndex + itemsPerPage,
+  );
 
   const displayStart = totalItems === 0 ? 0 : startIndex + 1;
   const displayEnd = Math.min(startIndex + itemsPerPage, totalItems);
@@ -321,7 +335,9 @@ const ManagementTab: React.FC = () => {
               <span>
                 {selectedFilter === "All" ? `All ${activeTab}` : selectedFilter}
               </span>
-              <ChevronDown className={`w-4 h-4 text-[#475467] transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`} />
+              <ChevronDown
+                className={`w-4 h-4 text-[#475467] transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
+              />
             </button>
 
             {isDropdownOpen && (
@@ -329,7 +345,9 @@ const ManagementTab: React.FC = () => {
                 <button
                   onClick={() => handleFilterChange("All")}
                   className={`w-full px-4 py-2 text-left text-sm font-sans hover:bg-gray-50 transition-colors cursor-pointer ${
-                    selectedFilter === "All" ? "text-[#E27E36] bg-[#FFF9F5] font-semibold" : "text-[#344054]"
+                    selectedFilter === "All"
+                      ? "text-[#E27E36] bg-[#FFF9F5] font-semibold"
+                      : "text-[#344054]"
                   }`}
                 >
                   All {activeTab}
@@ -339,7 +357,9 @@ const ManagementTab: React.FC = () => {
                     <button
                       onClick={() => handleFilterChange("Pending")}
                       className={`w-full px-4 py-2 text-left text-sm font-sans hover:bg-gray-50 transition-colors cursor-pointer ${
-                        selectedFilter === "Pending" ? "text-[#E27E36] bg-[#FFF9F5] font-semibold" : "text-[#344054]"
+                        selectedFilter === "Pending"
+                          ? "text-[#E27E36] bg-[#FFF9F5] font-semibold"
+                          : "text-[#344054]"
                       }`}
                     >
                       Pending
@@ -347,7 +367,9 @@ const ManagementTab: React.FC = () => {
                     <button
                       onClick={() => handleFilterChange("Active")}
                       className={`w-full px-4 py-2 text-left text-sm font-sans hover:bg-gray-50 transition-colors cursor-pointer ${
-                        selectedFilter === "Active" ? "text-[#E27E36] bg-[#FFF9F5] font-semibold" : "text-[#344054]"
+                        selectedFilter === "Active"
+                          ? "text-[#E27E36] bg-[#FFF9F5] font-semibold"
+                          : "text-[#344054]"
                       }`}
                     >
                       Active
@@ -355,7 +377,9 @@ const ManagementTab: React.FC = () => {
                     <button
                       onClick={() => handleFilterChange("Suspended")}
                       className={`w-full px-4 py-2 text-left text-sm font-sans hover:bg-gray-50 transition-colors cursor-pointer ${
-                        selectedFilter === "Suspended" ? "text-[#E27E36] bg-[#FFF9F5] font-semibold" : "text-[#344054]"
+                        selectedFilter === "Suspended"
+                          ? "text-[#E27E36] bg-[#FFF9F5] font-semibold"
+                          : "text-[#344054]"
                       }`}
                     >
                       Suspended
@@ -371,7 +395,7 @@ const ManagementTab: React.FC = () => {
       {/* Table Title */}
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-[#101828] font-sans">
-          {activeTab} Request
+          All {activeTab}
         </h2>
       </div>
 

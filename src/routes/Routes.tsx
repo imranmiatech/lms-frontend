@@ -134,7 +134,7 @@ const router = createBrowserRouter([
       },
     ],
   },
-  
+
   /* Live Class Route (Full Screen) */
   {
     path: "/live-class",
@@ -156,13 +156,12 @@ const router = createBrowserRouter([
     path: "/admin-dashboard",
     element: <AdminLayout />,
     children: [
-      { index: true, element: <AdminDashboardPage /> },
       { path: "dashboard", element: <AdminDashboardPage /> },
       { path: "user", element: <UserManagementPage /> },
       { path: "group-class", element: <GroupClassPage /> },
       { path: "group-class/:id", element: <GroupClassDetails /> },
       { path: "booking", element: <BookingPage /> },
-      { path: "payments", element: < AdminPaymentsPage /> },
+      { path: "payments", element: <AdminPaymentsPage /> },
       { path: "payouts", element: <PayoutsPages /> },
       { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
@@ -179,7 +178,10 @@ const router = createBrowserRouter([
       { path: "my-lesson", element: <MyLessonPage /> },
       { path: "live-class/:lessonId", element: <LiveClassPage /> },
       { path: "private-lessons", element: <StudentPrivateLessonsPage /> },
-      { path: "private-lessons/:paymentId/preview", element: <StudentWaitingRoom /> },
+      {
+        path: "private-lessons/:paymentId/preview",
+        element: <StudentWaitingRoom />,
+      },
       { path: "group-classes", element: <StudentGroupClasses /> },
       { path: "calendar", element: <CalendarPage /> },
       { path: "payments", element: <PaymentsPage /> },
@@ -205,9 +207,15 @@ const router = createBrowserRouter([
           { path: ":courseId", element: <ManageCoursePage /> },
         ],
       },
-      
-      { path: "live-class/preview/:courseId/:curriculumIndex", element: <TeacherWaitingRoom /> },
-      { path: "private-lessons/:paymentId/preview", element: <TeacherPrivateWaitingRoom /> },
+
+      {
+        path: "live-class/preview/:courseId/:curriculumIndex",
+        element: <TeacherWaitingRoom />,
+      },
+      {
+        path: "private-lessons/:paymentId/preview",
+        element: <TeacherPrivateWaitingRoom />,
+      },
 
       { path: "calendar", element: <CalendarView></CalendarView> },
 
