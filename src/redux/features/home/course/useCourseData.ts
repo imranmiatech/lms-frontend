@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import {
   useGetAllCoursesQuery,
-  useCreateCheckoutSessionMutation,
+  useCreateCheckoutCourseSessionMutation,
 } from "./courseApi";
 import {
   transformToUICourses,
@@ -42,7 +42,7 @@ export const useCourseData = (options?: UseCourseDataOptions) => {
 
   // Create checkout session mutation
   const [createCheckoutSession, { isLoading: isEnrolling }] =
-    useCreateCheckoutSessionMutation();
+    useCreateCheckoutCourseSessionMutation();
 
   // Transform API data to UI format
   const uiCourses = useMemo(() => {

@@ -15,7 +15,7 @@ import { AlertCircle } from "lucide-react";
 
 import {
   useGetCourseByIdQuery,
-  useCreateCheckoutSessionMutation,
+  useCreateCheckoutCourseSessionMutation,
 } from "@/redux/features/home/course/courseApi";
 import { transformToUICourse } from "@/redux/features/home/course/courseUtils";
 import EnrollModal from "@/pages/CourseDetails/EnrollModal";
@@ -40,7 +40,7 @@ export default function CourseDetailsPage(): React.JSX.Element {
 
   // Create checkout session mutation
   const [createCheckoutSession, { isLoading: isCreatingSession }] =
-    useCreateCheckoutSessionMutation();
+    useCreateCheckoutCourseSessionMutation();
 
   // Transform API data to UI format
   const course = courseData?.data ? transformToUICourse(courseData.data) : null;
@@ -492,4 +492,3 @@ export default function CourseDetailsPage(): React.JSX.Element {
     </div>
   );
 }
-

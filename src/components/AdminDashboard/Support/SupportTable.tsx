@@ -111,17 +111,6 @@ const SupportTable: React.FC = () => {
 
   return (
     <div className="w-full space-y-6 relative">
-      
-      {/* Header Panel */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 font-sans tracking-tight">
-          Support Tickets
-        </h1>
-        <p className="text-sm text-gray-500 font-sans mt-0.5">
-          Manage customer support requests.
-        </p>
-      </div>
-
       {/* Table Container Card */}
       <div className="bg-white border border-gray-100 rounded-xl shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] overflow-hidden">
         <div className="overflow-x-auto student-table-scroll">

@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import {
   useGetUpcomingCoursesQuery,
-  useCreateCheckoutSessionMutation,
+  useCreateCheckoutCourseSessionMutation,
 } from "./courseApi";
 import {
   transformToUICourses,
@@ -48,7 +48,7 @@ export const useUpcomingCourseData = (options?: UseCourseDataOptions) => {
 
   // Create checkout session mutation
   const [createCheckoutSession, { isLoading: isEnrolling }] =
-    useCreateCheckoutSessionMutation();
+    useCreateCheckoutCourseSessionMutation();
 
   // Filter and sort courses
   const processedCourses = useMemo(() => {
