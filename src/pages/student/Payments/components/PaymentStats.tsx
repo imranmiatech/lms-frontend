@@ -1,18 +1,39 @@
-import { BookOpen, CircleDollarSign } from "lucide-react";
+import { BookOpen, CircleDollarSign, Loader2 } from "lucide-react";
+import { useGetStudentPaymentStatsQuery } from "@/redux/features/studentDashboard/payments/paymentsApi";
 
 export default function PaymentStats() {
+  const { data, isLoading, isError } = useGetStudentPaymentStatsQuery();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-10">
+        <Loader2 className="w-8 h-8 text-gray-400 animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-10 text-red-500">
+        Failed to load payment statistics.
+      </div>
+    );
+  }
+
+  const cardsData = data?.data?.cards;
+
   const stats = [
     {
       title: "Total Spent",
-      value: "$1,842.50",
-      subtitle: "58 payments",
+      value: cardsData ? `$${cardsData.totalSpent.amount.toFixed(2)}` : "$0.00",
+      subtitle: cardsData ? `${cardsData.totalSpent.paymentCount} payments` : "0 payments",
       iconBg: "bg-[#10B981]",
       textColor: "text-[#10B981]",
       icon: <CircleDollarSign size={24} color="white" strokeWidth={2} />,
     },
     {
       title: "Total Courses",
-      value: "8",
+      value: cardsData ? `${cardsData.totalCourses.count}` : "0",
       subtitle: "Enrolled this month",
       iconBg: "bg-[#8B5CF6]",
       textColor: "text-[#8B5CF6]",
@@ -20,8 +41,8 @@ export default function PaymentStats() {
     },
     {
       title: "This month",
-      value: "$257.50",
-      subtitle: "8 payments",
+      value: cardsData ? `$${cardsData.thisMonth.amount.toFixed(2)}` : "$0.00",
+      subtitle: cardsData ? `${cardsData.thisMonth.paymentCount} payments` : "0 payments",
       iconBg: "bg-[#F97316]",
       textColor: "text-[#F97316]",
       icon: <CircleDollarSign size={24} color="white" strokeWidth={2} />,

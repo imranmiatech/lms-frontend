@@ -11,7 +11,8 @@ interface StudentsTabProps {
   courseId: string;
 }
 
-function getInitials(name: string): string {
+function getInitials(name?: string): string {
+  if (!name) return "U";
   return name
     .split(" ")
     .map((n) => n[0])
@@ -105,38 +106,38 @@ export default function StudentsTab({ courseId }: StudentsTabProps) {
             )}
             {students.map((student) => (
               <tr
-                key={student.id}
+                key={student.enrollmentId || student.studentId}
                 className="hover:bg-gray-50/50 transition-colors"
               >
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    {student.avatar ? (
+                    {student.studentImage ? (
                       <img
-                        src={student.avatar}
-                        alt={student.name}
+                        src={student.studentImage}
+                        alt={student.studentName}
                         className="w-10 h-10 rounded-full object-cover shrink-0"
                       />
                     ) : (
                       <div className="w-10 h-10 rounded-full bg-[#1A3C34] text-white flex items-center justify-center text-[13px] font-bold shrink-0">
-                        {getInitials(student.name)}
+                        {getInitials(student.studentName)}
                       </div>
                     )}
                     <div className="min-w-0">
                       <p className="text-[14px] font-semibold text-gray-900 truncate">
-                        {student.name}
+                        {student.studentName}
                       </p>
                       <p className="text-[12px] text-gray-400 truncate">
-                        {student.email}
+                        {student.studentEmail}
                       </p>
                     </div>
                   </div>
                 </td>
                 <td className="px-6 py-4">
                   <p className="text-[14px] text-gray-700">
-                    {student.enrolledDate}
+                    {student.enrolled ? new Date(student.enrolled).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—"}
                   </p>
                   <p className="text-[12px] text-gray-400">
-                    {student.enrolledTime}
+                    {student.enrolled ? new Date(student.enrolled).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "—"}
                   </p>
                 </td>
                 <td className="px-6 py-4 text-right">
@@ -145,7 +146,7 @@ export default function StudentsTab({ courseId }: StudentsTabProps) {
                       <MessageSquare size={18} />
                     </button>
                     <button
-                      onClick={() => setDeletingStudentId(student.id)}
+                      onClick={() => setDeletingStudentId(student.studentId)}
                       className="text-[#EF4444] hover:text-red-600 transition-colors p-1.5 rounded-lg hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 size={18} />
