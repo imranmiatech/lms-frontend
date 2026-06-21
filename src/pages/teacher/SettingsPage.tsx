@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
+import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
 
 import BasicInfoPage from "../../components/TeacherDashboard/Settings/BasicInfoPage";
 import ProfileInfoPage from "../../components/TeacherDashboard/Settings/ProfileInfoPage";
@@ -28,10 +28,13 @@ interface BasicInfoData {
   aboutYou: string;
   skills: string[];
   location?: string;
+  country?: string;
+  city?: string;
   rating?: number | null;
   reviews?: number;
   lessons?: number;
   price?: number;
+  sessionDuration?: number;
 }
 
 interface Education {
@@ -462,6 +465,7 @@ export default function SettingsPage() {
     useState<ProfileInfoData>(DEFAULT_PROFILE_INFO);
 
   const { data: profileData, isLoading: isProfileLoading } = useGetMyProfileQuery();
+  const [updateProfile] = useUpdateMyProfileMutation();
 
   useEffect(() => {
     if (profileData) {
@@ -475,10 +479,13 @@ export default function SettingsPage() {
         aboutYou: profileData.aboutMe || "",
         skills: profileData.teachingSkills || [],
         location: profileData.city && profileData.country ? `${profileData.city}, ${profileData.country}` : profileData.country || profileData.city || "",
+        country: profileData.country || "",
+        city: profileData.city || "",
         rating: profileData.averageRating,
         reviews: profileData.totalReviews,
         lessons: profileData.completedCoursesCount,
-        price: profileData.pricePerHour,
+        price: profileData.pricePerHour || 0,
+        sessionDuration: profileData.sessionDuration || 0,
       });
 
       const dayMap: Record<string, string> = {
@@ -515,6 +522,50 @@ export default function SettingsPage() {
   const updateBasicInfo = (d: BasicInfoData) => setBasicInfo(d);
   const updateProfileInfo = (d: ProfileInfoData) => setProfileInfo(d);
 
+  const handleFinalSave = async (finalProfileData: ProfileInfoData) => {
+    const reverseDayMap: Record<string, string> = {
+      Monday: "MONDAY",
+      Tuesday: "TUESDAY",
+      Wednesday: "WEDNESDAY",
+      Thursday: "THURSDAY",
+      Friday: "FRIDAY",
+      Saturday: "SATURDAY",
+      Sunday: "SUNDAY",
+    };
+
+    const payload = {
+      fullName: basicInfo.name,
+      country: basicInfo.country || undefined,
+      city: basicInfo.city || undefined,
+      teachingCategory: basicInfo.teachingCategory,
+      yearOfExperience: Number(basicInfo.yearsOfExperience) || 0,
+      pricePerHour: basicInfo.price ? Number(basicInfo.price) : undefined,
+      sessionDuration: basicInfo.sessionDuration ? Number(basicInfo.sessionDuration) : undefined,
+      bio: basicInfo.bio,
+      languageExpertise: basicInfo.languages.join(", "),
+      aboutMe: basicInfo.aboutYou,
+      teachingSkills: basicInfo.skills,
+      avatarUrl: finalProfileData.photoUrl,
+      videoUrl: finalProfileData.videoUrl || undefined,
+      education: finalProfileData.education.map(e => ({
+        institution: e.school,
+        country: e.country,
+        city: e.city,
+        degree: e.degree,
+        passingYear: Number(e.passingYear) || 2020
+      })),
+      availability: finalProfileData.availability.days.map(day => ({
+        dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
+        startTime: finalProfileData.availability.from || "09:00",
+        endTime: finalProfileData.availability.to || "17:00",
+        timezone: "Asia/Dhaka"
+      }))
+    };
+
+    await updateProfile(payload).unwrap();
+    setProfileInfo(finalProfileData);
+  };
+
   const editStep = location.pathname.split("/").pop();
 
   return (
@@ -539,7 +590,7 @@ export default function SettingsPage() {
             <ProfileInfoPage data={profileInfo} onUpdate={updateProfileInfo} />
           )}
           {editStep === "profile-info-2" && (
-            <ProfileInfo2Page data={profileInfo} onSave={updateProfileInfo} />
+            <ProfileInfo2Page data={profileInfo} onSave={handleFinalSave} />
           )}
         </>
       ) : isProfileLoading ? (
