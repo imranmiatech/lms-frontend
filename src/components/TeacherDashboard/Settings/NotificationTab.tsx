@@ -1,49 +1,37 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CheckCircle } from "lucide-react";
+import { toast } from "sonner";
+import { 
+  useGetNotificationPreferencesQuery, 
+  useUpdateNotificationPreferencesMutation,
+  NotificationPreferences 
+} from "@/redux/features/studentDashboard/settings/settingsApi";
 
-interface NotificationItem {
-  id: string;
-  title: string;
-  description: string;
-  enabled: boolean;
-}
-
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
+const NOTIFICATION_CONFIG = [
   {
-    id: "enroll",
-    title: "Enroll Notification",
-    description: "Get notified when anyone enroll you course.",
-    enabled: true,
+    id: "notifyCourseUpdates",
+    title: "Course updates",
+    description: "Get notified when there are updates to your enrolled courses.",
   },
   {
-    id: "payment",
-    title: "Payment received",
-    description: "When payment is confirmed for a session",
-    enabled: true,
+    id: "notifyNewContent",
+    title: "New content",
+    description: "Get notified when new content is added to your courses.",
   },
   {
-    id: "lesson",
+    id: "notifyLessonReminders",
     title: "Lesson reminders",
-    description: "30 minutes before each session starts",
-    enabled: true,
+    description: "30 minutes before each session starts.",
   },
   {
-    id: "payout",
-    title: "Payout notifications",
-    description: "When your payout is processed",
-    enabled: true,
+    id: "notifyNewMessages",
+    title: "New messages",
+    description: "When you receive a new direct message.",
   },
   {
-    id: "enrollment",
-    title: "Enrollment updates",
-    description: "When students join your courses",
-    enabled: true,
-  },
-  {
-    id: "marketing",
-    title: "Marketing emails",
-    description: "Platform tips and product updates",
-    enabled: true,
+    id: "notifyWeeklyDigest",
+    title: "Weekly digest",
+    description: "Weekly summary of your activity and upcoming lessons.",
   },
 ];
 
@@ -71,20 +59,45 @@ function Toggle({
 }
 
 export default function NotificationTab() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
-  );
+  const { data, isLoading } = useGetNotificationPreferencesQuery();
+  const [updatePrefs, { isLoading: isUpdating }] = useUpdateNotificationPreferencesMutation();
+
+  const [preferences, setPreferences] = useState<NotificationPreferences>({
+    notifyCourseUpdates: true,
+    notifyNewContent: true,
+    notifyLessonReminders: true,
+    notifyNewMessages: true,
+    notifyWeeklyDigest: false
+  });
+
   const [isSaved, setIsSaved] = useState(false);
 
-  const toggle = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, enabled: !n.enabled } : n)),
-    );
+  useEffect(() => {
+    if (data?.data) {
+      setPreferences(data.data);
+    }
+  }, [data]);
+
+  const toggle = (id: keyof NotificationPreferences) => {
+    setPreferences((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
   };
 
-  const handleSave = () => {
-    setIsSaved(true);
+  const handleSave = async () => {
+    try {
+      await updatePrefs(preferences).unwrap();
+      setIsSaved(true);
+      toast.success("Notification preferences updated successfully");
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to update notification preferences");
+    }
   };
+
+  if (isLoading) {
+    return <div className="p-6 text-gray-500">Loading preferences...</div>;
+  }
 
   return (
     <>
@@ -99,7 +112,7 @@ export default function NotificationTab() {
         <hr className="text-gray-200" />
 
         <div className="divide-y divide-gray-100">
-          {notifications.map((item) => (
+          {NOTIFICATION_CONFIG.map((item) => (
             <div
               key={item.id}
               className="flex items-center justify-between py-4 md:py-5"
@@ -112,7 +125,7 @@ export default function NotificationTab() {
                   {item.description}
                 </p>
               </div>
-              <Toggle enabled={item.enabled} onChange={() => toggle(item.id)} />
+              <Toggle enabled={preferences[item.id as keyof NotificationPreferences] || false} onChange={() => toggle(item.id as keyof NotificationPreferences)} />
             </div>
           ))}
         </div>
@@ -121,13 +134,14 @@ export default function NotificationTab() {
       <div className="mt-6">
         <button
           onClick={handleSave}
+          disabled={isUpdating}
           className="bg-[#0E3128] hover:bg-black text-white
     px-3 py-1.5 text-[11px]
     sm:px-4 sm:py-2 sm:text-[12px]
     md:px-5 md:py-2.5 md:text-[13px]
-    rounded-xl lg:font-bold md:font-medium sm:font-light transition-all active:scale-95 cursor-pointer shadow-sm"
+    rounded-xl lg:font-bold md:font-medium sm:font-light transition-all active:scale-95 cursor-pointer shadow-sm disabled:opacity-50"
         >
-          Save bank account
+          {isUpdating ? "Saving..." : "Save changes"}
         </button>
       </div>
 
@@ -142,7 +156,7 @@ export default function NotificationTab() {
               Saved Successfully!
             </h3>
             <p className="text-gray-500 text-[14px] mb-8">
-              Your notification preferences and bank details have been updated.
+              Your notification preferences have been updated successfully.
             </p>
 
             <button

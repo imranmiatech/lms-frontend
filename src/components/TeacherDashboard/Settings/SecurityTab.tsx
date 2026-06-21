@@ -1,36 +1,60 @@
 import { useState } from "react";
+import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
+import { useChangePasswordMutation } from "@/redux/features/studentDashboard/settings/settingsApi";
+import { useDeleteMyAccountMutation } from "@/redux/features/auth/authApi";
 
 export default function SecurityTab() {
-  const [currentPwd, setCurrentPwd] = useState("***********");
-  const [newPwd, setNewPwd] = useState("***********");
-  const [confirmPwd, setConfirmPwd] = useState("***********");
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Success message state
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
 
-  const handleUpdate = () => {
-    setShowSuccess(true);
-    setCurrentPwd("");
-    setNewPwd("");
-    setConfirmPwd("");
+  const [changePassword, { isLoading: isChangingPwd }] = useChangePasswordMutation();
+  const [deleteAccount, { isLoading: isDeleting }] = useDeleteMyAccountMutation();
 
-    setTimeout(() => {
-      setShowSuccess(false);
-    }, 3000);
+  const handleUpdate = async () => {
+    if (!currentPwd || !newPwd || !confirmPwd) {
+      toast.error("Please fill in all password fields.");
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      toast.error("New password and confirm password do not match.");
+      return;
+    }
+    if (newPwd.length < 6) {
+      toast.error("New password must be at least 6 characters long.");
+      return;
+    }
+
+    try {
+      const res = await changePassword({ currentPassword: currentPwd, newPassword: newPwd }).unwrap();
+      toast.success(res?.message || "Password changed successfully.");
+      setCurrentPwd("");
+      setNewPwd("");
+      setConfirmPwd("");
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.error || "Failed to change password.");
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteAccount().unwrap();
+      toast.success("Account deleted successfully.");
+      setShowDeleteConfirm(false);
+      // Optional: Redirection can be handled here if needed
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.error || "Failed to delete account.");
+    }
   };
 
   return (
     <div className="space-y-5 relative">
-      {showSuccess && (
-        <div className="fixed top-5 right-5 z-100 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in slide-in-from-top-4 duration-300">
-          <span className="text-lg">✅</span>
-          <span className="text-[13px] md:text-[14px] font-medium">
-            Password updated successfully!
-          </span>
-        </div>
-      )}
-
       <div className="bg-white rounded-2xl border border-gray-200 p-6">
         <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-1">
           Security
@@ -41,37 +65,48 @@ export default function SecurityTab() {
 
         <div className="space-y-5 mb-6">
           {[
-            ["Current Password", currentPwd, setCurrentPwd],
-            ["New Password", newPwd, setNewPwd],
-            ["Confirm New Password", confirmPwd, setConfirmPwd],
-          ].map(([label, val, setter]) => (
+            ["Current Password", currentPwd, setCurrentPwd, showCurrentPwd, setShowCurrentPwd],
+            ["New Password", newPwd, setNewPwd, showNewPwd, setShowNewPwd],
+            ["Confirm New Password", confirmPwd, setConfirmPwd, showConfirmPwd, setShowConfirmPwd],
+          ].map(([label, val, setter, show, setShow]) => (
             <div key={label as string}>
               <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
                 {label as string}
               </label>
-              <input
-                type="password"
-                value={val as string}
-                onChange={(e) =>
-                  (setter as React.Dispatch<React.SetStateAction<string>>)(
-                    e.target.value,
-                  )
-                }
-                className="w-full border-b border-gray-200 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-500 transition-colors bg-transparent"
-              />
+              <div className="relative">
+                <input
+                  type={show ? "text" : "password"}
+                  value={val as string}
+                  placeholder="***********"
+                  onChange={(e) =>
+                    (setter as React.Dispatch<React.SetStateAction<string>>)(
+                      e.target.value,
+                    )
+                  }
+                  className="w-full border-b border-gray-200 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-500 transition-colors bg-transparent pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => (setShow as React.Dispatch<React.SetStateAction<boolean>>)(!(show as boolean))}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+                >
+                  {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </div>
           ))}
         </div>
 
         <button
           onClick={handleUpdate}
+          disabled={isChangingPwd}
           className="bg-gray-800 hover:bg-gray-700 text-white
             px-3 py-1.5 text-[11px]
             sm:px-4 sm:py-2 sm:text-[12px]
             md:px-5 md:py-2.5 md:text-[13px]
-            rounded-xl font-semibold transition-colors cursor-pointer"
+            rounded-xl font-semibold transition-colors cursor-pointer disabled:opacity-50"
         >
-          Update password
+          {isChangingPwd ? "Updating..." : "Update password"}
         </button>
       </div>
 
@@ -113,10 +148,11 @@ export default function SecurityTab() {
                 Cancel
               </button>
               <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl text-[13px] md:text-[14px] font-medium transition-colors cursor-pointer"
+                onClick={handleDelete}
+                disabled={isDeleting}
+                className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2.5 rounded-xl text-[13px] md:text-[14px] font-medium transition-colors cursor-pointer disabled:opacity-50"
               >
-                Delete
+                {isDeleting ? "Deleting..." : "Delete"}
               </button>
             </div>
           </div>
