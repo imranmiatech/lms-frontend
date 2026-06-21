@@ -2,6 +2,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Power } from "lucide-react";
 import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
+import { useDispatch } from "react-redux";
+import { logOut } from "@/redux/features/auth/authSlice";
 
 export interface SidebarLink {
   label: string;
@@ -31,6 +33,16 @@ const AdminSidebar = ({
 }: SidebarProps) => {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const dispatch = useDispatch();
+
+  const handleLogout = () => {
+    dispatch(logOut());
+    navigate("/");
+  };
+
+
+  
 
   // Get "from" query param to determine which sidebar item should be active
   const searchParams = new URLSearchParams(location.search);
@@ -147,9 +159,9 @@ const AdminSidebar = ({
           </div>
 
           {/* Name + Role + Logout */}
-          <div
+          <div onClick={handleLogout} 
             className={clsx(
-              "flex items-center flex-1 min-w-0 transition-all duration-300 overflow-hidden",
+              "flex items-center cursor-pointer flex-1 min-w-0 transition-all duration-300 overflow-hidden",
               collapsed
                 ? "w-0 opacity-0 ml-0"
                 : "w-auto opacity-100 ml-1.5 md:ml-2",
@@ -164,11 +176,11 @@ const AdminSidebar = ({
               </span>
             </div>
 
-            <div className="flex items-center ml-1.5 md:ml-2 shrink-0">
+            <div className="flex items-center ml-1.5 md:ml-2 cursor-pointer shrink-0">
               <div className="w-[1px] h-7 md:h-8 bg-gray-200 mr-1.5 md:mr-2" />
               <button
-                onClick={() => navigate("/")}
-                className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
+               
+                className="text-red-500 p-1 cursor-pointer md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
                 title="Logout"
               >
                 <Power size={14} strokeWidth={2} className="md:w-4 md:h-4" />
