@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
 
 import BasicInfoPage from "../../components/TeacherDashboard/Settings/BasicInfoPage";
 import ProfileInfoPage from "../../components/TeacherDashboard/Settings/ProfileInfoPage";
@@ -26,6 +27,14 @@ interface BasicInfoData {
   languages: string[];
   aboutYou: string;
   skills: string[];
+  location?: string;
+  country?: string;
+  city?: string;
+  rating?: number | null;
+  reviews?: number;
+  lessons?: number;
+  price?: number;
+  sessionDuration?: number;
 }
 
 interface Education {
@@ -40,6 +49,7 @@ interface Education {
 interface ProfileInfoData {
   photoUrl: string;
   introVideoFile: File | null;
+  videoUrl?: string | null;
   education: Education[];
   availability: { days: string[]; from: string; to: string };
 }
@@ -92,30 +102,6 @@ function ProfileTabContent({
     school: e.school,
   }));
 
-  const defaultSkills = [
-    "JavaScript & ES6+",
-    "React & Next.js",
-    "Node.js & Express",
-    "Python & Django",
-    "Database Design (SQL & NoSQL)",
-    "Git & Version Control",
-    "API Development",
-    "Algorithm & Data Structures",
-  ];
-
-  const displaySkills =
-    basicInfo.skills.length > 0 ? basicInfo.skills : defaultSkills;
-
-  const defaultCredentials = [
-    { degree: "BS Computer Science", school: "Stanford University" },
-    { degree: "MS Computer Science", school: "Stanford University" },
-  ];
-
-  const displayCredentials =
-    credentials.length > 0 ? credentials : defaultCredentials;
-
-  const defaultAbout = `<p style="margin-bottom:12px">Hi! I'm David, a full-stack developer with over 10 years of experience in the tech industry. I've worked at companies like Google and Microsoft, and I'm passionate about teaching others to code. I specialize in JavaScript, React, Node.js, and Python. My teaching style is hands-on and project-based - we'll build real applications together while learning fundamental concepts. Whether you're a complete beginner or looking to level up your skills, I'll create a personalized learning plan tailored to your goals and pace.</p><ul style="list-style:disc;padding-left:20px;margin-top:8px"><li style="margin-bottom:6px">Project-based learning with real-world applications</li><li style="margin-bottom:6px">Step-by-step explanations with visual diagrams</li><li style="margin-bottom:6px">Code reviews and best practices feedback</li></ul>`;
-
   return (
     <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6">
       <div className="w-full lg:w-[240px] xl:w-[260px] shrink-0 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col items-center text-center self-start">
@@ -127,7 +113,7 @@ function ProfileTabContent({
 
         <div className="flex items-center justify-center gap-1.5 mb-1">
           <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
-            {basicInfo.name || "Sarah John"}
+            {basicInfo.name || "Not provided"}
           </span>
           <svg
             width="16"
@@ -148,7 +134,7 @@ function ProfileTabContent({
         </div>
 
         <p className="text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3 leading-snug">
-          {basicInfo.bio || "Senior Software Engineer & Programming Instructor"}
+          {basicInfo.bio || "No bio provided"}
         </p>
 
         <div className="flex items-center justify-center gap-1 text-[11px] sm:text-[12px] text-gray-500 mb-2 sm:mb-3">
@@ -165,7 +151,7 @@ function ProfileTabContent({
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" />
             <circle cx="12" cy="9" r="2.5" />
           </svg>
-          <span>San Francisco, CA, USA</span>
+          <span>{basicInfo.location || "Location not provided"}</span>
         </div>
 
         <div className="flex items-center justify-center gap-1 mb-4 sm:mb-5">
@@ -184,10 +170,10 @@ function ProfileTabContent({
             ))}
           </div>
           <span className="text-[12px] sm:text-[13px] font-bold text-[#EC8936]">
-            4.8
+            {basicInfo.rating || 0}
           </span>
           <span className="text-[11px] sm:text-[12px] text-gray-400">
-            (112 reviews)
+            ({basicInfo.reviews || 0} reviews)
           </span>
         </div>
 
@@ -207,7 +193,7 @@ function ProfileTabContent({
               <path d="M6 12v5c3 3 9 3 12 0v-5" />
             </svg>
             <span>
-              {basicInfo.yearsOfExperience || "8"} Years of experience
+              {basicInfo.yearsOfExperience || "0"} Years of experience
             </span>
           </div>
 
@@ -228,7 +214,7 @@ function ProfileTabContent({
               <line x1="16" y1="17" x2="8" y2="17" />
               <polyline points="10 9 9 9 8 9" />
             </svg>
-            <span>200+ Lessons completed</span>
+            <span>{basicInfo.lessons || 0} Lessons completed</span>
           </div>
 
           <div className="flex items-center gap-2 text-[11px] sm:text-[12px] text-gray-600">
@@ -250,7 +236,7 @@ function ProfileTabContent({
               <path d="M14.8 17h2.4" />
             </svg>
             <span>
-              {basicInfo.languages.join(", ") || "English, Hindi, Arabic"}
+              {basicInfo.languages.length > 0 ? basicInfo.languages.join(", ") : "No languages provided"}
             </span>
           </div>
         </div>
@@ -260,7 +246,7 @@ function ProfileTabContent({
             From
           </p>
           <p className="text-[20px] sm:text-[22px] font-bold text-green-900">
-            $29/hr
+            ${basicInfo.price || 0}/hr
           </p>
         </div>
 
@@ -302,7 +288,7 @@ function ProfileTabContent({
             <div
               className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-600 leading-[1.7] mb-4 sm:mb-6 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mt-2 [&_li]:mb-1.5"
               dangerouslySetInnerHTML={{
-                __html: basicInfo.aboutYou || defaultAbout,
+                __html: basicInfo.aboutYou || "<p>No description provided.</p>",
               }}
             />
 
@@ -310,7 +296,7 @@ function ProfileTabContent({
               Teaching Skill
             </h3>
             <div className="grid grid-cols-2 gap-1.5 sm:gap-2 mb-4 sm:mb-6">
-              {displaySkills.map((skill) => (
+              {basicInfo.skills.map((skill) => (
                 <div
                   key={skill}
                   className="flex items-center gap-1.5 sm:gap-2 bg-[#F0FAF4] rounded-lg px-2.5 sm:px-3 py-2 sm:py-2.5"
@@ -339,7 +325,7 @@ function ProfileTabContent({
               Credentials & Experience
             </h3>
             <div className="space-y-1.5 sm:space-y-2 mb-4 sm:mb-6">
-              {displayCredentials.map((c, i) => (
+              {credentials.map((c, i) => (
                 <div
                   key={i}
                   className="flex items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3"
@@ -365,16 +351,15 @@ function ProfileTabContent({
             </div>
 
             <div className="relative rounded-xl overflow-hidden h-40 sm:h-48 md:h-52 flex items-center justify-center bg-gray-900">
-              <img
-                src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=900&auto=format&fit=crop&q=70"
-                alt="Intro Video"
-                className="absolute inset-0 w-full h-full object-cover opacity-60"
-              />
-              <button className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 bg-white/90 hover:bg-white rounded-full flex items-center justify-center transition-colors shadow-lg">
-                <span className="text-gray-800 text-[18px] sm:text-[20px] ml-1">
-                  ▶
-                </span>
-              </button>
+              {profileInfo.videoUrl ? (
+                <video
+                  src={profileInfo.videoUrl}
+                  controls
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : (
+                <div className="text-gray-400 text-sm">No intro video provided</div>
+              )}
             </div>
           </>
         )}
@@ -385,10 +370,7 @@ function ProfileTabContent({
               Available Days
             </h3>
             <div className="flex flex-wrap gap-2 mb-4">
-              {(profileInfo.availability.days.length > 0
-                ? profileInfo.availability.days
-                : ["Saturday", "Friday"]
-              ).map((day) => (
+              {profileInfo.availability.days.map((day) => (
                 <span
                   key={day}
                   className="bg-gray-100 text-gray-700 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[12px] sm:text-[14px] font-medium"
@@ -403,7 +385,7 @@ function ProfileTabContent({
                   From
                 </p>
                 <p className="text-[13px] sm:text-[15px] font-semibold text-gray-800">
-                  {profileInfo.availability.from || "12:00 pm"}
+                  {profileInfo.availability.from || "Not set"}
                 </p>
               </div>
               <div>
@@ -411,7 +393,7 @@ function ProfileTabContent({
                   To
                 </p>
                 <p className="text-[13px] sm:text-[15px] font-semibold text-gray-800">
-                  {profileInfo.availability.to || "2:00 pm"}
+                  {profileInfo.availability.to || "Not set"}
                 </p>
               </div>
             </div>
@@ -482,8 +464,107 @@ export default function SettingsPage() {
   const [profileInfo, setProfileInfo] =
     useState<ProfileInfoData>(DEFAULT_PROFILE_INFO);
 
+  const { data: profileData, isLoading: isProfileLoading } = useGetMyProfileQuery();
+  const [updateProfile] = useUpdateMyProfileMutation();
+
+  useEffect(() => {
+    if (profileData) {
+      setBasicInfo({
+        name: profileData.user?.fullName || "",
+        email: profileData.user?.email || "",
+        teachingCategory: profileData.teachingCategory || "",
+        yearsOfExperience: profileData.yearOfExperience?.toString() || "",
+        bio: profileData.bio || "",
+        languages: profileData.languageExpertise ? profileData.languageExpertise.split(",").map(s => s.trim()) : [],
+        aboutYou: profileData.aboutMe || "",
+        skills: profileData.teachingSkills || [],
+        location: profileData.city && profileData.country ? `${profileData.city}, ${profileData.country}` : profileData.country || profileData.city || "",
+        country: profileData.country || "",
+        city: profileData.city || "",
+        rating: profileData.averageRating,
+        reviews: profileData.totalReviews,
+        lessons: profileData.completedCoursesCount,
+        price: profileData.pricePerHour || 0,
+        sessionDuration: profileData.sessionDuration || 0,
+      });
+
+      const dayMap: Record<string, string> = {
+        MONDAY: "Monday",
+        TUESDAY: "Tuesday",
+        WEDNESDAY: "Wednesday",
+        THURSDAY: "Thursday",
+        FRIDAY: "Friday",
+        SATURDAY: "Saturday",
+        SUNDAY: "Sunday",
+      };
+
+      setProfileInfo({
+        photoUrl: profileData.avatarUrl || "",
+        introVideoFile: null,
+        videoUrl: profileData.videoUrl,
+        education: (profileData.education || []).map((edu) => ({
+          id: edu.id,
+          school: edu.institution,
+          degree: edu.degree,
+          country: edu.country,
+          city: edu.city,
+          passingYear: edu.passingYear.toString(),
+        })),
+        availability: {
+          days: (profileData.availability || []).map((a) => dayMap[a.dayOfWeek] || a.dayOfWeek),
+          from: profileData.availability?.[0]?.startTime || "",
+          to: profileData.availability?.[0]?.endTime || "",
+        }
+      });
+    }
+  }, [profileData]);
+
   const updateBasicInfo = (d: BasicInfoData) => setBasicInfo(d);
   const updateProfileInfo = (d: ProfileInfoData) => setProfileInfo(d);
+
+  const handleFinalSave = async (finalProfileData: ProfileInfoData) => {
+    const reverseDayMap: Record<string, string> = {
+      Monday: "MONDAY",
+      Tuesday: "TUESDAY",
+      Wednesday: "WEDNESDAY",
+      Thursday: "THURSDAY",
+      Friday: "FRIDAY",
+      Saturday: "SATURDAY",
+      Sunday: "SUNDAY",
+    };
+
+    const payload = {
+      fullName: basicInfo.name,
+      country: basicInfo.country || undefined,
+      city: basicInfo.city || undefined,
+      teachingCategory: basicInfo.teachingCategory,
+      yearOfExperience: Number(basicInfo.yearsOfExperience) || 0,
+      pricePerHour: basicInfo.price ? Number(basicInfo.price) : undefined,
+      sessionDuration: basicInfo.sessionDuration ? Number(basicInfo.sessionDuration) : undefined,
+      bio: basicInfo.bio,
+      languageExpertise: basicInfo.languages.join(", "),
+      aboutMe: basicInfo.aboutYou,
+      teachingSkills: basicInfo.skills,
+      avatarUrl: finalProfileData.photoUrl,
+      videoUrl: finalProfileData.videoUrl || undefined,
+      education: finalProfileData.education.map(e => ({
+        institution: e.school,
+        country: e.country,
+        city: e.city,
+        degree: e.degree,
+        passingYear: Number(e.passingYear) || 2020
+      })),
+      availability: finalProfileData.availability.days.map(day => ({
+        dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
+        startTime: finalProfileData.availability.from || "09:00",
+        endTime: finalProfileData.availability.to || "17:00",
+        timezone: "Asia/Dhaka"
+      }))
+    };
+
+    await updateProfile(payload).unwrap();
+    setProfileInfo(finalProfileData);
+  };
 
   const editStep = location.pathname.split("/").pop();
 
@@ -509,9 +590,13 @@ export default function SettingsPage() {
             <ProfileInfoPage data={profileInfo} onUpdate={updateProfileInfo} />
           )}
           {editStep === "profile-info-2" && (
-            <ProfileInfo2Page data={profileInfo} onSave={updateProfileInfo} />
+            <ProfileInfo2Page data={profileInfo} onSave={handleFinalSave} />
           )}
         </>
+      ) : isProfileLoading ? (
+        <div className="flex items-center justify-center h-64">
+          <p className="text-gray-500">Loading profile...</p>
+        </div>
       ) : (
         <>
           <TabBar active={activeTab} onChange={setActiveTab} />

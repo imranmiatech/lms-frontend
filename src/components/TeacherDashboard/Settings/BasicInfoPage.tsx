@@ -10,6 +10,14 @@ interface BasicInfoData {
   languages: string[];
   aboutYou: string;
   skills: string[];
+  location?: string;
+  country?: string;
+  city?: string;
+  rating?: number | null;
+  reviews?: number;
+  lessons?: number;
+  price?: number;
+  sessionDuration?: number;
 }
 
 interface BasicInfoPageProps {
@@ -109,6 +117,60 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
             type="email"
             value={form.email}
             onChange={(e) => set("email", e.target.value)}
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
+            Country
+          </label>
+          <input
+            type="text"
+            value={form.country || ""}
+            onChange={(e) => set("country", e.target.value)}
+            placeholder="e.g. United States"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+          />
+        </div>
+        <div>
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
+            City
+          </label>
+          <input
+            type="text"
+            value={form.city || ""}
+            onChange={(e) => set("city", e.target.value)}
+            placeholder="e.g. Los Angeles"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+        <div>
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
+            Price per hour ($)
+          </label>
+          <input
+            type="number"
+            value={form.price || ""}
+            onChange={(e) => set("price", e.target.value)}
+            placeholder="e.g. 30"
+            className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
+          />
+        </div>
+        <div>
+          <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
+            Session Duration (mins)
+          </label>
+          <input
+            type="number"
+            value={form.sessionDuration || ""}
+            onChange={(e) => set("sessionDuration", e.target.value)}
+            placeholder="e.g. 60"
             className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
           />
         </div>
