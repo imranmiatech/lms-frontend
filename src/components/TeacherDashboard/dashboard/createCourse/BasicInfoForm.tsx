@@ -10,23 +10,6 @@ import { updateBasicInfo } from "../../../../redux/features/TeacherDashApi/Creat
 import StepNavButtons from "./StepNavButtons";
 import type { RootState } from "@/redux/store";
 
-const DEFAULT_BENEFITS = [
-  "8 live sessions per week",
-  "Certificate of completion",
-  "Private Discord community",
-];
-
-const DEFAULT_TOPICS = ["HTML", "CSS", "JavaScript", "React", "Node.js"];
-
-const BULLET_HINTS = [
-  "A clear, foundational overview of what the course covers",
-  "Who it's designed for and what you'll learn",
-  "Key outcomes and takeaways by the end",
-];
-
-const DESCRIPTION_TEXT =
-  "A clear, foundational overview of what this course covers, who it's designed for, and the key outcomes you'll achieve.";
-
 // Define the shape of the course form state
 interface CourseFormState {
   title?: string;
@@ -60,20 +43,14 @@ const BasicInfoForm: React.FC = () => {
     (state: RootState) => state.courseForm as CourseFormState,
   );
 
-  const [lessonTitle, setLessonTitle] = useState<string>(
-    saved.title || "Advanced Python Programming",
-  );
-  const [category, setCategory] = useState<string>(
-    saved.category || "Programming",
-  );
+  const [lessonTitle, setLessonTitle] = useState<string>(saved.title || "");
+  const [category, setCategory] = useState<string>(saved.category || "");
   const [benefits, setBenefits] = useState<string[]>(
-    saved.extraInfos && saved.extraInfos.length
-      ? saved.extraInfos
-      : DEFAULT_BENEFITS,
+    saved.extraInfos && saved.extraInfos.length ? saved.extraInfos : [],
   );
   const [benefitInput, setBenefitInput] = useState<string>("");
   const [topics, setTopics] = useState<string[]>(
-    saved.topics && saved.topics.length ? saved.topics : DEFAULT_TOPICS,
+    saved.topics && saved.topics.length ? saved.topics : [],
   );
   const [topicInput, setTopicInput] = useState<string>("");
   const [requirement, setRequirement] = useState<string>(
@@ -87,20 +64,8 @@ const BasicInfoForm: React.FC = () => {
   const editorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (editorRef.current && !editorRef.current.innerHTML.trim()) {
-      const initial = saved.description || "";
-      if (initial) {
-        editorRef.current.innerHTML = initial;
-      } else {
-        const bulletsHtml = BULLET_HINTS.map(
-          (b: string) =>
-            `<li style="color:#6B7280;font-size:0.8125rem;line-height:1.7;">${b}</li>`,
-        ).join("");
-        editorRef.current.innerHTML = `
-          <p style="color:#374151;font-size:0.8125rem;line-height:1.7;margin-bottom:14px;">${DESCRIPTION_TEXT}</p>
-          <ul style="list-style:disc;padding-left:1.25rem;margin-top:0;">${bulletsHtml}</ul>
-        `;
-      }
+    if (editorRef.current && saved.description) {
+      editorRef.current.innerHTML = saved.description;
     }
   }, [saved.description]);
 
@@ -156,6 +121,13 @@ const BasicInfoForm: React.FC = () => {
 
   return (
     <>
+      <style>{`
+        .course-desc-editor:empty:before {
+          content: attr(data-placeholder);
+          color: #9CA3AF;
+          pointer-events: none;
+        }
+      `}</style>
       <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 lg:p-8">
         <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-5 sm:mb-6">
           Basic Information
@@ -202,11 +174,18 @@ const BasicInfoForm: React.FC = () => {
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                   setCategory(e.target.value)
                 }
-                className="w-full min-w-0 appearance-none border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 transition cursor-pointer"
+                className={`w-full min-w-0 appearance-none border border-gray-200 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 transition cursor-pointer ${
+                  category ? "text-gray-800" : "text-gray-400"
+                }`}
               >
+                <option value="" disabled hidden>
+                  Select category
+                </option>
                 {["Programming", "Design", "Marketing", "Business"].map(
                   (c: string) => (
-                    <option key={c}>{c}</option>
+                    <option key={c} value={c} className="text-gray-800">
+                      {c}
+                    </option>
                   ),
                 )}
               </select>
@@ -290,7 +269,8 @@ const BasicInfoForm: React.FC = () => {
             ref={editorRef}
             contentEditable
             suppressContentEditableWarning
-            className="w-full border border-gray-200 rounded-b-xl px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 min-h-[150px] sm:min-h-[180px] transition"
+            data-placeholder="Write a clear, foundational overview of what this course covers, who it's designed for, and the key outcomes you'll achieve."
+            className="course-desc-editor w-full border border-gray-200 rounded-b-xl px-3 sm:px-4 py-3 text-xs sm:text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 min-h-[150px] sm:min-h-[180px] transition"
             style={{ lineHeight: "1.7" }}
           />
         </div>
@@ -301,12 +281,20 @@ const BasicInfoForm: React.FC = () => {
             What will get
           </label>
           <div className="border border-gray-200 rounded-xl px-3 sm:px-4 py-3 space-y-2.5">
-            {benefits.map((item: string, i: number) => (
-              <div key={i} className="flex items-center gap-2 sm:gap-2.5">
-                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
-                <span className="text-xs sm:text-sm text-gray-700">{item}</span>
-              </div>
-            ))}
+            {benefits.length === 0 ? (
+              <p className="text-xs sm:text-sm text-gray-400">
+                No items added yet. Add what students will get below.
+              </p>
+            ) : (
+              benefits.map((item: string, i: number) => (
+                <div key={i} className="flex items-center gap-2 sm:gap-2.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+                  <span className="text-xs sm:text-sm text-gray-700">
+                    {item}
+                  </span>
+                </div>
+              ))
+            )}
             <div className="border-t border-gray-100 pt-2.5">
               <div className="flex items-stretch border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-orange-400 transition max-w-xs sm:max-w-sm">
                 <input
@@ -342,17 +330,23 @@ const BasicInfoForm: React.FC = () => {
             Topic Covered
           </label>
           <div className="border border-gray-200 rounded-xl px-3 sm:px-4 py-3 space-y-3">
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-              {topics.map((tag: string, i: number) => (
-                <span
-                  key={i}
-                  className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm text-gray-700 hover:brightness-95 transition-all duration-200 cursor-default"
-                  style={{ backgroundColor: "#E9ECEF" }}
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            {topics.length === 0 ? (
+              <p className="text-xs sm:text-sm text-gray-400">
+                No topics added yet. Add the topics covered below.
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {topics.map((tag: string, i: number) => (
+                  <span
+                    key={i}
+                    className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm text-gray-700 hover:brightness-95 transition-all duration-200 cursor-default"
+                    style={{ backgroundColor: "#E9ECEF" }}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
             <div className="border-t border-gray-100 pt-2.5">
               <div className="flex items-stretch border border-gray-200 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-orange-400 transition w-fit">
                 <input

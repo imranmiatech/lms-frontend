@@ -1,3 +1,5 @@
+// redux/features/auth/authSlice.ts
+
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { jwtDecode } from "jwt-decode";
 import Cookies from "js-cookie";
@@ -9,10 +11,22 @@ interface DecodedToken {
   id: string;
   name: string;
   email: string;
-  // backend may use uppercase or lowercase role strings; accept any string here
   role: string;
   exp: number;
   iat: number;
+}
+
+// Models every shape the login endpoint's response has been observed to
+// return, so we can safely probe for the token without `any`.
+interface LoginResponsePayload {
+  accessToken?: string;
+  token?: string;
+  access_token?: string;
+  data?: {
+    accessToken?: string;
+    token?: string;
+    access_token?: string;
+  };
 }
 
 const initialState: TAuth = {
@@ -22,11 +36,7 @@ const initialState: TAuth = {
 
 const normalizeRole = (r: unknown): User["role"] => {
   const s = (r || "").toString().toLowerCase();
-  if (
-    s === "admin" ||
-    s === "student" ||
-    s === "tutor"
-  ) {
+  if (s === "admin" || s === "student" || s === "tutor") {
     return s as User["role"];
   }
   return "student";
@@ -81,13 +91,16 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
-      (state, { payload }: PayloadAction<any>) => {
-        // Be defensive: backend may return different token field names or shapes.
+      (state, { payload }: PayloadAction<LoginResponsePayload>) => {
         const maybeToken =
-          payload?.accessToken || payload?.token || payload?.data?.accessToken || payload?.data?.token || payload?.access_token || payload?.data?.access_token;
+          payload?.accessToken ||
+          payload?.token ||
+          payload?.data?.accessToken ||
+          payload?.data?.token ||
+          payload?.access_token ||
+          payload?.data?.access_token;
 
         if (!maybeToken) {
-          // No token found in response; do not crash, but log for debugging.
           console.warn("Login fulfilled but no access token found on payload:", payload);
           return;
         }
@@ -107,7 +120,6 @@ const authSlice = createSlice({
         const userData = payload?.data || payload;
         if (userData) {
           const normalizedRole = normalizeRole(userData.role);
-          // normalize fullName -> name for frontend User shape
           const name = userData.name ?? userData.fullName ?? "";
           state.user = {
             ...userData,

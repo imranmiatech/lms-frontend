@@ -1,49 +1,45 @@
-import { useState } from "react";
+// components/TeacherDashboard/Settings/NotificationTab.tsx
+
+import { useState, useEffect } from "react";
 import { CheckCircle } from "lucide-react";
+import {
+  useGetNotificationPreferencesQuery,
+  useUpdateNotificationPreferencesMutation,
+} from "../../../redux/features/TeacherDashApi/settings/settingsApi";
+import { NotificationPreferences } from "../../../redux/features/TeacherDashApi/settings/settingsTypes";
 
 interface NotificationItem {
-  id: string;
+  id: keyof NotificationPreferences;
   title: string;
   description: string;
   enabled: boolean;
 }
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
+const INITIAL_NOTIFICATIONS: Omit<NotificationItem, "enabled">[] = [
   {
-    id: "enroll",
-    title: "Enroll Notification",
-    description: "Get notified when anyone enroll you course.",
-    enabled: true,
+    id: "notifyCourseUpdates",
+    title: "Course Updates",
+    description: "Get notified when your courses are updated.",
   },
   {
-    id: "payment",
-    title: "Payment received",
-    description: "When payment is confirmed for a session",
-    enabled: true,
+    id: "notifyNewContent",
+    title: "New Content",
+    description: "When new content is added to your courses",
   },
   {
-    id: "lesson",
+    id: "notifyLessonReminders",
     title: "Lesson reminders",
     description: "30 minutes before each session starts",
-    enabled: true,
   },
   {
-    id: "payout",
-    title: "Payout notifications",
-    description: "When your payout is processed",
-    enabled: true,
+    id: "notifyNewMessages",
+    title: "New Messages",
+    description: "When you receive new messages",
   },
   {
-    id: "enrollment",
-    title: "Enrollment updates",
-    description: "When students join your courses",
-    enabled: true,
-  },
-  {
-    id: "marketing",
-    title: "Marketing emails",
-    description: "Platform tips and product updates",
-    enabled: true,
+    id: "notifyWeeklyDigest",
+    title: "Weekly Digest",
+    description: "Weekly summary of your activity",
   },
 ];
 
@@ -71,20 +67,54 @@ function Toggle({
 }
 
 export default function NotificationTab() {
+  const { data: preferencesData, isLoading } =
+    useGetNotificationPreferencesQuery();
+  const [updatePreferences] = useUpdateNotificationPreferencesMutation();
+
   const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
+    INITIAL_NOTIFICATIONS.map((item) => ({
+      ...item,
+      enabled: true,
+    })),
   );
   const [isSaved, setIsSaved] = useState(false);
 
-  const toggle = (id: string) => {
+  useEffect(() => {
+    if (preferencesData?.data) {
+      const prefs = preferencesData.data;
+      setNotifications(
+        INITIAL_NOTIFICATIONS.map((item) => ({
+          ...item,
+          enabled: prefs[item.id] ?? true,
+        })),
+      );
+    }
+  }, [preferencesData]);
+
+  const toggle = (id: keyof NotificationPreferences) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, enabled: !n.enabled } : n)),
     );
   };
 
-  const handleSave = () => {
-    setIsSaved(true);
+  const handleSave = async () => {
+    const preferences = notifications.reduce((acc, curr) => {
+      acc[curr.id] = curr.enabled;
+      return acc;
+    }, {} as NotificationPreferences);
+
+    try {
+      await updatePreferences(preferences).unwrap();
+      setIsSaved(true);
+      setTimeout(() => setIsSaved(false), 3000);
+    } catch (error) {
+      console.error("Failed to save notification preferences:", error);
+    }
   };
+
+  if (isLoading) {
+    return <div className="p-6 text-center">Loading preferences...</div>;
+  }
 
   return (
     <>
@@ -121,11 +151,7 @@ export default function NotificationTab() {
       <div className="mt-6">
         <button
           onClick={handleSave}
-          className="bg-[#0E3128] hover:bg-black text-white
-    px-3 py-1.5 text-[11px]
-    sm:px-4 sm:py-2 sm:text-[12px]
-    md:px-5 md:py-2.5 md:text-[13px]
-    rounded-xl lg:font-bold md:font-medium sm:font-light transition-all active:scale-95 cursor-pointer shadow-sm"
+          className="bg-[#0E3128] hover:bg-black text-white px-3 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-[12px] md:px-5 md:py-2.5 md:text-[13px] rounded-xl lg:font-bold md:font-medium sm:font-light transition-all active:scale-95 cursor-pointer shadow-sm"
         >
           Save bank account
         </button>

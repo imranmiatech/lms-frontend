@@ -1,3 +1,5 @@
+// components/TeacherDashboard/Settings/ProfileViewPage.tsx
+
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 

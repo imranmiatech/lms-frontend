@@ -1,3 +1,5 @@
+// components/TeacherDashboard/Settings/ProfileInfo2Page.tsx
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 

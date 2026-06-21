@@ -1,21 +1,62 @@
-import { useState } from "react";
+// components/TeacherDashboard/Settings/PaymentBillingTab.tsx
+
+import { useState, useEffect } from "react";
+import {
+  useGetPaymentInfoQuery,
+  useCreatePaymentInfoMutation,
+  useUpdatePaymentInfoMutation,
+} from "../../../redux/features/TeacherDashApi/settings/settingsApi";
 
 export default function PaymentBillingTab() {
-  const [paymentMethod] = useState("Bank account");
-  const [legalName, setLegalName] = useState("Istiak Turjo");
-  const [bankName, setBankName] = useState("Bank of America");
-  const [accountNumber, setAccountNumber] = useState("***********5946");
-  const [routingNumber, setRoutingNumber] = useState("***********2569");
+  const { data: paymentData, isLoading } = useGetPaymentInfoQuery();
+  const [createPayment] = useCreatePaymentInfoMutation();
+  const [updatePayment] = useUpdatePaymentInfoMutation();
 
+  const [paymentMethod] = useState("Bank Transfer");
+  const [legalName, setLegalName] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [routingNumber, setRoutingNumber] = useState("");
   const [showPopup, setShowPopup] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
-  const handleSave = () => {
-    setShowPopup(true);
+  useEffect(() => {
+    if (paymentData?.data) {
+      const payment = paymentData.data;
+      setLegalName(payment.legalName || "");
+      setBankName(payment.bankName || "");
+      setAccountNumber(payment.bankAccountNumber || "");
+      setRoutingNumber(payment.routingNumber || "");
+      setIsEditing(true);
+    }
+  }, [paymentData]);
 
-    setTimeout(() => {
-      setShowPopup(false);
-    }, 3000);
+  const handleSave = async () => {
+    const paymentInfo = {
+      paymentMethod,
+      legalName,
+      bankName,
+      bankAccountName: legalName,
+      bankAccountNumber: accountNumber,
+      routingNumber,
+    };
+
+    try {
+      if (isEditing) {
+        await updatePayment(paymentInfo).unwrap();
+      } else {
+        await createPayment(paymentInfo).unwrap();
+      }
+      setShowPopup(true);
+      setTimeout(() => setShowPopup(false), 3000);
+    } catch (error) {
+      console.error("Failed to save payment info:", error);
+    }
   };
+
+  if (isLoading) {
+    return <div className="p-6 text-center">Loading payment info...</div>;
+  }
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 relative">
@@ -90,13 +131,9 @@ export default function PaymentBillingTab() {
         <div className="pt-2">
           <button
             onClick={handleSave}
-            className="bg-gray-800 hover:bg-gray-700 text-white
-  px-3 py-1.5 text-[11px]
-  sm:px-4 sm:py-2 sm:text-[12px]
-  md:px-5 md:py-2.5 md:text-[13px]
-  rounded-xl font-semibold transition-colors cursor-pointer"
+            className="bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-[12px] md:px-5 md:py-2.5 md:text-[13px] rounded-xl font-semibold transition-colors cursor-pointer"
           >
-            Save bank account
+            {isEditing ? "Update Bank Account" : "Save Bank Account"}
           </button>
         </div>
       </div>

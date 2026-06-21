@@ -1,6 +1,6 @@
 // LessonsForm.tsx
-import React, { useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import React, { useState, useRef } from "react";
+import { Trash2, Plus, Calendar, Clock } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   useAppDispatch,
@@ -13,6 +13,8 @@ import type { RootState } from "@/redux/store";
 interface Lesson {
   id: number;
   title: string;
+  date: string; // ISO date string, e.g. "2026-06-20"
+  time: string; // "HH:MM"
 }
 
 // Define the complete shape of the course form state
@@ -55,37 +57,83 @@ const LessonsForm: React.FC = () => {
         (title: string, i: number): Lesson => ({
           id: i + 1,
           title,
+          date: "",
+          time: "",
         }),
       );
     }
     return [
-      { id: 1, title: "Advanced Python Programming" },
-      { id: 2, title: "" },
-      { id: 3, title: "" },
+      { id: 1, title: "Advanced Python Programming", date: "", time: "" },
+      { id: 2, title: "", date: "", time: "" },
+      { id: 3, title: "", date: "", time: "" },
     ];
   };
 
   const [lessons, setLessons] = useState<Lesson[]>(buildInitialLessons);
   const [hoveredId, setHoveredId] = useState<number | null>(null);
 
+  // Refs to the hidden native date/time inputs, keyed by lesson id,
+  // so clicking the icon opens the native picker.
+  const dateInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  const timeInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
   const updateLesson = (id: number, title: string): void =>
     setLessons((prev: Lesson[]): Lesson[] =>
       prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, title } : l)),
     );
+
+  const updateLessonDate = (id: number, date: string): void => {
+    setLessons((prev: Lesson[]): Lesson[] =>
+      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, date } : l)),
+    );
+    // TODO: wire to API — e.g. dispatch(updateLessonSchedule({ id, date }))
+    // or call a PATCH endpoint once the backend route is available.
+  };
+
+  const updateLessonTime = (id: number, time: string): void => {
+    setLessons((prev: Lesson[]): Lesson[] =>
+      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, time } : l)),
+    );
+    // TODO: wire to API — e.g. dispatch(updateLessonSchedule({ id, time }))
+    // or call a PATCH endpoint once the backend route is available.
+  };
 
   const deleteLesson = (id: number): void => {
     if (lessons.length <= 1) return;
     setLessons((prev: Lesson[]): Lesson[] =>
       prev.filter((l: Lesson): boolean => l.id !== id),
     );
+    // TODO: wire to API — e.g. dispatch(deleteLessonById(id)) once the
+    // lesson already exists on the backend (has a real courseId/lessonId).
   };
 
   const addLesson = (): void => {
     const newId = Math.max(...lessons.map((l: Lesson): number => l.id)) + 1;
     setLessons((prev: Lesson[]): Lesson[] => [
       ...prev,
-      { id: newId, title: "" },
+      { id: newId, title: "", date: "", time: "" },
     ]);
+  };
+
+  const openDatePicker = (id: number): void => {
+    const input = dateInputRefs.current[id];
+    if (!input) return;
+    // showPicker is supported in modern browsers; fall back to focus().
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+    }
+  };
+
+  const openTimePicker = (id: number): void => {
+    const input = timeInputRefs.current[id];
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+    }
   };
 
   const handleNext = (): void => {
@@ -93,6 +141,9 @@ const LessonsForm: React.FC = () => {
       .map((l: Lesson): string => l.title.trim())
       .filter((t: string): boolean => t !== "");
     dispatch(updateCurriculums(curriculums));
+    // Lesson-level date/time currently live only in local state above and
+    // are pushed to the backend via updateLessonDate / updateLessonTime
+    // (see TODOs) once the lesson-scheduling API is integrated.
     navigate("/teacher/create-course/schedule" + search);
   };
 
@@ -143,18 +194,73 @@ const LessonsForm: React.FC = () => {
                   style={{ caretColor: "#f97316" }}
                 />
 
+                {/* Date / Time / Delete action icons */}
                 <div
-                  className="shrink-0 transition-all duration-200"
-                  style={{
-                    opacity: isHovered && !isFirst ? 1 : 0,
-                    pointerEvents: isHovered && !isFirst ? "auto" : "none",
-                    width: "20px",
-                  }}
+                  className="flex items-center gap-1 sm:gap-1.5 shrink-0 transition-opacity duration-200"
+                  style={{ opacity: isHovered ? 1 : 0.55 }}
                 >
+                  {/* Date picker */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => openDatePicker(lesson.id)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 transition-colors duration-150 cursor-pointer"
+                      aria-label={`Set date for lesson ${idx + 1}`}
+                      title={lesson.date ? lesson.date : "Set date"}
+                    >
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+                    <input
+                      ref={(el) => {
+                        dateInputRefs.current[lesson.id] = el;
+                      }}
+                      type="date"
+                      value={lesson.date}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateLessonDate(lesson.id, e.target.value)
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {/* Time picker */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => openTimePicker(lesson.id)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 transition-colors duration-150 cursor-pointer"
+                      aria-label={`Set time for lesson ${idx + 1}`}
+                      title={lesson.time ? lesson.time : "Set time"}
+                    >
+                      <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+                    <input
+                      ref={(el) => {
+                        timeInputRefs.current[lesson.id] = el;
+                      }}
+                      type="time"
+                      value={lesson.time}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateLessonTime(lesson.id, e.target.value)
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {/* Delete */}
                   <button
+                    type="button"
                     onClick={() => deleteLesson(lesson.id)}
-                    className="text-red-300 hover:text-red-500 transition-colors duration-150 cursor-pointer"
-                    tabIndex={isHovered && !isFirst ? 0 : -1}
+                    disabled={isFirst}
+                    className={`p-1.5 rounded-lg transition-colors duration-150 ${
+                      isFirst
+                        ? "text-gray-200 cursor-not-allowed"
+                        : "text-red-300 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                    }`}
                     aria-label="Delete lesson"
                   >
                     <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

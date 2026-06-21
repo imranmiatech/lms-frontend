@@ -1,3 +1,5 @@
+// components/TeacherDashboard/Settings/BasicInfoPage.tsx
+
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
