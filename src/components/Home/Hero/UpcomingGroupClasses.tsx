@@ -7,7 +7,7 @@ import CourseCard from "@/pages/CoursesPage/CourseCard";
 import EnrollModal from "@/pages/CoursesPage/EnrollModal";
 import {
   useGetUpcomingCoursesQuery,
-  useCreateCheckoutSessionMutation,
+  useCreateCheckoutCourseSessionMutation,
 } from "@/redux/features/home/course/courseApi";
 import { transformToUICourses } from "@/redux/features/home/course/courseUtils";
 import type { UICourse } from "@/redux/features/home/course/courseTypes";
@@ -79,7 +79,7 @@ export default function UpcomingGroupClasses() {
 
   // Create checkout session mutation
   const [createCheckoutSession, { isLoading: isEnrolling }] =
-    useCreateCheckoutSessionMutation();
+    useCreateCheckoutCourseSessionMutation();
 
   // Transform API data to UI format
   const courses: UICourse[] = upcomingCoursesData?.data

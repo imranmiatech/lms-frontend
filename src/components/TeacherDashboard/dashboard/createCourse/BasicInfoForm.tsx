@@ -10,38 +10,14 @@ import { updateBasicInfo } from "../../../../redux/features/TeacherDashApi/Creat
 import StepNavButtons from "./StepNavButtons";
 import type { RootState } from "@/redux/store";
 
-// Define the shape of the course form state
-interface CourseFormState {
-  title?: string;
-  category?: string;
-  extraInfos?: string[];
-  topics?: string[];
-  requirement?: string;
-  image?: string;
-  description?: string;
-  curriculums?: string[];
-  startDate?: string;
-  time?: string;
-  timeZone?: string;
-  classDuration?: number;
-  language?: string;
-  courseDuration?: number;
-  pricePerStudent?: number;
-  maxStudent?: number;
-  minStudent?: number;
-  enrollmentDeadline?: string;
-  courseId?: string;
-}
-
 const BasicInfoForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  // FIXED: Added proper type annotation for 's' parameter
-  const saved = useAppSelector(
-    (state: RootState) => state.courseForm as CourseFormState,
-  );
+  // No cast needed — state.courseForm is already typed correctly via
+  // RootState, so TypeScript stays in sync if the slice shape changes.
+  const saved = useAppSelector((state: RootState) => state.courseForm);
 
   const [lessonTitle, setLessonTitle] = useState<string>(saved.title || "");
   const [category, setCategory] = useState<string>(saved.category || "");

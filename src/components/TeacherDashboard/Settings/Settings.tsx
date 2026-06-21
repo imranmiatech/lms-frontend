@@ -47,7 +47,6 @@ export default function Settings() {
   const [activeTab, setActiveTab] = useState<TabType>("profile");
   const [isEditing, setIsEditing] = useState(false);
 
-  // Shared state for profile data
   const [basicInfo, setBasicInfo] = useState<BasicInfoData>({
     name: "Morgan Pill",
     email: "pro@gmail.com",
@@ -87,7 +86,10 @@ export default function Settings() {
     setProfileInfo(data);
   };
 
-  const handleProfileInfoSave = (data: ProfileInfoData) => {
+  // ✅ FIXED HERE (important change)
+  const handleProfileInfoSave = async (
+    data: ProfileInfoData,
+  ): Promise<void> => {
     setProfileInfo(data);
     setIsEditing(false);
   };
@@ -116,27 +118,32 @@ export default function Settings() {
                   Cancel
                 </button>
               </div>
+
               <BasicInfoPage
                 data={basicInfo}
                 onUpdate={handleBasicInfoUpdate}
               />
+
               <ProfileInfoPage
                 data={profileInfo}
                 onUpdate={handleProfileInfoUpdate}
               />
+
               <ProfileInfo2Page
                 data={profileInfo}
-                onSave={handleProfileInfoSave}
+                onSave={handleProfileInfoSave} // ✅ now matches Promise<void>
               />
             </div>
           );
         }
+
         return (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-gray-900">
                 Profile Overview
               </h2>
+
               <button
                 onClick={() => setIsEditing(true)}
                 className="flex items-center gap-2 bg-[#0E3128] hover:bg-black text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors"
@@ -145,6 +152,7 @@ export default function Settings() {
                 Edit Profile
               </button>
             </div>
+
             <ProfileViewPage
               profileData={{
                 name: basicInfo.name,
@@ -167,6 +175,7 @@ export default function Settings() {
             />
           </div>
         );
+
       case "payment":
         return <PaymentBillingTab />;
       case "notification":

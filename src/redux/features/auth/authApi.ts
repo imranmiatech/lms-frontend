@@ -9,7 +9,45 @@ import {
 export interface UserProfile {
   id: string;
   userId: string;
+  country?: string;
+  city?: string;
   avatarUrl: string | null;
+  bio?: string;
+  yearOfExperience?: number;
+  pricePerHour?: number;
+  languageExpertise?: string;
+  aboutMe?: string;
+  teachingCategory?: string;
+  teachingSkills?: string[];
+  sessionDuration?: number;
+  videoUrl?: string;
+  applicationStatus?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  averageRating?: number | null;
+  totalReviews?: number;
+  completedCoursesCount?: number;
+  education?: {
+    id: string;
+    profileId: string;
+    institution: string;
+    country: string;
+    city: string;
+    degree: string;
+    passingYear: number;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+  availability?: {
+    id: string;
+    profileId: string;
+    dayOfWeek: string;
+    startTime: string;
+    endTime: string;
+    timezone: string;
+    createdAt: string;
+    updatedAt: string;
+  }[];
   user: {
     id: string;
     email: string;

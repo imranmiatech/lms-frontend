@@ -1,142 +1,239 @@
-// components/TeacherDashboard/Settings/PaymentBillingTab.tsx
-
 import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import {
   useGetPaymentInfoQuery,
   useCreatePaymentInfoMutation,
   useUpdatePaymentInfoMutation,
-} from "../../../redux/features/TeacherDashApi/settings/settingsApi";
+} from "@/redux/features/studentDashboard/settings/settingsApi";
+import {
+  PlusCircle,
+  Building2,
+  Edit2,
+  ShieldCheck,
+  Loader2,
+} from "lucide-react";
+
+import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
+import type { SerializedError } from "@reduxjs/toolkit";
+
+type PaymentForm = {
+  legalName: string;
+  bankName: string;
+  bankAccountName: string;
+  bankAccountNumber: string;
+  routingNumber: string;
+};
+
+function getErrorMessage(err: FetchBaseQueryError | SerializedError): string {
+  if ("status" in err) {
+    const data = err.data as { message?: string } | undefined;
+    return data?.message ?? "Request failed. Please try again.";
+  }
+
+  if ("message" in err && typeof err.message === "string") {
+    return err.message;
+  }
+
+  return "Something went wrong.";
+}
 
 export default function PaymentBillingTab() {
-  const { data: paymentData, isLoading } = useGetPaymentInfoQuery();
-  const [createPayment] = useCreatePaymentInfoMutation();
-  const [updatePayment] = useUpdatePaymentInfoMutation();
+  const { data, isLoading: isFetching, error } = useGetPaymentInfoQuery();
+  const [createPayment, { isLoading: isCreating }] =
+    useCreatePaymentInfoMutation();
+  const [updatePayment, { isLoading: isUpdating }] =
+    useUpdatePaymentInfoMutation();
 
-  const [paymentMethod] = useState("Bank Transfer");
-  const [legalName, setLegalName] = useState("");
-  const [bankName, setBankName] = useState("");
-  const [accountNumber, setAccountNumber] = useState("");
-  const [routingNumber, setRoutingNumber] = useState("");
-  const [showPopup, setShowPopup] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [form, setForm] = useState<PaymentForm>({
+    legalName: "",
+    bankName: "",
+    bankAccountName: "",
+    bankAccountNumber: "",
+    routingNumber: "",
+  });
+
+  const hasPaymentInfo = !error && !!data?.data;
+  const paymentInfo = data?.data;
 
   useEffect(() => {
-    if (paymentData?.data) {
-      const payment = paymentData.data;
-      setLegalName(payment.legalName || "");
-      setBankName(payment.bankName || "");
-      setAccountNumber(payment.bankAccountNumber || "");
-      setRoutingNumber(payment.routingNumber || "");
-      setIsEditing(true);
+    if (paymentInfo && isModalOpen) {
+      setForm({
+        legalName: paymentInfo.legalName ?? "",
+        bankName: paymentInfo.bankName ?? "",
+        bankAccountName: paymentInfo.bankAccountName ?? "",
+        bankAccountNumber: paymentInfo.bankAccountNumber ?? "",
+        routingNumber: paymentInfo.routingNumber ?? "",
+      });
+    } else if (!isModalOpen && !hasPaymentInfo) {
+      setForm({
+        legalName: "",
+        bankName: "",
+        bankAccountName: "",
+        bankAccountNumber: "",
+        routingNumber: "",
+      });
     }
-  }, [paymentData]);
+  }, [paymentInfo, isModalOpen, hasPaymentInfo]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
 
   const handleSave = async () => {
-    const paymentInfo = {
-      paymentMethod,
-      legalName,
-      bankName,
-      bankAccountName: legalName,
-      bankAccountNumber: accountNumber,
-      routingNumber,
+    if (
+      !form.legalName ||
+      !form.bankName ||
+      !form.bankAccountName ||
+      !form.bankAccountNumber ||
+      !form.routingNumber
+    ) {
+      toast.error("Please fill all the fields.");
+      return;
+    }
+
+    const payload = {
+      paymentMethod: "Bank Transfer",
+      ...form,
     };
 
     try {
-      if (isEditing) {
-        await updatePayment(paymentInfo).unwrap();
+      if (hasPaymentInfo) {
+        const res = await updatePayment(payload).unwrap();
+        toast.success(
+          res.message ?? "Payment information updated successfully",
+        );
       } else {
-        await createPayment(paymentInfo).unwrap();
+        const res = await createPayment(payload).unwrap();
+        toast.success(
+          res.message ?? "Payment information created successfully",
+        );
       }
-      setShowPopup(true);
-      setTimeout(() => setShowPopup(false), 3000);
-    } catch (error) {
-      console.error("Failed to save payment info:", error);
+
+      setIsModalOpen(false);
+    } catch (err: unknown) {
+      toast.error(
+        getErrorMessage(err as FetchBaseQueryError | SerializedError),
+      );
     }
   };
 
-  if (isLoading) {
-    return <div className="p-6 text-center">Loading payment info...</div>;
+  if (isFetching) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-200 p-8 flex justify-center items-center h-48">
+        <Loader2 className="w-6 h-6 animate-spin text-gray-500" />
+      </div>
+    );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 relative">
-      {showPopup && (
-        <div className="absolute top-4 right-6 bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded-lg text-sm font-medium animate-bounce">
-          ✅ Account saved successfully!
-        </div>
-      )}
+    <div className="space-y-6">
+      <div className="bg-white rounded-2xl border border-gray-200 p-6">
+        <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-1">
+          Payment & Billing
+        </h2>
 
-      <h2 className="text-[16px] md:text-[18px] font-bold text-gray-900 mb-6">
-        Billing & Information
-      </h2>
+        <p className="text-[12px] md:text-[14px] text-gray-400 mb-6">
+          Manage your payout methods and banking information
+        </p>
 
-      <div className="space-y-5">
-        <div>
-          <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
-            Payment method
-          </label>
-          <div className="border-b border-gray-200 py-3">
-            <p className="text-[13px] md:text-[14px] text-gray-700">
-              {paymentMethod}
-            </p>
+        {!hasPaymentInfo ? (
+          <div className="flex flex-col items-center justify-center py-10 text-center border-2 border-dashed border-gray-100 rounded-xl bg-gray-50/50">
+            <div className="w-14 h-14 bg-orange-50 rounded-full flex items-center justify-center mb-4">
+              <Building2 className="w-7 h-7 text-orange-500" />
+            </div>
+
+            <h3 className="text-[15px] font-bold text-gray-900 mb-2">
+              No payment method added
+            </h3>
+
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center gap-2 bg-[#0E3128] text-white px-5 py-2.5 rounded-xl"
+            >
+              <PlusCircle className="w-4 h-4" />
+              Add Payment Method
+            </button>
           </div>
-        </div>
+        ) : (
+          <div className="border rounded-xl p-6">
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="absolute right-4 top-4 text-orange-600"
+            >
+              <Edit2 />
+              Update
+            </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {[
-            ["Legal Name", legalName, setLegalName],
-            ["Bank Name", bankName, setBankName],
-          ].map(([label, val, setter]) => (
-            <div key={label as string}>
-              <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
-                {label as string}
-              </label>
-              <input
-                type="text"
-                value={val as string}
-                onChange={(e) =>
-                  (setter as React.Dispatch<React.SetStateAction<string>>)(
-                    e.target.value,
-                  )
-                }
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-              />
+            <h3 className="font-bold mb-2">Bank Transfer</h3>
+
+            <p>{paymentInfo?.bankName}</p>
+
+            <div className="mt-4 text-sm text-gray-600">
+              <p>Account: {paymentInfo?.bankAccountName}</p>
+              <p>
+                Number: ••••{" "}
+                {paymentInfo?.bankAccountNumber?.slice(-4) ?? "****"}
+              </p>
+              <p>Routing: {paymentInfo?.routingNumber}</p>
             </div>
-          ))}
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {[
-            ["Banking/ Account number", accountNumber, setAccountNumber],
-            ["Routing Number", routingNumber, setRoutingNumber],
-          ].map(([label, val, setter]) => (
-            <div key={label as string}>
-              <label className="block text-[12px] md:text-[14px] font-medium text-gray-500 mb-1.5">
-                {label as string}
-              </label>
-              <input
-                type="text"
-                value={val as string}
-                onChange={(e) =>
-                  (setter as React.Dispatch<React.SetStateAction<string>>)(
-                    e.target.value,
-                  )
-                }
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-[13px] md:text-[14px] text-gray-700 outline-none focus:border-gray-400 transition-colors"
-              />
+            <div className="flex items-center gap-2 text-green-600 mt-4">
+              <ShieldCheck className="w-4 h-4" />
+              Securely stored
             </div>
-          ))}
-        </div>
-
-        <div className="pt-2">
-          <button
-            onClick={handleSave}
-            className="bg-gray-800 hover:bg-gray-700 text-white px-3 py-1.5 text-[11px] sm:px-4 sm:py-2 sm:text-[12px] md:px-5 md:py-2.5 md:text-[13px] rounded-xl font-semibold transition-colors cursor-pointer"
-          >
-            {isEditing ? "Update Bank Account" : "Save Bank Account"}
-          </button>
-        </div>
+          </div>
+        )}
       </div>
+
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>
+              {hasPaymentInfo ? "Update Payment Method" : "Add Payment Method"}
+            </DialogTitle>
+            <DialogDescription>
+              Enter your banking information
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {Object.entries(form).map(([key, value]) => (
+              <input
+                key={key}
+                name={key}
+                value={value}
+                onChange={handleChange}
+                placeholder={key}
+                className="w-full border rounded-lg p-2"
+              />
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-3 mt-4">
+            <button onClick={() => setIsModalOpen(false)}>Cancel</button>
+
+            <button
+              onClick={handleSave}
+              disabled={isCreating || isUpdating}
+              className="bg-black text-white px-4 py-2 rounded-lg"
+            >
+              {isCreating || isUpdating ? "Saving..." : "Save"}
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

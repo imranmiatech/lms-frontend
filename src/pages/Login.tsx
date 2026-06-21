@@ -44,7 +44,7 @@ const Login = () => {
                   if (userRole.includes("student")) {
                     navigate("/student");
                   } else if (userRole.includes("teacher") || userRole.includes("tutor")) {
-                    navigate("/teacher-setup");
+                    navigate("/teacher");
                   } else {
                     navigate("/");
                   }

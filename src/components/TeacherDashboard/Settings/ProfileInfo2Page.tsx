@@ -21,7 +21,7 @@ interface ProfileInfoData {
 
 interface ProfileInfo2PageProps {
   data: ProfileInfoData;
-  onSave: (data: ProfileInfoData) => void;
+  onSave: (data: ProfileInfoData) => Promise<void>;
 }
 
 const COUNTRIES = [
@@ -108,13 +108,17 @@ export default function ProfileInfo2Page({
     });
   };
 
-  const handleSave = () => {
-    onSave(form);
-    setShowSuccessPopup(true);
-    setTimeout(() => {
-      setShowSuccessPopup(false);
-      navigate("/teacher/settings");
-    }, 2000);
+  const handleSave = async () => {
+    try {
+      await onSave(form);
+      setShowSuccessPopup(true);
+      setTimeout(() => {
+        setShowSuccessPopup(false);
+        navigate("/teacher/settings");
+      }, 2000);
+    } catch (error) {
+      console.error("Failed to save profile updates:", error);
+    }
   };
 
   return (
