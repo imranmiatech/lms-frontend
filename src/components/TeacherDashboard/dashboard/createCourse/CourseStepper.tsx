@@ -1,13 +1,27 @@
 // CourseStepper.tsx
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Check } from "lucide-react";
 import { COURSE_STEPS } from "./courseSteps";
 
 const CourseStepper: React.FC = () => {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const currentIndex = COURSE_STEPS.findIndex((s) => s.path === pathname);
+  const { courseId } = useParams<{ courseId?: string }>();
+
+  // Determine if we're in edit mode
+  const isEditMode = courseId !== undefined;
+  const basePathPrefix = isEditMode
+    ? `/teacher/edit-course/${courseId}`
+    : `/teacher/create-course`;
+
+  // Map COURSE_STEPS to actual paths based on mode
+  const steps = COURSE_STEPS.map((step) => ({
+    ...step,
+    path: step.path.replace("/teacher/create-course", basePathPrefix),
+  }));
+
+  const currentIndex = steps.findIndex((s) => s.path === pathname);
 
   const handleStepClick = (path: string) => {
     navigate(path + search);
@@ -16,7 +30,7 @@ const CourseStepper: React.FC = () => {
   return (
     <div className="w-full px-2 py-3 overflow-hidden">
       <div className="flex items-start justify-between w-full">
-        {COURSE_STEPS.map((step, idx) => {
+        {steps.map((step, idx) => {
           const completed = idx < currentIndex;
           const active = idx === currentIndex;
 

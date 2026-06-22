@@ -137,13 +137,14 @@ const PricingCapacityForm: React.FC = () => {
         // Update existing
         await updateCourse({ id: saved.courseId, body: payload }).unwrap();
         toast.success("Course updated!");
+        navigate(`/teacher/edit-course/${saved.courseId}/publish` + search);
       } else {
         // Create new
         const res = await createCourse(payload).unwrap();
         dispatch(setCourseId(res.data.id));
         toast.success("Course created!");
+        navigate("/teacher/create-course/publish" + search);
       }
-      navigate("/teacher/create-course/publish" + search);
     } catch (err: unknown) {
       console.error(err);
       toast.error("Failed to save course. Please try again.");

@@ -7,13 +7,23 @@ interface WeeklyLessonsChartProps {
 }
 
 const Y_LABELS = [8, 6, 4, 2, 0];
-const MAX_VALUE = 8;
+const FALLBACK_MAX = 8;
 const BAR_WIDTH = 10;
 const CHART_HEIGHT = 160;
 
 export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
-  // Dynamically compute MAX_VALUE from real data (fallback to 8)
-  const maxVal = Math.max(...data.map((d) => d.total), MAX_VALUE);
+  if (!data || data.length === 0) {
+    return (
+      <div
+        className="flex items-center justify-center text-gray-400 text-sm"
+        style={{ height: CHART_HEIGHT }}
+      >
+        No lesson data available
+      </div>
+    );
+  }
+
+  const maxVal = Math.max(...data.map((d) => d.total), FALLBACK_MAX);
 
   return (
     <div className="flex flex-col">
@@ -51,15 +61,21 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                   ? Math.round((d.private / maxVal) * CHART_HEIGHT)
                   : 0;
               const totalH = groupH + privateH;
-
               const hasData = d.total > 0;
 
               return (
                 <div
                   key={d.day}
-                  className="flex flex-col items-center justify-end"
+                  className="flex flex-col items-center justify-end group relative"
                   style={{ height: CHART_HEIGHT }}
                 >
+                  {/* Tooltip */}
+                  {hasData && (
+                    <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                      {d.total} lesson{d.total !== 1 ? "s" : ""}
+                    </div>
+                  )}
+
                   <div
                     className="flex flex-col overflow-hidden rounded-t-sm"
                     style={{
@@ -70,7 +86,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                   >
                     {hasData && (
                       <>
-                        {/* Private portion (top, darker) */}
+                        {/* Private portion (top, darker indigo) */}
                         {privateH > 0 && (
                           <div
                             style={{
@@ -80,7 +96,7 @@ export default function WeeklyLessonsChart({ data }: WeeklyLessonsChartProps) {
                             }}
                           />
                         )}
-                        {/* Group portion (bottom, lighter) */}
+                        {/* Group portion (bottom, light indigo) */}
                         {groupH > 0 && (
                           <div
                             style={{

@@ -179,7 +179,7 @@ function CourseCard({
 }
 
 export default function GroupClassesList() {
-  const navigate = useNavigate(); // Fixed: Added missing navigate
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const { data, isLoading, error } = useGetTutorCoursesQuery();
   const [deleteCourse] = useDeleteCourseMutation();
@@ -200,6 +200,13 @@ export default function GroupClassesList() {
       console.error("Delete error:", err);
       toast.error("Failed to delete course");
     }
+  };
+
+  // Same route pattern as the "Create Course" button on PrivateLessonsPage —
+  // goes straight into the wizard's first step, tagged with where the user
+  // came from.
+  const handleCreateCourse = () => {
+    navigate("/teacher/create-course/basic-info?from=group-classes");
   };
 
   // Show error state
@@ -232,7 +239,7 @@ export default function GroupClassesList() {
           </p>
         </div>
         <button
-          onClick={() => navigate("/teacher/create-course")}
+          onClick={handleCreateCourse}
           className="flex items-center gap-2 bg-[#1A3C34] text-white px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-[12px] sm:text-[13px] md:text-[14px] font-semibold hover:bg-[#14302a] transition-colors whitespace-nowrap cursor-pointer"
         >
           Create Course <Plus size={15} />

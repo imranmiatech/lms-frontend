@@ -59,11 +59,15 @@ export interface RevenueOverview {
     data: RevenuePoint[];
 }
 
+// Updated to match real swagger response
 export interface RecentActivity {
     id: string;
+    type: string;
     title: string;
-    subtitle: string;
-    time: string;
+    description: string;   // was "subtitle" before — now matches API
+    createdAt: string;
+    targetUrl: string | null;
+    timeAgo: string;       // was "time" before — now matches API
 }
 
 export interface TutorHomeDashboard {
@@ -75,7 +79,7 @@ export interface TutorHomeDashboard {
     recentActivity: RecentActivity[];
 }
 
-// API response wrappers
+// API response wrapper
 export interface ApiResponse<T> {
     success: boolean;
     data: T;
