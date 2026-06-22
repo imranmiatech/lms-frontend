@@ -33,10 +33,16 @@ const AdminPaymentHistoryTable: React.FC = () => {
   // Click outside to close dropdowns
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (typeFilterRef.current && !typeFilterRef.current.contains(event.target as Node)) {
+      if (
+        typeFilterRef.current &&
+        !typeFilterRef.current.contains(event.target as Node)
+      ) {
         setIsTypeOpen(false);
       }
-      if (statusFilterRef.current && !statusFilterRef.current.contains(event.target as Node)) {
+      if (
+        statusFilterRef.current &&
+        !statusFilterRef.current.contains(event.target as Node)
+      ) {
         setIsStatusOpen(false);
       }
     };
@@ -45,19 +51,22 @@ const AdminPaymentHistoryTable: React.FC = () => {
   }, []);
 
   // Fetch data dynamically via RTK query
-  const { data, isLoading, isFetching, error, refetch } = useGetPaymentOverviewQuery({
-    page: currentPage,
-    limit: itemsPerPage,
-    search: debouncedSearch || undefined,
-    type: typeFilter !== "all" ? typeFilter : undefined,
-    status: statusFilter !== "all" ? statusFilter : undefined,
-  });
+  const { data, isLoading, isFetching, error, refetch } =
+    useGetPaymentOverviewQuery({
+      page: currentPage,
+      limit: itemsPerPage,
+      search: debouncedSearch || undefined,
+      type: typeFilter !== "all" ? typeFilter : undefined,
+      status: statusFilter !== "all" ? statusFilter : undefined,
+    });
 
   const transactions = data?.data?.transactions || [];
   const meta = data?.data?.meta;
   const totalItems = meta?.total || 0;
   const totalPages = meta?.totalPages || 1;
-  const showingLabel = meta?.showingLabel || `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} users`;
+  const showingLabel =
+    meta?.showingLabel ||
+    `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} users`;
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -66,7 +75,8 @@ const AdminPaymentHistoryTable: React.FC = () => {
     setCurrentPage(1);
   };
 
-  const isFilterActive = searchQuery || typeFilter !== "all" || statusFilter !== "all";
+  const isFilterActive =
+    searchQuery || typeFilter !== "all" || statusFilter !== "all";
 
   // Helper styles for Type Badge matching screenshot
   const getTypeBadgeStyles = (type: string) => {
@@ -80,7 +90,12 @@ const AdminPaymentHistoryTable: React.FC = () => {
   // Helper styles for Status Badge matching screenshot
   const getStatusBadgeStyles = (status: string) => {
     const normalized = status.toUpperCase();
-    if (normalized === "PAID" || normalized === "SUCCESS" || normalized === "COMPLETED" || normalized === "ACTIVE") {
+    if (
+      normalized === "PAID" ||
+      normalized === "SUCCESS" ||
+      normalized === "COMPLETED" ||
+      normalized === "ACTIVE"
+    ) {
       return "text-[#10B981] bg-[#ECFDF5] border-[#D1FADF]";
     }
     if (normalized === "PENDING") {
@@ -94,19 +109,29 @@ const AdminPaymentHistoryTable: React.FC = () => {
     <>
       {[...Array(6)].map((_, idx) => (
         <tr key={idx} className="animate-pulse border-b border-gray-100">
-          <td className="px-6 py-5"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
           <td className="px-6 py-5">
-            <div className="h-4 bg-gray-200 rounded w-28 mb-1.5"></div>
-            <div className="h-3 bg-gray-100 rounded w-36"></div>
+            <div className="h-4 bg-gray-200 rounded w-24"></div>
           </td>
           <td className="px-6 py-5">
             <div className="h-4 bg-gray-200 rounded w-28 mb-1.5"></div>
             <div className="h-3 bg-gray-100 rounded w-36"></div>
           </td>
-          <td className="px-6 py-5"><div className="h-4 bg-gray-200 rounded w-12"></div></td>
-          <td className="px-6 py-5"><div className="h-6 bg-gray-200 rounded-full w-16"></div></td>
-          <td className="px-6 py-5"><div className="h-4 bg-gray-200 rounded w-24"></div></td>
-          <td className="px-6 py-5"><div className="h-6 bg-gray-200 rounded-full w-16"></div></td>
+          <td className="px-6 py-5">
+            <div className="h-4 bg-gray-200 rounded w-28 mb-1.5"></div>
+            <div className="h-3 bg-gray-100 rounded w-36"></div>
+          </td>
+          <td className="px-6 py-5">
+            <div className="h-4 bg-gray-200 rounded w-12"></div>
+          </td>
+          <td className="px-6 py-5">
+            <div className="h-6 bg-gray-200 rounded-full w-16"></div>
+          </td>
+          <td className="px-6 py-5">
+            <div className="h-4 bg-gray-200 rounded w-24"></div>
+          </td>
+          <td className="px-6 py-5">
+            <div className="h-6 bg-gray-200 rounded-full w-16"></div>
+          </td>
         </tr>
       ))}
     </>
@@ -114,7 +139,6 @@ const AdminPaymentHistoryTable: React.FC = () => {
 
   return (
     <div className="w-full space-y-6 font-sans">
-      
       {/* Search & Filters (Clean placement above the main table card) */}
       <div className="bg-white border border-gray-100 rounded-xl p-4 md:p-6 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
@@ -139,9 +163,15 @@ const AdminPaymentHistoryTable: React.FC = () => {
                 className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer"
               >
                 <span className="truncate">
-                  {typeFilter === "all" ? "All Types" : typeFilter === "PRIVATE" ? "Private" : "Group"}
+                  {typeFilter === "all"
+                    ? "All Types"
+                    : typeFilter === "PRIVATE"
+                      ? "Private"
+                      : "Group"}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isTypeOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isTypeOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isTypeOpen && (
@@ -155,10 +185,16 @@ const AdminPaymentHistoryTable: React.FC = () => {
                         setIsTypeOpen(false);
                       }}
                       className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors cursor-pointer ${
-                        typeFilter === t ? "text-[#124E66] bg-[#ECFDF5] font-semibold" : "text-gray-700"
+                        typeFilter === t
+                          ? "text-[#124E66] bg-[#ECFDF5] font-semibold"
+                          : "text-gray-700"
                       }`}
                     >
-                      {t === "all" ? "All Types" : t === "PRIVATE" ? "Private Session" : "Group Class"}
+                      {t === "all"
+                        ? "All Types"
+                        : t === "PRIVATE"
+                          ? "Private Session"
+                          : "Group Class"}
                     </button>
                   ))}
                 </div>
@@ -172,9 +208,15 @@ const AdminPaymentHistoryTable: React.FC = () => {
                 className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer"
               >
                 <span className="truncate">
-                  {statusFilter === "all" ? "All Statuses" : statusFilter === "PAID" ? "Paid" : "Pending"}
+                  {statusFilter === "all"
+                    ? "All Statuses"
+                    : statusFilter === "PAID"
+                      ? "Paid"
+                      : "Pending"}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isStatusOpen && (
@@ -188,10 +230,16 @@ const AdminPaymentHistoryTable: React.FC = () => {
                         setIsStatusOpen(false);
                       }}
                       className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 transition-colors cursor-pointer ${
-                        statusFilter === s ? "text-[#124E66] bg-[#ECFDF5] font-semibold" : "text-gray-700"
+                        statusFilter === s
+                          ? "text-[#124E66] bg-[#ECFDF5] font-semibold"
+                          : "text-gray-700"
                       }`}
                     >
-                      {s === "all" ? "All Statuses" : s === "PAID" ? "Paid" : "Pending"}
+                      {s === "all"
+                        ? "All Statuses"
+                        : s === "PAID"
+                          ? "Paid"
+                          : "Pending"}
                     </button>
                   ))}
                 </div>
@@ -215,7 +263,9 @@ const AdminPaymentHistoryTable: React.FC = () => {
               className="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`}
+              />
             </button>
           </div>
         </div>
@@ -226,9 +276,12 @@ const AdminPaymentHistoryTable: React.FC = () => {
         <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start gap-3 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="font-semibold text-rose-900 text-sm">Failed to Load Payments</h4>
+            <h4 className="font-semibold text-rose-900 text-sm">
+              Failed to Load Payments
+            </h4>
             <p className="text-rose-700 text-xs">
-              An error occurred while communicating with the server. Please check your connection and try again.
+              An error occurred while communicating with the server. Please
+              check your connection and try again.
             </p>
           </div>
         </div>
@@ -236,109 +289,122 @@ const AdminPaymentHistoryTable: React.FC = () => {
 
       {/* Main Table Card (Designed exactly like the screenshot) */}
       {!error && (
-        <div className="bg-white rounded-[12px] border border-[#E5E7EB] shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] w-full overflow-hidden p-6">
-          <div className="w-full overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#EAEAEA] rounded-[8px]">
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap first:rounded-l-[8px] last:rounded-r-[8px]">
-                    Transaction ID
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Teacher
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Student
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Amount
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Type
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Date
-                  </th>
-                  <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F3F4F6] bg-white">
-                {isLoading ? (
-                  renderSkeletons()
-                ) : transactions.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-16 text-center text-gray-500">
-                      <div className="flex flex-col items-center justify-center space-y-2">
-                        <AlertCircle className="w-8 h-8 text-gray-300" />
-                        <span className="font-semibold text-gray-600">No transactions found</span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  transactions.map((row) => (
-                    <tr
-                      key={row.transactionId}
-                      className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
-                    >
-                      {/* Transaction ID */}
-                      <td className="px-6 py-5 text-[14px] text-[#374151] whitespace-nowrap">
-                        {row.transactionCode}
-                      </td>
-
-                      {/* Teacher */}
-                      <td className="px-6 py-5 whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-[#111827] text-[14px] leading-tight">
-                            {row.teacher.name}
-                          </span>
-                          <span className="text-[12px] text-[#6B7280] mt-1">
-                            {row.teacher.email}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Student */}
-                      <td className="px-6 py-5 whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-[#111827] text-[14px] leading-tight">
-                            {row.student.name}
-                          </span>
-                          <span className="text-[12px] text-[#6B7280] mt-1">
-                            {row.student.email}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Amount */}
-                      <td className="px-6 py-5 text-[14px] text-[#111827] font-semibold whitespace-nowrap">
-                        {row.amountLabel}
-                      </td>
-
-                      {/* Type Badge */}
-                      <td className="px-6 py-5 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-4 py-1 text-[13px] font-semibold rounded-full border ${getTypeBadgeStyles(row.type)}`}>
-                          {row.typeLabel}
-                        </span>
-                      </td>
-
-                      {/* Date */}
-                      <td className="px-6 py-5 text-[14px] text-[#374151] whitespace-nowrap">
-                        {row.dateLabel}
-                      </td>
-
-                      {/* Status Badge */}
-                      <td className="px-6 py-5 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 text-[13px] font-semibold rounded-full border ${getStatusBadgeStyles(row.status)}`}>
-                          {row.statusLabel}
-                        </span>
-                      </td>
+        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
+            <div className="xl:col-span-4 w-full h-full">
+              <div className="overflow-x-auto h-full flex flex-col">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="bg-[#EAEAEA] rounded-[8px]">
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap first:rounded-l-[8px] last:rounded-r-[8px]">
+                        Transaction ID
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Teacher
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Student
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Amount
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Type
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Date
+                      </th>
+                      <th className="px-6 py-4.5 text-[14px] font-semibold text-[#374151] whitespace-nowrap">
+                        Status
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#F3F4F6] bg-white">
+                    {isLoading ? (
+                      renderSkeletons()
+                    ) : transactions.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className="px-6 py-16 text-center text-gray-500"
+                        >
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <AlertCircle className="w-8 h-8 text-gray-300" />
+                            <span className="font-semibold text-gray-600">
+                              No transactions found
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      transactions.map((row) => (
+                        <tr
+                          key={row.transactionId}
+                          className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
+                        >
+                          {/* Transaction ID */}
+                          <td className="px-6 py-5 text-[14px] text-[#374151] whitespace-nowrap">
+                            {row.transactionCode}
+                          </td>
+
+                          {/* Teacher */}
+                          <td className="px-6 py-5 whitespace-nowrap">
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-[#111827] text-[14px] leading-tight">
+                                {row.teacher.name}
+                              </span>
+                              <span className="text-[12px] text-[#6B7280] mt-1">
+                                {row.teacher.email}
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* Student */}
+                          <td className="px-6 py-5 whitespace-nowrap">
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-[#111827] text-[14px] leading-tight">
+                                {row.student.name}
+                              </span>
+                              <span className="text-[12px] text-[#6B7280] mt-1">
+                                {row.student.email}
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* Amount */}
+                          <td className="px-6 py-5 text-[14px] text-[#111827] font-semibold whitespace-nowrap">
+                            {row.amountLabel}
+                          </td>
+
+                          {/* Type Badge */}
+                          <td className="px-6 py-5 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-4 py-1 text-[13px] font-semibold rounded-full border ${getTypeBadgeStyles(row.type)}`}
+                            >
+                              {row.typeLabel}
+                            </span>
+                          </td>
+
+                          {/* Date */}
+                          <td className="px-6 py-5 text-[14px] text-[#374151] whitespace-nowrap">
+                            {row.dateLabel}
+                          </td>
+
+                          {/* Status Badge */}
+                          <td className="px-6 py-5 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-3 py-1 text-[13px] font-semibold rounded-full border ${getStatusBadgeStyles(row.status)}`}
+                            >
+                              {row.statusLabel}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -363,10 +429,19 @@ const AdminPaymentHistoryTable: React.FC = () => {
             {/* Page numbers */}
             {Array.from({ length: totalPages }).map((_, idx) => {
               const pageNum = idx + 1;
-              
-              if (totalPages > 6 && Math.abs(currentPage - pageNum) > 2 && pageNum !== 1 && pageNum !== totalPages) {
+
+              if (
+                totalPages > 6 &&
+                Math.abs(currentPage - pageNum) > 2 &&
+                pageNum !== 1 &&
+                pageNum !== totalPages
+              ) {
                 if (pageNum === 2 || pageNum === totalPages - 1) {
-                  return <span key={pageNum} className="px-1 text-gray-400">...</span>;
+                  return (
+                    <span key={pageNum} className="px-1 text-gray-400">
+                      ...
+                    </span>
+                  );
                 }
                 return null;
               }
