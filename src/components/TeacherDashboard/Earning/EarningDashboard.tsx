@@ -53,6 +53,7 @@ function capitalize(text: string): string {
 }
 
 function getInitials(name: string): string {
+  if (!name) return "NA";
   return name
     .split(" ")
     .map((n) => n[0])
@@ -481,7 +482,7 @@ export default function EarningDashboard() {
                   className="hover:bg-gray-50/50 transition-colors"
                 >
                   <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
-                    {txn.invoice}
+                    {txn.transactionId}
                   </td>
                   <td className="px-4 sm:px-5 py-3 sm:py-4">
                     <div className="flex items-center gap-2 sm:gap-3">

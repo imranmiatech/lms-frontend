@@ -18,29 +18,6 @@ import StepNavButtons from "./StepNavButtons";
 import toast from "react-hot-toast";
 import type { RootState } from "@/redux/store";
 
-// Define the shape of the course form state
-interface CourseFormState {
-  title?: string;
-  category?: string;
-  description?: string;
-  extraInfos?: string[];
-  topics?: string[];
-  requirement?: string;
-  image?: string;
-  curriculums?: string[];
-  startDate?: string;
-  time?: string;
-  timeZone?: string;
-  classDuration?: number;
-  language?: string;
-  courseDuration?: number;
-  pricePerStudent?: number;
-  maxStudent?: number;
-  minStudent?: number;
-  enrollmentDeadline?: string;
-  courseId?: string;
-}
-
 // Define NumberInput component props
 interface NumberInputProps {
   label: string;
@@ -89,9 +66,9 @@ const PricingCapacityForm: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  const saved = useAppSelector(
-    (state: RootState) => state.courseForm as CourseFormState,
-  );
+  // Pull the slice directly — its type already matches RootState["courseForm"],
+  // so no manual cast (and no stale local interface) is needed.
+  const saved = useAppSelector((state: RootState) => state.courseForm);
 
   const [pricePerStudent, setPricePerStudent] = useState<number>(
     saved.pricePerStudent || 210,
@@ -126,7 +103,14 @@ const PricingCapacityForm: React.FC = () => {
     dispatch(updatePricing(pricing));
 
     // 2. Build full payload from Redux state + current pricing
-    // Use default values for required fields from the actual CoursePayload type
+    // CoursePayload.curriculums is string[] (plain titles, used only on
+    // initial create) while saved.curriculums is now CurriculumItem[]
+    // (carries id/date/time once lessons exist on the backend) — map down
+    // to titles here for the create/update request.
+    const curriculumTitles: string[] = (saved.curriculums || []).map(
+      (item) => item.title,
+    );
+
     const payload: CoursePayload = {
       title: saved.title || "Untitled Course",
       category: saved.category || "General",
@@ -135,7 +119,7 @@ const PricingCapacityForm: React.FC = () => {
       topics: saved.topics || [],
       requirement: saved.requirement || "",
       image: saved.image || "",
-      curriculums: saved.curriculums || [],
+      curriculums: curriculumTitles,
       startDate: saved.startDate || new Date().toISOString(),
       time: saved.time || "14:00",
       timeZone: saved.timeZone || "UTC-5 (EST)",

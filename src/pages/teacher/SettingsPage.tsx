@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
+import {
+  useGetMyProfileQuery,
+  useUpdateMyProfileMutation,
+} from "@/redux/features/auth/authApi";
 
 import BasicInfoPage from "../../components/TeacherDashboard/Settings/BasicInfoPage";
 import ProfileInfoPage from "../../components/TeacherDashboard/Settings/ProfileInfoPage";
@@ -236,7 +239,9 @@ function ProfileTabContent({
               <path d="M14.8 17h2.4" />
             </svg>
             <span>
-              {basicInfo.languages.length > 0 ? basicInfo.languages.join(", ") : "No languages provided"}
+              {basicInfo.languages.length > 0
+                ? basicInfo.languages.join(", ")
+                : "No languages provided"}
             </span>
           </div>
         </div>
@@ -358,7 +363,9 @@ function ProfileTabContent({
                   className="absolute inset-0 w-full h-full object-cover"
                 />
               ) : (
-                <div className="text-gray-400 text-sm">No intro video provided</div>
+                <div className="text-gray-400 text-sm">
+                  No intro video provided
+                </div>
               )}
             </div>
           </>
@@ -464,7 +471,8 @@ export default function SettingsPage() {
   const [profileInfo, setProfileInfo] =
     useState<ProfileInfoData>(DEFAULT_PROFILE_INFO);
 
-  const { data: profileData, isLoading: isProfileLoading } = useGetMyProfileQuery();
+  const { data: profileData, isLoading: isProfileLoading } =
+    useGetMyProfileQuery();
   const [updateProfile] = useUpdateMyProfileMutation();
 
   useEffect(() => {
@@ -475,10 +483,15 @@ export default function SettingsPage() {
         teachingCategory: profileData.teachingCategory || "",
         yearsOfExperience: profileData.yearOfExperience?.toString() || "",
         bio: profileData.bio || "",
-        languages: profileData.languageExpertise ? profileData.languageExpertise.split(",").map(s => s.trim()) : [],
+        languages: profileData.languageExpertise
+          ? profileData.languageExpertise.split(",").map((s) => s.trim())
+          : [],
         aboutYou: profileData.aboutMe || "",
         skills: profileData.teachingSkills || [],
-        location: profileData.city && profileData.country ? `${profileData.city}, ${profileData.country}` : profileData.country || profileData.city || "",
+        location:
+          profileData.city && profileData.country
+            ? `${profileData.city}, ${profileData.country}`
+            : profileData.country || profileData.city || "",
         country: profileData.country || "",
         city: profileData.city || "",
         rating: profileData.averageRating,
@@ -511,10 +524,12 @@ export default function SettingsPage() {
           passingYear: edu.passingYear.toString(),
         })),
         availability: {
-          days: (profileData.availability || []).map((a) => dayMap[a.dayOfWeek] || a.dayOfWeek),
+          days: (profileData.availability || []).map(
+            (a) => dayMap[a.dayOfWeek] || a.dayOfWeek,
+          ),
           from: profileData.availability?.[0]?.startTime || "",
           to: profileData.availability?.[0]?.endTime || "",
-        }
+        },
       });
     }
   }, [profileData]);
@@ -540,26 +555,28 @@ export default function SettingsPage() {
       teachingCategory: basicInfo.teachingCategory,
       yearOfExperience: Number(basicInfo.yearsOfExperience) || 0,
       pricePerHour: basicInfo.price ? Number(basicInfo.price) : undefined,
-      sessionDuration: basicInfo.sessionDuration ? Number(basicInfo.sessionDuration) : undefined,
+      sessionDuration: basicInfo.sessionDuration
+        ? Number(basicInfo.sessionDuration)
+        : undefined,
       bio: basicInfo.bio,
       languageExpertise: basicInfo.languages.join(", "),
       aboutMe: basicInfo.aboutYou,
       teachingSkills: basicInfo.skills,
       avatarUrl: finalProfileData.photoUrl,
       videoUrl: finalProfileData.videoUrl || undefined,
-      education: finalProfileData.education.map(e => ({
+      education: finalProfileData.education.map((e) => ({
         institution: e.school,
         country: e.country,
         city: e.city,
         degree: e.degree,
-        passingYear: Number(e.passingYear) || 2020
+        passingYear: Number(e.passingYear) || 2020,
       })),
-      availability: finalProfileData.availability.days.map(day => ({
+      availability: finalProfileData.availability.days.map((day) => ({
         dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
         startTime: finalProfileData.availability.from || "09:00",
         endTime: finalProfileData.availability.to || "17:00",
-        timezone: "Asia/Dhaka"
-      }))
+        timezone: "Asia/Dhaka",
+      })),
     };
 
     await updateProfile(payload).unwrap();

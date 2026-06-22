@@ -1,97 +1,263 @@
 // LessonsForm.tsx
-import React, { useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Trash2, Plus, Calendar, Clock, Loader2 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   useAppDispatch,
   useAppSelector,
 } from "../../../../redux/hooks/redux-hook";
-import { updateCurriculums } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import {
+  updateCurriculums,
+  updateCurriculumItem as updateCurriculumItemAction,
+} from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import { useUpdateCurriculumItemMutation } from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
+import type { CurriculumItem } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 import StepNavButtons from "./StepNavButtons";
 import type { RootState } from "@/redux/store";
 
+// Local lesson shape. `id` is either a real backend curriculum-item id
+// (once the course/lessons exist on the server) or a temporary client-side
+// id (prefixed "temp-") for lessons that haven't been persisted yet.
 interface Lesson {
-  id: number;
+  id: string;
+  isPersisted: boolean;
   title: string;
+  date: string; // ISO date string, e.g. "2026-07-08T00:00:00.000Z", or ""
+  time: string; // "HH:MM AM/PM", or ""
+  savingField: "title" | "date" | "time" | null;
 }
 
-// Define the complete shape of the course form state
-interface CourseFormState {
-  curriculums?: string[];
-  title?: string;
-  category?: string;
-  description?: string;
-  extraInfos?: string[];
-  topics?: string[];
-  requirement?: string;
-  image?: string;
-  startDate?: string;
-  time?: string;
-  timeZone?: string;
-  classDuration?: number;
-  language?: string;
-  courseDuration?: number;
-  pricePerStudent?: number;
-  maxStudent?: number;
-  minStudent?: number;
-  enrollmentDeadline?: string;
-  courseId?: string;
-}
+let tempIdCounter = 0;
+const makeTempId = (): string => `temp-${Date.now()}-${tempIdCounter++}`;
+
+// --- Conversion helpers between API formats and native input formats ---
+
+// API date "2026-07-08T00:00:00.000Z" -> input[type=date] "2026-07-08"
+const isoToInputDate = (iso: string): string =>
+  iso ? iso.substring(0, 10) : "";
+
+// input[type=date] "2026-07-08" -> API ISO "2026-07-08T00:00:00.000Z"
+const inputDateToIso = (value: string): string =>
+  value ? `${value}T00:00:00.000Z` : "";
+
+// API time "10:00 AM" -> input[type=time] "10:00" (24h)
+const apiTimeToInputTime = (apiTime: string): string => {
+  if (!apiTime) return "";
+  const [time, modifier] = apiTime.trim().split(" ");
+  if (!time || !modifier) return "";
+  const [hourStr, minuteStr] = time.split(":");
+  let hour = parseInt(hourStr, 10);
+  if (modifier.toUpperCase() === "AM") {
+    if (hour === 12) hour = 0;
+  } else if (modifier.toUpperCase() === "PM") {
+    if (hour !== 12) hour += 12;
+  }
+  return `${String(hour).padStart(2, "0")}:${minuteStr}`;
+};
+
+// input[type=time] "10:00" (24h) -> API time "10:00 AM"
+const inputTimeToApiTime = (value: string): string => {
+  if (!value) return "";
+  const [hourStr, minuteStr] = value.split(":");
+  let hour = parseInt(hourStr, 10);
+  const modifier = hour >= 12 ? "PM" : "AM";
+  hour = hour % 12;
+  if (hour === 0) hour = 12;
+  return `${String(hour).padStart(2, "0")}:${minuteStr} ${modifier}`;
+};
+
+const TITLE_DEBOUNCE_MS = 600;
 
 const LessonsForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
 
-  // Properly typed selector without 'any'
-  const savedCurriculums = useAppSelector((state: RootState): string[] => {
-    const courseForm = state.courseForm as CourseFormState;
-    return courseForm.curriculums || [];
-  });
+  const courseId = useAppSelector(
+    (state: RootState): string | null => state.courseForm.courseId,
+  );
+
+  const savedCurriculums = useAppSelector(
+    (state: RootState): CurriculumItem[] => state.courseForm.curriculums || [],
+  );
+
+  const [updateCurriculumItemMutation] = useUpdateCurriculumItemMutation();
 
   const buildInitialLessons = (): Lesson[] => {
     if (savedCurriculums.length > 0) {
       return savedCurriculums.map(
-        (title: string, i: number): Lesson => ({
-          id: i + 1,
-          title,
+        (item: CurriculumItem): Lesson => ({
+          id: item.id,
+          isPersisted: true,
+          title: item.title,
+          date: item.date,
+          time: item.time,
+          savingField: null,
         }),
       );
     }
     return [
-      { id: 1, title: "Advanced Python Programming" },
-      { id: 2, title: "" },
-      { id: 3, title: "" },
+      {
+        id: makeTempId(),
+        isPersisted: false,
+        title: "",
+        date: "",
+        time: "",
+        savingField: null,
+      },
+      {
+        id: makeTempId(),
+        isPersisted: false,
+        title: "",
+        date: "",
+        time: "",
+        savingField: null,
+      },
+      {
+        id: makeTempId(),
+        isPersisted: false,
+        title: "",
+        date: "",
+        time: "",
+        savingField: null,
+      },
     ];
   };
 
   const [lessons, setLessons] = useState<Lesson[]>(buildInitialLessons);
-  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const updateLesson = (id: number, title: string): void =>
+  // Refs to the hidden native date/time inputs, keyed by lesson id,
+  // so clicking the icon opens the native picker.
+  const dateInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const timeInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  // Debounce timers for title edits, keyed by lesson id.
+  const titleDebounceRefs = useRef<
+    Record<string, ReturnType<typeof setTimeout>>
+  >({});
+
+  const setLessonField = (id: string, patch: Partial<Lesson>): void => {
     setLessons((prev: Lesson[]): Lesson[] =>
-      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, title } : l)),
+      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, ...patch } : l)),
     );
+  };
 
-  const deleteLesson = (id: number): void => {
+  // Pushes a single field update to the backend for an already-persisted
+  // lesson, then syncs the redux copy on success. No-ops for lessons that
+  // don't have a real backend id yet (those sync on "Next" instead).
+  const persistField = async (
+    lesson: Lesson,
+    field: "title" | "date" | "time",
+    body: { title?: string; date?: string; time?: string },
+  ): Promise<void> => {
+    if (!courseId || !lesson.isPersisted) return;
+
+    setLessonField(lesson.id, { savingField: field });
+    try {
+      const res = await updateCurriculumItemMutation({
+        courseId,
+        curriculumItemId: lesson.id,
+        body,
+      }).unwrap();
+      dispatch(updateCurriculumItemAction(res.data));
+    } catch (err) {
+      // TODO: surface a toast/error state here once a shared notification
+      // pattern is in place. For now, fail silently and keep local edits.
+      console.error(`Failed to update lesson ${field}:`, err);
+    } finally {
+      setLessonField(lesson.id, { savingField: null });
+    }
+  };
+
+  const updateLessonTitle = (id: string, title: string): void => {
+    setLessonField(id, { title });
+
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson || !lesson.isPersisted || !courseId) return;
+
+    if (titleDebounceRefs.current[id]) {
+      clearTimeout(titleDebounceRefs.current[id]);
+    }
+    titleDebounceRefs.current[id] = setTimeout(() => {
+      persistField({ ...lesson, title }, "title", { title });
+    }, TITLE_DEBOUNCE_MS);
+  };
+
+  const updateLessonDate = (id: string, inputValue: string): void => {
+    const isoDate = inputDateToIso(inputValue);
+    setLessonField(id, { date: isoDate });
+
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson) return;
+    persistField({ ...lesson, date: isoDate }, "date", { date: isoDate });
+  };
+
+  const updateLessonTime = (id: string, inputValue: string): void => {
+    const apiTime = inputTimeToApiTime(inputValue);
+    setLessonField(id, { time: apiTime });
+
+    const lesson = lessons.find((l) => l.id === id);
+    if (!lesson) return;
+    persistField({ ...lesson, time: apiTime }, "time", { time: apiTime });
+  };
+
+  const deleteLesson = (id: string): void => {
     if (lessons.length <= 1) return;
     setLessons((prev: Lesson[]): Lesson[] =>
       prev.filter((l: Lesson): boolean => l.id !== id),
     );
+    // NOTE: no DELETE /course/{id}/curriculum-items/{curriculumItemId}
+    // endpoint has been provided yet — once available, call it here for
+    // lessons where isPersisted is true.
   };
 
   const addLesson = (): void => {
-    const newId = Math.max(...lessons.map((l: Lesson): number => l.id)) + 1;
     setLessons((prev: Lesson[]): Lesson[] => [
       ...prev,
-      { id: newId, title: "" },
+      {
+        id: makeTempId(),
+        isPersisted: false,
+        title: "",
+        date: "",
+        time: "",
+        savingField: null,
+      },
     ]);
   };
 
+  const openDatePicker = (id: string): void => {
+    const input = dateInputRefs.current[id];
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+    }
+  };
+
+  const openTimePicker = (id: string): void => {
+    const input = timeInputRefs.current[id];
+    if (!input) return;
+    if (typeof input.showPicker === "function") {
+      input.showPicker();
+    } else {
+      input.focus();
+    }
+  };
+
   const handleNext = (): void => {
-    const curriculums: string[] = lessons
-      .map((l: Lesson): string => l.title.trim())
-      .filter((t: string): boolean => t !== "");
+    const curriculums: CurriculumItem[] = lessons
+      .filter((l: Lesson): boolean => l.title.trim() !== "")
+      .map(
+        (l: Lesson): CurriculumItem => ({
+          id: l.id,
+          courseId: courseId || "",
+          title: l.title.trim(),
+          date: l.date,
+          time: l.time,
+        }),
+      );
     dispatch(updateCurriculums(curriculums));
     navigate("/teacher/create-course/schedule" + search);
   };
@@ -107,6 +273,8 @@ const LessonsForm: React.FC = () => {
           {lessons.map((lesson: Lesson, idx: number) => {
             const isHovered = hoveredId === lesson.id;
             const isFirst = idx === 0;
+            const inputDateValue = isoToInputDate(lesson.date);
+            const inputTimeValue = apiTimeToInputTime(lesson.time);
 
             return (
               <div
@@ -136,25 +304,84 @@ const LessonsForm: React.FC = () => {
                   type="text"
                   value={lesson.title}
                   onChange={(e: React.ChangeEvent<HTMLInputElement>): void =>
-                    updateLesson(lesson.id, e.target.value)
+                    updateLessonTitle(lesson.id, e.target.value)
                   }
                   placeholder={`Type the title name of lesson ${idx + 1}`}
                   className="flex-1 text-xs sm:text-sm text-gray-800 placeholder-gray-300 bg-transparent outline-none min-w-0 transition-colors duration-200"
                   style={{ caretColor: "#f97316" }}
                 />
 
+                {lesson.savingField && (
+                  <Loader2 className="w-3.5 h-3.5 text-orange-400 animate-spin shrink-0" />
+                )}
+
+                {/* Date / Time / Delete action icons */}
                 <div
-                  className="shrink-0 transition-all duration-200"
-                  style={{
-                    opacity: isHovered && !isFirst ? 1 : 0,
-                    pointerEvents: isHovered && !isFirst ? "auto" : "none",
-                    width: "20px",
-                  }}
+                  className="flex items-center gap-1 sm:gap-1.5 shrink-0 transition-opacity duration-200"
+                  style={{ opacity: isHovered ? 1 : 0.55 }}
                 >
+                  {/* Date picker */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => openDatePicker(lesson.id)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 transition-colors duration-150 cursor-pointer"
+                      aria-label={`Set date for lesson ${idx + 1}`}
+                      title={inputDateValue ? inputDateValue : "Set date"}
+                    >
+                      <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+                    <input
+                      ref={(el) => {
+                        dateInputRefs.current[lesson.id] = el;
+                      }}
+                      type="date"
+                      value={inputDateValue}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateLessonDate(lesson.id, e.target.value)
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {/* Time picker */}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => openTimePicker(lesson.id)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 transition-colors duration-150 cursor-pointer"
+                      aria-label={`Set time for lesson ${idx + 1}`}
+                      title={lesson.time ? lesson.time : "Set time"}
+                    >
+                      <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    </button>
+                    <input
+                      ref={(el) => {
+                        timeInputRefs.current[lesson.id] = el;
+                      }}
+                      type="time"
+                      value={inputTimeValue}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        updateLessonTime(lesson.id, e.target.value)
+                      }
+                      className="absolute inset-0 w-full h-full opacity-0 pointer-events-none"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  {/* Delete */}
                   <button
+                    type="button"
                     onClick={() => deleteLesson(lesson.id)}
-                    className="text-red-300 hover:text-red-500 transition-colors duration-150 cursor-pointer"
-                    tabIndex={isHovered && !isFirst ? 0 : -1}
+                    disabled={isFirst}
+                    className={`p-1.5 rounded-lg transition-colors duration-150 ${
+                      isFirst
+                        ? "text-gray-200 cursor-not-allowed"
+                        : "text-red-300 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                    }`}
                     aria-label="Delete lesson"
                   >
                     <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

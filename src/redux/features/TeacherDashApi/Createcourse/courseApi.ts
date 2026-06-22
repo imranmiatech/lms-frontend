@@ -5,6 +5,8 @@ import type {
     CoursesListResponse,
     DeleteCourseResponse,
     TutorGroupClassesResponse,
+    UpdateCurriculumItemPayload,
+    UpdateCurriculumItemResponse,
 } from "./courseTypes";
 
 export const courseApi = baseApi.injectEndpoints({
@@ -63,6 +65,21 @@ export const courseApi = baseApi.injectEndpoints({
             invalidatesTags: ["Course"],
         }),
 
+        // PATCH /course/{id}/curriculum-items/{curriculumItemId}
+        // Updates a single lesson's title/date/time once the course (and
+        // its curriculum items) already exist on the backend.
+        updateCurriculumItem: builder.mutation<
+            UpdateCurriculumItemResponse,
+            { courseId: string; curriculumItemId: string; body: UpdateCurriculumItemPayload }
+        >({
+            query: ({ courseId, curriculumItemId, body }) => ({
+                url: `/course/${courseId}/curriculum-items/${curriculumItemId}`,
+                method: "PATCH",
+                body,
+            }),
+            invalidatesTags: ["Course"],
+        }),
+
         deleteCourse: builder.mutation<DeleteCourseResponse, string>({
             query: (id) => ({
                 url: `/course/${id}`,
@@ -87,6 +104,7 @@ export const {
     useGetTutorCoursesQuery,
     useGetTutorGroupClassesQuery,
     useUpdateCourseMutation,
+    useUpdateCurriculumItemMutation,
     useDeleteCourseMutation,
     useEnrollInCourseMutation,
 } = courseApi;

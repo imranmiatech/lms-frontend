@@ -74,7 +74,7 @@ export type TransactionType = "group" | "private";
 export type TransactionStatus = "paid" | "pending" | "failed";
 
 export interface TutorTransaction {
-    invoice: string;
+
     transactionId: string;
     paymentMethod: PaymentMethod;
     // 👇 made optional — backend may omit this until real data is returned
