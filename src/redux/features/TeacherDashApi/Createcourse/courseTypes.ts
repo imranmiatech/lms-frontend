@@ -1,5 +1,11 @@
 // types/courseTypes.ts
 
+export interface CurriculumItemPayload {
+    title: string;
+    date: string; // ISO string
+    time: string; // "HH:MM AM/PM"
+}
+
 export interface CoursePayload {
     title: string;
     category: string;
@@ -9,6 +15,7 @@ export interface CoursePayload {
     requirement: string;
     image: string;
     curriculums: string[]; // sent as plain titles on initial course creation
+    curriculumItems?: CurriculumItemPayload[];
     startDate: string; // ISO string
     time: string;
     timeZone: string;
@@ -58,7 +65,8 @@ export interface Course {
     topics: string[];
     requirement: string;
     image: string;
-    curriculums: CurriculumItem[];
+    curriculums: string[];
+    curriculumItems?: CurriculumItem[];
     startDate: string;
     time: string;
     timeZone: string;

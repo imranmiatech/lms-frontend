@@ -111,6 +111,12 @@ const PricingCapacityForm: React.FC = () => {
       (item) => item.title,
     );
 
+    const curriculumItems = (saved.curriculums || []).map((item) => ({
+      title: item.title,
+      date: item.date,
+      time: item.time,
+    }));
+
     const payload: CoursePayload = {
       title: saved.title || "Untitled Course",
       category: saved.category || "General",
@@ -120,6 +126,7 @@ const PricingCapacityForm: React.FC = () => {
       requirement: saved.requirement || "",
       image: saved.image || "",
       curriculums: curriculumTitles,
+      curriculumItems,
       startDate: saved.startDate || new Date().toISOString(),
       time: saved.time || "14:00",
       timeZone: saved.timeZone || "UTC-5 (EST)",
