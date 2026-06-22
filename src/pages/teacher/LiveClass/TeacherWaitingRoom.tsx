@@ -91,6 +91,11 @@ export default function TeacherWaitingRoom() {
               title: res.data.lesson?.title || "Live Class",
               mentor: "You (Teacher)",
             },
+            roomContext: {
+              roomType: "GROUP",
+              courseId,
+              curriculumIndex: Number(curriculumIndex),
+            },
           },
         });
       } else {

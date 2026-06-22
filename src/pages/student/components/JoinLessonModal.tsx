@@ -58,7 +58,12 @@ export default function JoinLessonModal({
             lessonDetails: {
               title: lesson.title || lesson.courseTitle || "Live class",
               mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
-            }
+            },
+            roomContext: {
+              roomType: "GROUP",
+              courseId: lesson.courseId || lesson.id,
+              curriculumIndex: lesson.curriculumIndex || 0,
+            },
           },
         });
       } else {
