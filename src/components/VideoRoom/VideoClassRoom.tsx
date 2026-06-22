@@ -128,20 +128,45 @@ export default function VideoClassRoom({
         await new Promise((r) => setTimeout(r, 500));
         if (cancelled) return;
 
-        const [audioTrack, videoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        let audioTrack: any = undefined;
+        let videoTrack: any = undefined;
+
+        try {
+          const tracks = await AgoraRTC.createMicrophoneAndCameraTracks();
+          audioTrack = tracks[0];
+          videoTrack = tracks[1];
+        } catch (e: any) {
+          console.warn("Failed to get both camera and microphone. Falling back...", e);
+          try {
+            audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+            toast.success("Joined with microphone only (no camera found).");
+          } catch (micErr: any) {
+            console.warn("Failed to get microphone. Trying camera...", micErr);
+            try {
+              videoTrack = await AgoraRTC.createCameraVideoTrack();
+              toast.success("Joined with camera only (no microphone found).");
+            } catch (camErr: any) {
+              console.warn("Failed to get any media devices:", camErr);
+              toast("Joined as observer (no camera or microphone found).");
+            }
+          }
+        }
 
         if (cancelled) {
-          audioTrack.close();
-          videoTrack.close();
+          if (audioTrack) audioTrack.close();
+          if (videoTrack) videoTrack.close();
           return;
         }
 
         localAudio = audioTrack;
         localVideo = videoTrack;
-        localAudioTrackRef.current = audioTrack;
-        localVideoTrackRef.current = videoTrack;
+        localAudioTrackRef.current = audioTrack || null;
+        localVideoTrackRef.current = videoTrack || null;
         
-        await localClient.publish([audioTrack, videoTrack]);
+        const tracksToPublish = [audioTrack, videoTrack].filter(Boolean);
+        if (tracksToPublish.length > 0) {
+          await localClient.publish(tracksToPublish);
+        }
 
         if (cancelled) return;
 
