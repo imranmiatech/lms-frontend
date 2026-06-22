@@ -27,7 +27,7 @@ export default function CompletedLessons({ lessons, isLoading }: CompletedLesson
         {lessons.map((lesson) => (
           <LessonCard
             key={lesson.id}
-            image={lesson.image || "https://images.unsplash.com/photo-1618477388954-7852f32655ec?w=500&h=300&fit=crop"}
+            image={lesson.image}
             title={lesson.title || lesson.courseTitle}
             mentor={lesson.tutor.name}
             badgeType={lesson.lessonType}
