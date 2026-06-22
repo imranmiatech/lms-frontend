@@ -1,6 +1,6 @@
 // components/shared/Header.tsx
 
-import { Bell, Menu, Trash2, CheckCheck } from "lucide-react";
+import { Bell, Menu, Trash2, CheckCheck, User } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -384,8 +384,8 @@ export default function Header({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg font-bold">
-                {user.name.charAt(0)}
+              <div className="w-full h-full flex items-center justify-center text-gray-400">
+                <User size={20} />
               </div>
             )}
           </div>
