@@ -13,6 +13,7 @@ import {
 import Sidebar, { SidebarLink } from "../components/DashboardLayout/Sidebar";
 import Header from "../components/DashboardLayout/Header";
 import { Outlet, useLocation } from "react-router-dom";
+import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 
 interface DashboardLayoutProps {
   role: "student" | "teacher";
@@ -100,19 +101,17 @@ const STUDENT_LINKS: SidebarLink[] = [
   },
 ];
 
-const userData = {
-  name: "Istiak Turjo",
-  image: "https://i.pravatar.cc/150?u=a042581f4e29026704d",
-};
-
 export default function DashboardLayout({ role }: DashboardLayoutProps) {
   const location = useLocation();
   const links = role === "teacher" ? TEACHER_LINKS : STUDENT_LINKS;
 
   const [collapsed, setCollapsed] = useState(false);
 
+  const { data: userProfile } = useGetMyProfileQuery();
+
   const displayUser = {
-    ...userData,
+    name: userProfile?.user?.fullName || "User",
+    image: userProfile?.avatarUrl || undefined,
     role: role === "teacher" ? "Teacher" : "Student",
   };
 
