@@ -371,12 +371,6 @@ export default function PrivateLessonsTable() {
                             <MessageSquare size={15} strokeWidth={1.75} />
                           )}
                         </button>
-                        <button
-                          title="Delete"
-                          className="cursor-pointer text-red-400 hover:text-red-600 transition-colors p-1 rounded-lg hover:bg-red-50"
-                        >
-                          <Trash2 size={15} strokeWidth={1.75} />
-                        </button>
 
                         {/* Conditionally show Join button based on lesson.canJoin */}
                         {isJoined ? (
