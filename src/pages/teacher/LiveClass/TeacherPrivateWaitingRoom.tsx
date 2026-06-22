@@ -86,6 +86,10 @@ export default function TeacherPrivateWaitingRoom() {
               mentor: "You (Teacher)",
               student: lessonInfo?.student?.name || "Student",
             },
+            roomContext: {
+              roomType: "PRIVATE",
+              paymentId,
+            },
           },
         });
       } else {

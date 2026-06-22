@@ -12,6 +12,12 @@ interface LiveClassState {
     mentor: string;
     student?: string;
   };
+  roomContext?: {
+    roomType: "GROUP" | "PRIVATE";
+    courseId?: string;
+    curriculumIndex?: number;
+    paymentId?: string;
+  };
 }
 
 export default function LiveClassPage() {
@@ -35,7 +41,7 @@ export default function LiveClassPage() {
     );
   }
 
-  const { agoraCredentials, screenShareCredentials, role = "student", lessonDetails } = state;
+  const { agoraCredentials, screenShareCredentials, role = "student", lessonDetails, roomContext } = state;
 
   return (
     <VideoClassRoom
@@ -45,6 +51,7 @@ export default function LiveClassPage() {
       lessonTitle={lessonDetails?.title}
       mentorName={lessonDetails?.mentor}
       studentName={lessonDetails?.student}
+      roomContext={roomContext}
       onLeave={() => {
         // Go back to the respective dashboard when leaving
         navigate(role === "student" ? "/student/my-lesson" : "/teacher/dashboard");

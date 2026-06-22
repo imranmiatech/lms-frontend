@@ -11,6 +11,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import ControlBar from "./ControlBar";
 import ParticipantGrid from "./ParticipantGrid";
+import LiveChatPanel from "./LiveChatPanel";
 
 export interface AgoraCredentials {
   appId: string;
@@ -26,6 +27,12 @@ export interface VideoClassRoomProps {
   lessonTitle?: string;
   mentorName?: string;
   studentName?: string;
+  roomContext?: {
+    roomType: "GROUP" | "PRIVATE";
+    courseId?: string;
+    curriculumIndex?: number;
+    paymentId?: string;
+  };
   onLeave: () => void;
 }
 
@@ -36,6 +43,7 @@ export default function VideoClassRoom({
   lessonTitle = "Live Class",
   mentorName = "Tutor",
   studentName = "Student",
+  roomContext,
   onLeave,
 }: VideoClassRoomProps) {
   // Main Client
@@ -53,6 +61,7 @@ export default function VideoClassRoom({
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const [status, setStatus] = useState("Connecting to live class...");
 
   const isJoinedRef = useRef(false);
@@ -349,15 +358,27 @@ export default function VideoClassRoom({
       </div>
 
       {/* Main Video Area */}
-      <div className="flex-1 overflow-hidden relative pt-24 pb-4 px-4 sm:px-6 z-0">
-        <ParticipantGrid
-          localVideoTrack={localVideoTrackRef.current}
-          localAudioTrack={localAudioTrackRef.current}
-          localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
-          remoteUsers={remoteUsers}
-          remoteUserName={remoteUserName}
-          isCameraOn={isCameraOn}
-        />
+      <div className="flex-1 overflow-hidden relative flex z-0 pt-24 pb-4 px-4 sm:px-6 gap-4">
+        <div className={`flex-1 transition-all duration-300 ${isChatOpen ? "hidden md:flex" : "flex"}`}>
+          <ParticipantGrid
+            localVideoTrack={localVideoTrackRef.current}
+            localAudioTrack={localAudioTrackRef.current}
+            localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
+            remoteUsers={remoteUsers}
+            remoteUserName={remoteUserName}
+            isCameraOn={isCameraOn}
+          />
+        </div>
+        
+        {/* Chat Panel Overlay/Sidebar */}
+        {isChatOpen && roomContext && (
+          <div className="w-full md:w-[350px] lg:w-[400px] bg-black/40 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col shrink-0">
+            <LiveChatPanel
+              roomContext={roomContext}
+              onClose={() => setIsChatOpen(false)}
+            />
+          </div>
+        )}
         
         {isActuallyLoading && (
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#111827]/80 backdrop-blur-sm">
@@ -379,6 +400,8 @@ export default function VideoClassRoom({
           toggleMic={toggleMic}
           toggleCamera={toggleCamera}
           toggleScreenShare={toggleScreenShare}
+          isChatOpen={isChatOpen}
+          toggleChat={() => setIsChatOpen((prev) => !prev)}
           onLeave={handleLeave}
         />
       </div>
