@@ -27,7 +27,7 @@ export default function UpcomingLessons({ lessons, isLoading }: UpcomingLessonsP
         {lessons.map((lesson) => (
           <LessonCard
             key={lesson.id}
-            image={lesson.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop"}
+            image={lesson.image}
             title={lesson.title || lesson.courseTitle}
             mentor={lesson.tutor.name}
             badgeType={lesson.lessonType}

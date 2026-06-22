@@ -9,18 +9,17 @@ import type {
 export const studentApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // GET /users/tutor/students?page=1&limit=10&type=all&search=
-        getStudents: builder.query<GetStudentsResponse, GetStudentsParams>({
-            query: ({ page = 1, limit = 10, type = "all", search }) => {
-                const params = new URLSearchParams({
-                    page: String(page),
-                    limit: String(limit),
+        getTutorStudents: builder.query<GetStudentsResponse, GetStudentsParams>({
+            query: ({ page = 1, limit = 10, type = "all", search }) => ({
+                url: "/users/tutor/students",
+                method: "GET",
+                params: {
+                    page,
+                    limit,
                     type,
-                });
-                if (search && search.trim()) {
-                    params.append("search", search.trim());
-                }
-                return `/users/tutor/students?${params.toString()}`;
-            },
+                    ...(search && search.trim() ? { search: search.trim() } : {}),
+                },
+            }),
             providesTags: (result) =>
                 result?.data
                     ? [
@@ -57,7 +56,7 @@ export const studentApi = baseApi.injectEndpoints({
 });
 
 export const {
-    useGetStudentsQuery,
+    useGetTutorStudentsQuery,
     useDeleteStudentMutation,
     useGetUserByIdQuery,
 } = studentApi;

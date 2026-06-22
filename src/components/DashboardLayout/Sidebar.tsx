@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Power } from "lucide-react";
+import { Power, User } from "lucide-react";
 import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
 
@@ -140,8 +140,8 @@ export default function Sidebar({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-500 text-base font-medium">
-                {user.name.charAt(0)}
+              <div className="w-full h-full flex items-center justify-center text-gray-400">
+                <User size={18} />
               </div>
             )}
           </div>

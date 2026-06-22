@@ -221,174 +221,182 @@ const TeacherRequest: React.FC = () => {
       </div>
 
       {/* Table Container Card */}
-      <div className="bg-white border border-[#F2F4F7] rounded-[16px] shadow-[0px_1px_2px_rgba(16,24,40,0.05)] overflow-hidden">
+      {/* <div className="bg-white border border-[#F2F4F7] rounded-[16px] shadow-[0px_1px_2px_rgba(16,24,40,0.05)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="bg-[#EAEAEA] border-b border-gray-100">
-                <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
-                  Teacher Name
-                </th>
-                <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
-                  Subject
-                </th>
-                <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
-                  Status
-                </th>
-                <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
-                  Requested
-                </th>
-                <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
-                  Action
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, idx) => (
-                  <tr key={idx} className="animate-pulse">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gray-200" />
-                        <div className="flex flex-col gap-1.5">
-                          <div className="h-4 bg-gray-200 rounded w-24" />
-                          <div className="h-3 bg-gray-100 rounded w-32" />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="h-4 bg-gray-200 rounded w-20" />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="h-5 bg-gray-250 rounded-full w-16" />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="h-4 bg-gray-200 rounded w-20" />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="h-8 bg-gray-200 rounded w-24" />
-                    </td>
+            <thead> */}
+      <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+        <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
+          <div className="xl:col-span-4 w-full h-full">
+            <div className="overflow-x-auto h-full flex flex-col">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="bg-[#EAEAEA] border-b border-gray-100">
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                      Teacher Name
+                    </th>
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                      Subject
+                    </th>
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                      Status
+                    </th>
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                      Requested
+                    </th>
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                      Action
+                    </th>
                   </tr>
-                ))
-              ) : error ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-6 py-8 text-center text-rose-500 font-sans font-medium"
-                  >
-                    Failed to load teacher requests.
-                  </td>
-                </tr>
-              ) : requests.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-6 py-12 text-center text-gray-500 font-sans"
-                  >
-                    No pending teacher requests found.
-                  </td>
-                </tr>
-              ) : (
-                requests.map((request) => (
-                  <tr
-                    key={request.id}
-                    className="hover:bg-gray-50/30 transition-colors duration-150"
-                  >
-                    {/* Teacher profile with Image, Name and Email */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src={request.image}
-                          alt={request.name}
-                          className="w-10 h-10 rounded-full object-cover border border-gray-100"
-                        />
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-gray-900 text-sm sm:text-[15px] font-sans leading-tight">
-                            {request.name}
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {isLoading ? (
+                    Array.from({ length: 3 }).map((_, idx) => (
+                      <tr key={idx} className="animate-pulse">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-gray-200" />
+                            <div className="flex flex-col gap-1.5">
+                              <div className="h-4 bg-gray-200 rounded w-24" />
+                              <div className="h-3 bg-gray-100 rounded w-32" />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="h-4 bg-gray-200 rounded w-20" />
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="h-5 bg-gray-250 rounded-full w-16" />
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="h-4 bg-gray-200 rounded w-20" />
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="h-8 bg-gray-200 rounded w-24" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : error ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-6 py-8 text-center text-rose-500 font-sans font-medium"
+                      >
+                        Failed to load teacher requests.
+                      </td>
+                    </tr>
+                  ) : requests.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-6 py-12 text-center text-gray-500 font-sans"
+                      >
+                        No pending teacher requests found.
+                      </td>
+                    </tr>
+                  ) : (
+                    requests.map((request) => (
+                      <tr
+                        key={request.id}
+                        className="hover:bg-gray-50/30 transition-colors duration-150"
+                      >
+                        {/* Teacher profile with Image, Name and Email */}
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={request.image}
+                              alt={request.name}
+                              className="w-10 h-10 rounded-full object-cover border border-gray-100"
+                            />
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-900 text-sm sm:text-[15px] font-sans leading-tight">
+                                {request.name}
+                              </span>
+                              <span className="text-xs text-gray-500 font-sans mt-0.5">
+                                {request.email}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+
+                        {/* Subject field */}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                          {request.subject}
+                        </td>
+
+                        {/* Status Badge */}
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-[#FFF9F2] text-[#B54708] border border-[#FFEADA] font-sans">
+                            {request.status}
                           </span>
-                          <span className="text-xs text-gray-500 font-sans mt-0.5">
-                            {request.email}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
+                        </td>
 
-                    {/* Subject field */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
-                      {request.subject}
-                    </td>
+                        {/* Requested Date */}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#475467] font-sans">
+                          {request.requested}
+                        </td>
 
-                    {/* Status Badge */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-[#FFF9F2] text-[#B54708] border border-[#FFEADA] font-sans">
-                        {request.status}
-                      </span>
-                    </td>
+                        {/* Action Buttons */}
+                        <td className="px-6 py-4 whitespace-nowrap text-sm">
+                          <div className="flex items-center gap-3">
+                            {/* Eye details view button */}
+                            <button
+                              onClick={() => handleViewDetails(request.id)}
+                              className="p-1 hover:bg-[#EFF8FF] rounded-lg transition-colors text-[#1570EF] cursor-pointer"
+                              title="View application details"
+                            >
+                              <Eye className="w-5 h-5" />
+                            </button>
 
-                    {/* Requested Date */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#475467] font-sans">
-                      {request.requested}
-                    </td>
+                            {/* Approve button: Show when Pending or Suspended */}
+                            {(request.status === "Pending" ||
+                              request.status === "Suspended") && (
+                              <button
+                                onClick={() =>
+                                  handleApprove(request.id, request.profileId)
+                                }
+                                className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455] cursor-pointer"
+                                title={
+                                  request.status === "Suspended"
+                                    ? "Re-activate tutor"
+                                    : "Approve teacher"
+                                }
+                              >
+                                <Check className="w-5 h-5" />
+                              </button>
+                            )}
 
-                    {/* Action Buttons */}
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <div className="flex items-center gap-3">
-                        {/* Eye details view button */}
-                        <button
-                          onClick={() => handleViewDetails(request.id)}
-                          className="p-1 hover:bg-[#EFF8FF] rounded-lg transition-colors text-[#1570EF] cursor-pointer"
-                          title="View application details"
-                        >
-                          <Eye className="w-5 h-5" />
-                        </button>
+                            {/* Reject button: Show when Pending or Active */}
+                            {(request.status === "Pending" ||
+                              request.status === "Active") && (
+                              <button
+                                onClick={() =>
+                                  handleReject(request.id, request.profileId)
+                                }
+                                className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
+                                title="Reject request"
+                              >
+                                <X className="w-5 h-5" />
+                              </button>
+                            )}
 
-                        {/* Approve button: Show when Pending or Suspended */}
-                        {(request.status === "Pending" ||
-                          request.status === "Suspended") && (
-                          <button
-                            onClick={() =>
-                              handleApprove(request.id, request.profileId)
-                            }
-                            className="p-1 hover:bg-[#ECFDF5] rounded-lg transition-colors text-[#079455] cursor-pointer"
-                            title={
-                              request.status === "Suspended"
-                                ? "Re-activate tutor"
-                                : "Approve teacher"
-                            }
-                          >
-                            <Check className="w-5 h-5" />
-                          </button>
-                        )}
-
-                        {/* Reject button: Show when Pending or Active */}
-                        {(request.status === "Pending" ||
-                          request.status === "Active") && (
-                          <button
-                            onClick={() =>
-                              handleReject(request.id, request.profileId)
-                            }
-                            className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
-                            title="Reject request"
-                          >
-                            <X className="w-5 h-5" />
-                          </button>
-                        )}
-
-                        {/* Delete action (permanently delete account) */}
-                        <button
-                          onClick={() => handleDeleteUser(request.id)}
-                          className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
-                          title="Delete account"
-                        >
-                          <Trash2 className="w-5 h-5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                            {/* Delete action (permanently delete account) */}
+                            <button
+                              onClick={() => handleDeleteUser(request.id)}
+                              className="p-1 hover:bg-[#FEF2F2] rounded-lg transition-colors text-[#D92D20] cursor-pointer"
+                              title="Delete account"
+                            >
+                              <Trash2 className="w-5 h-5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
 

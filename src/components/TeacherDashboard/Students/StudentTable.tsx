@@ -16,7 +16,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import type { Variants } from "framer-motion";
 import {
-  useGetStudentsQuery,
+  useGetTutorStudentsQuery,
   useDeleteStudentMutation,
 } from "../../../redux/features/TeacherDashApi/Students/studentApi";
 import { useCreateConversationMutation } from "../../../redux/features/chat/chatApi";
@@ -171,7 +171,7 @@ export default function StudentTable() {
   }, []);
 
   // RTK Query
-  const { data, isLoading, isFetching, isError } = useGetStudentsQuery({
+  const { data, isLoading, isFetching, isError } = useGetTutorStudentsQuery({
     page,
     limit: 10,
     type,

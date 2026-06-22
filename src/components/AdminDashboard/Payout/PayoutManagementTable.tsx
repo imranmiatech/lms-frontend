@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, ChevronDown, Calendar, RefreshCw, AlertCircle, Info } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  Calendar,
+  RefreshCw,
+  AlertCircle,
+  Info,
+} from "lucide-react";
 import { useGetPayoutsQuery } from "@/redux/features/admin/adminPayout/adminPayoutApi";
 
 const PayoutManagementTable: React.FC = () => {
@@ -7,7 +14,7 @@ const PayoutManagementTable: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  
+
   // Dropdown open states
   const [isStatusOpen, setIsStatusOpen] = useState(false);
 
@@ -33,7 +40,10 @@ const PayoutManagementTable: React.FC = () => {
   // Click outside to close dropdowns
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (statusFilterRef.current && !statusFilterRef.current.contains(event.target as Node)) {
+      if (
+        statusFilterRef.current &&
+        !statusFilterRef.current.contains(event.target as Node)
+      ) {
         setIsStatusOpen(false);
       }
     };
@@ -70,12 +80,18 @@ const PayoutManagementTable: React.FC = () => {
   const meta = data?.data?.meta;
   const totalItems = meta?.total || 0;
   const totalPages = meta?.totalPages || 1;
-  const showingLabel = meta?.showingLabel || `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} payouts`;
+  const showingLabel =
+    meta?.showingLabel ||
+    `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} payouts`;
 
   // Helper styles for Payout Status
   const getStatusBadgeStyles = (status: string) => {
     const normalized = status.toUpperCase();
-    if (normalized === "PAID" || normalized === "COMPLETED" || normalized === "SUCCESS") {
+    if (
+      normalized === "PAID" ||
+      normalized === "COMPLETED" ||
+      normalized === "SUCCESS"
+    ) {
       return "text-emerald-700 bg-emerald-50 border-emerald-200";
     }
     if (normalized === "ON_HOLD" || normalized === "HOLD") {
@@ -131,7 +147,6 @@ const PayoutManagementTable: React.FC = () => {
       {/* Filters Bar */}
       <div className="bg-white border border-gray-100 rounded-xl p-4 md:p-6 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-          
           {/* Search Input */}
           <div className="relative w-full lg:flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400" />
@@ -153,9 +168,15 @@ const PayoutManagementTable: React.FC = () => {
                 className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer font-sans"
               >
                 <span className="truncate">
-                  {statusFilter === "all" ? "All Statuses" : statusFilter === "ON_HOLD" ? "On Hold" : "Paid/Completed"}
+                  {statusFilter === "all"
+                    ? "All Statuses"
+                    : statusFilter === "ON_HOLD"
+                      ? "On Hold"
+                      : "Paid/Completed"}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isStatusOpen && (
@@ -170,7 +191,11 @@ const PayoutManagementTable: React.FC = () => {
                           : "text-gray-700"
                       }`}
                     >
-                      {status === "all" ? "All Statuses" : status === "ON_HOLD" ? "On Hold" : "Paid/Completed"}
+                      {status === "all"
+                        ? "All Statuses"
+                        : status === "ON_HOLD"
+                          ? "On Hold"
+                          : "Paid/Completed"}
                     </button>
                   ))}
                 </div>
@@ -194,10 +219,11 @@ const PayoutManagementTable: React.FC = () => {
               className="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`}
+              />
             </button>
           </div>
-
         </div>
       </div>
 
@@ -206,9 +232,12 @@ const PayoutManagementTable: React.FC = () => {
         <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start gap-3 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="font-semibold text-rose-900 font-sans text-sm">Failed to Load Payouts</h4>
+            <h4 className="font-semibold text-rose-900 font-sans text-sm">
+              Failed to Load Payouts
+            </h4>
             <p className="text-rose-700 font-sans text-xs">
-              An error occurred while communicating with the server. Please check your connection and try again.
+              An error occurred while communicating with the server. Please
+              check your connection and try again.
             </p>
             <button
               onClick={() => refetch()}
@@ -222,119 +251,135 @@ const PayoutManagementTable: React.FC = () => {
 
       {/* Table Container Card */}
       {!error && (
-        <div className="bg-white border border-gray-100 rounded-xl shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] overflow-hidden font-sans">
-          <div className="overflow-x-auto student-table-scroll">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#EAEAEA] border-b border-gray-100">
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
-                    Teacher
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                    Gross
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                    Commission
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                    Net Payout
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
-                    Method
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
-                    Hold / Paid Date
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-center">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {isLoading ? (
-                  renderSkeletons()
-                ) : payoutsList.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-16 text-center text-gray-500">
-                      <div className="flex flex-col items-center justify-center space-y-2">
-                        <AlertCircle className="w-8 h-8 text-gray-300" />
-                        <span className="font-medium text-gray-600">No payouts found</span>
-                        <span className="text-xs text-gray-400 max-w-xs">
-                          There are no payouts matching the selected criteria.
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  payoutsList.map((payout) => (
-                    <tr
-                      key={payout.payoutId}
-                      className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
-                    >
-                      {/* Teacher details */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
-                            {payout.teacher.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="font-semibold text-gray-900 text-[14px] leading-tight">
-                              {payout.teacher.name}
-                            </span>
-                            <span className="text-xs text-gray-500 mt-0.5">
-                              {payout.teacher.email}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Gross Amount */}
-                      <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-gray-600">
-                        {payout.grossAmountLabel}
-                      </td>
-
-                      {/* Commission Amount */}
-                      <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-rose-600">
-                        -{payout.commissionAmountLabel}
-                      </td>
-
-                      {/* Net Payout Amount */}
-                      <td className="px-6 py-4 text-right whitespace-nowrap text-sm font-bold text-[#052318]">
-                        {payout.amountLabel}
-                      </td>
-
-                      {/* Method */}
-                      <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
-                        {payout.method}
-                      </td>
-
-                      {/* Hold / Paid Date */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                            <span>{payout.dateLabel}</span>
-                          </div>
-                          {payout.status.toUpperCase() === "ON_HOLD" && payout.holdUntil && (
-                            <span className="text-[10px] text-amber-600 mt-1 flex items-center gap-1">
-                              <Info className="w-3 h-3" />
-                              Hold until {new Date(payout.holdUntil).toLocaleDateString()}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
-                      {/* Status Badge */}
-                      <td className="px-6 py-4 text-center whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full border ${getStatusBadgeStyles(payout.status)}`}>
-                          {payout.statusLabel}
-                        </span>
-                      </td>
+        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
+            <div className="xl:col-span-4 w-full h-full">
+              <div className="overflow-x-auto h-full flex flex-col">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="bg-[#EAEAEA] border-b border-gray-100">
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                        Teacher
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
+                        Gross
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
+                        Commission
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
+                        Net Payout
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                        Method
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                        Hold / Paid Date
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-center">
+                        Status
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {isLoading ? (
+                      renderSkeletons()
+                    ) : payoutsList.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className="px-6 py-16 text-center text-gray-500"
+                        >
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <AlertCircle className="w-8 h-8 text-gray-300" />
+                            <span className="font-medium text-gray-600">
+                              No payouts found
+                            </span>
+                            <span className="text-xs text-gray-400 max-w-xs">
+                              There are no payouts matching the selected
+                              criteria.
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      payoutsList.map((payout) => (
+                        <tr
+                          key={payout.payoutId}
+                          className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
+                        >
+                          {/* Teacher details */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                                {payout.teacher.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-gray-900 text-[14px] leading-tight">
+                                  {payout.teacher.name}
+                                </span>
+                                <span className="text-xs text-gray-500 mt-0.5">
+                                  {payout.teacher.email}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Gross Amount */}
+                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-gray-600">
+                            {payout.grossAmountLabel}
+                          </td>
+
+                          {/* Commission Amount */}
+                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-rose-600">
+                            -{payout.commissionAmountLabel}
+                          </td>
+
+                          {/* Net Payout Amount */}
+                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm font-bold text-[#052318]">
+                            {payout.amountLabel}
+                          </td>
+
+                          {/* Method */}
+                          <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                            {payout.method}
+                          </td>
+
+                          {/* Hold / Paid Date */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex flex-col">
+                              <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
+                                <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                                <span>{payout.dateLabel}</span>
+                              </div>
+                              {payout.status.toUpperCase() === "ON_HOLD" &&
+                                payout.holdUntil && (
+                                  <span className="text-[10px] text-amber-600 mt-1 flex items-center gap-1">
+                                    <Info className="w-3 h-3" />
+                                    Hold until{" "}
+                                    {new Date(
+                                      payout.holdUntil,
+                                    ).toLocaleDateString()}
+                                  </span>
+                                )}
+                            </div>
+                          </td>
+
+                          {/* Status Badge */}
+                          <td className="px-6 py-4 text-center whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full border ${getStatusBadgeStyles(payout.status)}`}
+                            >
+                              {payout.statusLabel}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -342,9 +387,7 @@ const PayoutManagementTable: React.FC = () => {
       {/* Pagination Footer */}
       {!error && data && totalItems > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border border-gray-100 rounded-xl p-4 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
-          <span className="text-sm text-gray-500">
-            {showingLabel}
-          </span>
+          <span className="text-sm text-gray-500">{showingLabel}</span>
 
           <div className="flex items-center gap-2">
             {/* Previous Page Button */}
@@ -359,10 +402,19 @@ const PayoutManagementTable: React.FC = () => {
             {/* Number Buttons */}
             {Array.from({ length: totalPages }).map((_, idx) => {
               const pageNum = idx + 1;
-              
-              if (totalPages > 6 && Math.abs(currentPage - pageNum) > 2 && pageNum !== 1 && pageNum !== totalPages) {
+
+              if (
+                totalPages > 6 &&
+                Math.abs(currentPage - pageNum) > 2 &&
+                pageNum !== 1 &&
+                pageNum !== totalPages
+              ) {
                 if (pageNum === 2 || pageNum === totalPages - 1) {
-                  return <span key={pageNum} className="px-1 text-gray-400">...</span>;
+                  return (
+                    <span key={pageNum} className="px-1 text-gray-400">
+                      ...
+                    </span>
+                  );
                 }
                 return null;
               }

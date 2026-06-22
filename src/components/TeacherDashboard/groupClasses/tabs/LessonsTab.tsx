@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Video, X, CheckCircle2, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Video, CheckCircle2, Loader2 } from "lucide-react";
 import { useGetClassLessonsQuery } from "@/redux/features/TeacherDashApi/GroupClass/classApi";
 import type {
   Lesson,
@@ -57,16 +58,9 @@ function formatLessonDate(dateStr: string, timeStr: string): string {
 }
 
 export default function LessonsTab({ courseId }: LessonsTabProps) {
+  const navigate = useNavigate();
   const { data, isLoading, isError } = useGetClassLessonsQuery(courseId);
-  const [joinedLessonIds, setJoinedLessonIds] = useState<string[]>([]);
-  const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
-
-  const handleJoinConfirm = () => {
-    if (selectedLessonId !== null) {
-      setJoinedLessonIds((prev) => [...prev, selectedLessonId]);
-      setSelectedLessonId(null);
-    }
-  };
+  const [joinedLessonIds] = useState<string[]>([]);
 
   if (isLoading) {
     return (
@@ -140,7 +134,11 @@ export default function LessonsTab({ courseId }: LessonsTabProps) {
                       </button>
                     ) : (
                       <button
-                        onClick={() => setSelectedLessonId(lesson.id)}
+                        onClick={() => {
+                          const parts = lesson.id.split('-');
+                          const curIndex = parts[parts.length - 1];
+                          navigate(`/teacher/live-class/preview/${courseId}/${curIndex}`);
+                        }}
                         className="flex items-center gap-2 bg-[#1A3C34] text-white px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl text-[13px] md:text-[14px] font-semibold hover:bg-[#14302a] transition-all active:scale-95 shadow-sm cursor-pointer"
                       >
                         <Video size={16} />
@@ -169,48 +167,6 @@ export default function LessonsTab({ courseId }: LessonsTabProps) {
         })}
       </div>
 
-      {/* Join Confirmation Modal */}
-      {selectedLessonId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={() => setSelectedLessonId(null)}
-          />
-          <div className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm">
-            <button
-              onClick={() => setSelectedLessonId(null)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <X size={20} />
-            </button>
-            <div className="text-center">
-              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-emerald-100 text-emerald-600 mb-4">
-                <Video size={24} />
-              </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">
-                Join Live Lesson?
-              </h3>
-              <p className="text-gray-500 text-sm mb-6">
-                Are you sure you want to join this live session now?
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setSelectedLessonId(null)}
-                  className="flex-1 px-4 py-2.5 border border-gray-200 text-gray-700 rounded-xl font-medium cursor-pointer hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleJoinConfirm}
-                  className="flex-1 px-4 py-2.5 bg-[#1A3C34] text-white rounded-xl font-medium cursor-pointer hover:bg-[#14302a]"
-                >
-                  Yes, Join
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Search, ChevronDown, Calendar, RefreshCw, AlertCircle, Clock } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  Calendar,
+  RefreshCw,
+  AlertCircle,
+  Clock,
+} from "lucide-react";
 import { useGetBookingsQuery } from "@/redux/features/admin/adminBooking/adminBookingAPi";
 
 const BookingManagementTable: React.FC = () => {
@@ -8,7 +15,7 @@ const BookingManagementTable: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  
+
   // Dropdown open states
   const [isTypeOpen, setIsTypeOpen] = useState(false);
   const [isStatusOpen, setIsStatusOpen] = useState(false);
@@ -36,10 +43,16 @@ const BookingManagementTable: React.FC = () => {
   // Click outside to close dropdowns
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (typeFilterRef.current && !typeFilterRef.current.contains(event.target as Node)) {
+      if (
+        typeFilterRef.current &&
+        !typeFilterRef.current.contains(event.target as Node)
+      ) {
         setIsTypeOpen(false);
       }
-      if (statusFilterRef.current && !statusFilterRef.current.contains(event.target as Node)) {
+      if (
+        statusFilterRef.current &&
+        !statusFilterRef.current.contains(event.target as Node)
+      ) {
         setIsStatusOpen(false);
       }
     };
@@ -84,7 +97,9 @@ const BookingManagementTable: React.FC = () => {
   const meta = data?.data?.meta;
   const totalItems = meta?.total || 0;
   const totalPages = meta?.totalPages || 1;
-  const showingLabel = meta?.showingLabel || `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} bookings`;
+  const showingLabel =
+    meta?.showingLabel ||
+    `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} bookings`;
 
   // Helper styles for Booking Type
   const getTypeBadgeStyles = (type: string) => {
@@ -154,14 +169,14 @@ const BookingManagementTable: React.FC = () => {
     </>
   );
 
-  const isFilterActive = searchQuery || typeFilter !== "all" || statusFilter !== "all";
+  const isFilterActive =
+    searchQuery || typeFilter !== "all" || statusFilter !== "all";
 
   return (
     <div className="relative w-full space-y-6">
       {/* Filters Bar */}
       <div className="bg-white border border-gray-100 rounded-xl p-4 md:p-6 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
         <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
-          
           {/* Search Input */}
           <div className="relative w-full lg:flex-1">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400" />
@@ -183,9 +198,15 @@ const BookingManagementTable: React.FC = () => {
                 className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer font-sans"
               >
                 <span className="truncate">
-                  {typeFilter === "all" ? "All Types" : typeFilter === "PRIVATE" ? "Private" : "Group"}
+                  {typeFilter === "all"
+                    ? "All Types"
+                    : typeFilter === "PRIVATE"
+                      ? "Private"
+                      : "Group"}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isTypeOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isTypeOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isTypeOpen && (
@@ -200,7 +221,11 @@ const BookingManagementTable: React.FC = () => {
                           : "text-gray-700"
                       }`}
                     >
-                      {type === "all" ? "All Types" : type === "PRIVATE" ? "Private Session" : "Group Class"}
+                      {type === "all"
+                        ? "All Types"
+                        : type === "PRIVATE"
+                          ? "Private Session"
+                          : "Group Class"}
                     </button>
                   ))}
                 </div>
@@ -214,9 +239,15 @@ const BookingManagementTable: React.FC = () => {
                 className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer font-sans"
               >
                 <span className="truncate">
-                  {statusFilter === "all" ? "All Statuses" : statusFilter === "PAID" ? "Active" : "Pending"}
+                  {statusFilter === "all"
+                    ? "All Statuses"
+                    : statusFilter === "PAID"
+                      ? "Active"
+                      : "Pending"}
                 </span>
-                <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`} />
+                <ChevronDown
+                  className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${isStatusOpen ? "rotate-180" : ""}`}
+                />
               </button>
 
               {isStatusOpen && (
@@ -231,7 +262,11 @@ const BookingManagementTable: React.FC = () => {
                           : "text-gray-700"
                       }`}
                     >
-                      {status === "all" ? "All Statuses" : status === "PAID" ? "Active" : "Pending"}
+                      {status === "all"
+                        ? "All Statuses"
+                        : status === "PAID"
+                          ? "Active"
+                          : "Pending"}
                     </button>
                   ))}
                 </div>
@@ -255,10 +290,11 @@ const BookingManagementTable: React.FC = () => {
               className="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`}
+              />
             </button>
           </div>
-
         </div>
       </div>
 
@@ -267,9 +303,12 @@ const BookingManagementTable: React.FC = () => {
         <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start gap-3 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <h4 className="font-semibold text-rose-900 font-sans text-sm">Failed to Load Bookings</h4>
+            <h4 className="font-semibold text-rose-900 font-sans text-sm">
+              Failed to Load Bookings
+            </h4>
             <p className="text-rose-700 font-sans text-xs">
-              An error occurred while communicating with the server. Please check your connection and try again.
+              An error occurred while communicating with the server. Please
+              check your connection and try again.
             </p>
             <button
               onClick={() => refetch()}
@@ -283,150 +322,169 @@ const BookingManagementTable: React.FC = () => {
 
       {/* Table Container Card */}
       {!error && (
-        <div className="bg-white border border-gray-100 rounded-xl shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] overflow-hidden">
-          <div className="overflow-x-auto student-table-scroll">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="bg-[#EAEAEA] border-b border-gray-100">
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Booking ID / Session
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Type
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Teacher
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Student
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Date & Time
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
-                    Amount
-                  </th>
-                  <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap text-center">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {isLoading ? (
-                  renderSkeletons()
-                ) : bookingsList.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="px-6 py-16 text-center text-gray-500 font-sans">
-                      <div className="flex flex-col items-center justify-center space-y-2">
-                        <AlertCircle className="w-8 h-8 text-gray-300" />
-                        <span className="font-medium text-gray-600">No bookings found</span>
-                        <span className="text-xs text-gray-400 max-w-xs">
-                          There are no bookings matching the selected search criteria or filters.
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  bookingsList.map((booking) => (
-                    <tr
-                      key={booking.bookingId}
-                      className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
-                    >
-                      {/* Booking ID & Name */}
-                      <td className="px-6 py-4 font-sans">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-gray-900 text-[15px] leading-tight">
-                            {booking.bookingCode}
-                          </span>
-                          <span className="text-[11px] text-gray-400 font-mono mt-1 select-all" title="Click to copy full ID">
-                            ID: {booking.bookingId.substring(0, 8)}...
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Booking Type */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getTypeBadgeStyles(booking.type)}`}>
-                          {booking.typeLabel}
-                        </span>
-                      </td>
-
-                      {/* Teacher details */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
-                            {booking.teacher.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="font-semibold text-gray-900 text-[14px] leading-tight">
-                              {booking.teacher.name}
-                            </span>
-                            <span className="text-xs text-gray-500 mt-0.5">
-                              {booking.teacher.email}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Student details */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[#052318]/10 text-[#052318] flex items-center justify-center font-bold text-xs shrink-0 select-none">
-                            {booking.student.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="font-semibold text-gray-900 text-[14px] leading-tight">
-                              {booking.student.name}
-                            </span>
-                            <span className="text-xs text-gray-500 mt-0.5">
-                              {booking.student.email}
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Date & Time */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex flex-col font-sans">
-                          <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
-                            <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                            <span>{booking.dateTime.dateLabel}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-1">
-                            {booking.dateTime.timeLabel ? (
-                              <>
-                                <Clock className="w-3 h-3 text-gray-300" />
-                                <span>
-                                  {booking.dateTime.timeLabel}
-                                  {booking.dateTime.timeZone && ` ${booking.dateTime.timeZone}`}
-                                  {booking.dateTime.durationMinutes && ` (${booking.dateTime.durationMinutes} min)`}
-                                </span>
-                              </>
-                            ) : (
-                              <span>No time specified</span>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Amount Paid */}
-                      <td className="px-6 py-4 whitespace-nowrap font-sans">
-                        <span className="font-semibold text-gray-900 text-[14px]">
-                          {booking.amountLabel}
-                        </span>
-                      </td>
-
-                      {/* Status Badge */}
-                      <td className="px-6 py-4 text-center whitespace-nowrap">
-                        <span className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans border ${getStatusBadgeStyles(booking.status)}`}>
-                          {booking.statusLabel}
-                        </span>
-                      </td>
+        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
+            <div className="xl:col-span-4 w-full h-full">
+              <div className="overflow-x-auto h-full flex flex-col">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="bg-[#EAEAEA] border-b border-gray-100">
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Booking ID / Session
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Type
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Teacher
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Student
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Date & Time
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Amount
+                      </th>
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap text-center">
+                        Status
+                      </th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {isLoading ? (
+                      renderSkeletons()
+                    ) : bookingsList.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className="px-6 py-16 text-center text-gray-500 font-sans"
+                        >
+                          <div className="flex flex-col items-center justify-center space-y-2">
+                            <AlertCircle className="w-8 h-8 text-gray-300" />
+                            <span className="font-medium text-gray-600">
+                              No bookings found
+                            </span>
+                            <span className="text-xs text-gray-400 max-w-xs">
+                              There are no bookings matching the selected search
+                              criteria or filters.
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      bookingsList.map((booking) => (
+                        <tr
+                          key={booking.bookingId}
+                          className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
+                        >
+                          {/* Booking ID & Name */}
+                          <td className="px-6 py-4 font-sans">
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-900 text-[15px] leading-tight">
+                                {booking.bookingCode}
+                              </span>
+                              <span
+                                className="text-[11px] text-gray-400 font-mono mt-1 select-all"
+                                title="Click to copy full ID"
+                              >
+                                ID: {booking.bookingId.substring(0, 8)}...
+                              </span>
+                            </div>
+                          </td>
+
+                          {/* Booking Type */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getTypeBadgeStyles(booking.type)}`}
+                            >
+                              {booking.typeLabel}
+                            </span>
+                          </td>
+
+                          {/* Teacher details */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                                {booking.teacher.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-gray-900 text-[14px] leading-tight">
+                                  {booking.teacher.name}
+                                </span>
+                                <span className="text-xs text-gray-500 mt-0.5">
+                                  {booking.teacher.email}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Student details */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-[#052318]/10 text-[#052318] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                                {booking.student.name.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-gray-900 text-[14px] leading-tight">
+                                  {booking.student.name}
+                                </span>
+                                <span className="text-xs text-gray-500 mt-0.5">
+                                  {booking.student.email}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Date & Time */}
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex flex-col font-sans">
+                              <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
+                                <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                                <span>{booking.dateTime.dateLabel}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-1">
+                                {booking.dateTime.timeLabel ? (
+                                  <>
+                                    <Clock className="w-3 h-3 text-gray-300" />
+                                    <span>
+                                      {booking.dateTime.timeLabel}
+                                      {booking.dateTime.timeZone &&
+                                        ` ${booking.dateTime.timeZone}`}
+                                      {booking.dateTime.durationMinutes &&
+                                        ` (${booking.dateTime.durationMinutes} min)`}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <span>No time specified</span>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* Amount Paid */}
+                          <td className="px-6 py-4 whitespace-nowrap font-sans">
+                            <span className="font-semibold text-gray-900 text-[14px]">
+                              {booking.amountLabel}
+                            </span>
+                          </td>
+
+                          {/* Status Badge */}
+                          <td className="px-6 py-4 text-center whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans border ${getStatusBadgeStyles(booking.status)}`}
+                            >
+                              {booking.statusLabel}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -451,11 +509,20 @@ const BookingManagementTable: React.FC = () => {
             {/* Number Buttons */}
             {Array.from({ length: totalPages }).map((_, idx) => {
               const pageNum = idx + 1;
-              
+
               // Only display around the current page if pages count is large
-              if (totalPages > 6 && Math.abs(currentPage - pageNum) > 2 && pageNum !== 1 && pageNum !== totalPages) {
+              if (
+                totalPages > 6 &&
+                Math.abs(currentPage - pageNum) > 2 &&
+                pageNum !== 1 &&
+                pageNum !== totalPages
+              ) {
                 if (pageNum === 2 || pageNum === totalPages - 1) {
-                  return <span key={pageNum} className="px-1 text-gray-400">...</span>;
+                  return (
+                    <span key={pageNum} className="px-1 text-gray-400">
+                      ...
+                    </span>
+                  );
                 }
                 return null;
               }
