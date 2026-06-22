@@ -8,8 +8,9 @@ import { authApi } from "./authApi";
 import { AppRootState } from "@/redux/store";
 
 interface DecodedToken {
-  id: string;
-  name: string;
+  id?: string;
+  userId?: string;
+  name?: string;
   email: string;
   role: string;
   exp: number;
@@ -48,8 +49,8 @@ const decodeToken = (token: string): User | null => {
     const rawRole = (decoded.role || "").toString();
 
     return {
-      id: decoded.id,
-      name: decoded.name,
+      id: decoded.id || decoded.userId || "",
+      name: decoded.name || "",
       email: decoded.email,
       role: normalizeRole(rawRole),
     };

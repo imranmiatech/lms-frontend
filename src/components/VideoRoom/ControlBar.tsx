@@ -1,4 +1,4 @@
-import { Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff } from "lucide-react";
+import { Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ControlBarProps {
@@ -9,6 +9,8 @@ interface ControlBarProps {
   toggleMic: () => void;
   toggleCamera: () => void;
   toggleScreenShare: () => void;
+  isChatOpen?: boolean;
+  toggleChat?: () => void;
   onLeave: () => void;
 }
 
@@ -20,6 +22,8 @@ export default function ControlBar({
   toggleMic,
   toggleCamera,
   toggleScreenShare,
+  isChatOpen,
+  toggleChat,
   onLeave,
 }: ControlBarProps) {
   return (
@@ -62,6 +66,21 @@ export default function ControlBar({
           }`}
         >
           <MonitorUp size={20} />
+        </Button>
+      )}
+
+      {/* Chat Toggle */}
+      {toggleChat && (
+        <Button
+          variant="outline"
+          onClick={toggleChat}
+          className={`w-12 h-12 rounded-full flex items-center justify-center transition-all relative ${
+            isChatOpen
+              ? "bg-green-600 border-green-700 text-white hover:bg-green-700 shadow-lg shadow-green-500/20"
+              : "bg-gray-800 border-gray-700 text-white hover:bg-gray-700"
+          }`}
+        >
+          <MessageSquare size={20} />
         </Button>
       )}
 
