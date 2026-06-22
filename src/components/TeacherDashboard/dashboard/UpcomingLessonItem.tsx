@@ -2,7 +2,6 @@
 
 import type { UpcomingLesson } from "@/redux/features/TeacherDashApi/Dashboard/dashboardTypes";
 
-// Status styling config
 const STATUS_STYLES: Record<
   string,
   { dot: string; text: string; label: string }
@@ -15,7 +14,7 @@ const STATUS_STYLES: Record<
   ongoing: {
     dot: "bg-green-400",
     text: "text-green-500",
-    label: "Ongoing",
+    label: "Live",
   },
   completed: {
     dot: "bg-gray-400",
@@ -36,6 +35,7 @@ interface UpcomingLessonItemProps {
 function formatDatetime(date: string, time: string): string {
   try {
     const d = new Date(date);
+    if (isNaN(d.getTime())) return `${date} at ${time}`;
     const dateStr = d.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
@@ -50,7 +50,7 @@ function formatDatetime(date: string, time: string): string {
 export default function UpcomingLessonItem({
   lesson,
 }: UpcomingLessonItemProps) {
-  const { title, date, time, status } = lesson;
+  const { title, courseTitle, date, time, status } = lesson;
   const datetime = formatDatetime(date, time);
   const style = STATUS_STYLES[status] ?? STATUS_STYLES.upcoming;
 
@@ -64,10 +64,13 @@ export default function UpcomingLessonItem({
         cursor-default
       "
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start gap-2.5 min-w-0 flex-1">
         <div className="min-w-0">
           <p className="text-[13px] sm:text-[14px] font-medium text-gray-900 truncate">
             {title}
+          </p>
+          <p className="text-[10px] sm:text-[11px] text-orange-400 font-medium truncate mt-0.5">
+            {courseTitle}
           </p>
           <p className="text-[11px] sm:text-[12px] text-gray-400 mt-0.5 truncate">
             {datetime}
@@ -75,12 +78,13 @@ export default function UpcomingLessonItem({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0 ml-2">
+      <div className="flex items-center gap-1.5 shrink-0 ml-3">
         <div className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
         <span
           className={`text-[11px] sm:text-[12px] font-medium whitespace-nowrap ${style.text}`}
         >
-          {style.label}
+          
+          {status}
         </span>
       </div>
     </div>

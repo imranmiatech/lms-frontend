@@ -8,12 +8,14 @@ import {
 } from "../../../../redux/hooks/redux-hook";
 import { updateBasicInfo } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import StepNavButtons from "./StepNavButtons";
+import { useCoursePath } from "./useCoursePath";
 import type { RootState } from "@/redux/store";
 
 const BasicInfoForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
+  const { basePath } = useCoursePath();
 
   // No cast needed — state.courseForm is already typed correctly via
   // RootState, so TypeScript stays in sync if the slice shape changes.
@@ -92,7 +94,7 @@ const BasicInfoForm: React.FC = () => {
         image: thumbnailBase64,
       }),
     );
-    navigate("/teacher/create-course/lessons" + search);
+    navigate(`${basePath}/lessons` + search);
   };
 
   return (

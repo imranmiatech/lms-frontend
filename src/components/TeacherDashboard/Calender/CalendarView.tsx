@@ -11,18 +11,33 @@ import { useGetTutorCalendarQuery } from "../../../redux/features/TeacherDashApi
 import type {
   CalendarEvent,
   DayOfWeek,
+  TutorCalendarEventStatus,
 } from "../../../redux/features/TeacherDashApi/Calendar/calendarTypes";
 
 const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 const TIMEZONE =
   Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
 
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
+function formatTime(time: string): string {
+  const [hour, minute] = time.split(":").map(Number);
+  const period = hour >= 12 ? "PM" : "AM";
+  const normalizedHour = hour % 12 || 12;
+  return `${normalizedHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+function getEventDate(ev: CalendarEvent) {
+  const [hour, minute] = ev.startTime.split(":").map(Number);
+  return new Date(
+    `${ev.date}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`,
+  );
+}
+
+function getEventBadgeColor(status: TutorCalendarEventStatus) {
+  if (status === "completed")
+    return "bg-emerald-100 text-emerald-700 border-emerald-300";
+  if (status === "upcoming")
+    return "bg-orange-100 text-orange-700 border-orange-300";
+  return "bg-slate-100 text-slate-700 border-slate-300";
 }
 
 const JS_DAY_TO_API: DayOfWeek[] = [
@@ -64,13 +79,15 @@ export default function CalendarView() {
   const eventsByDay = useMemo<Record<number, CalendarEvent[]>>(() => {
     const map: Record<number, CalendarEvent[]> = {};
     for (const ev of data?.data.events ?? []) {
-      const d = new Date(ev.startTime).getDate();
+      const d = getEventDate(ev).getDate();
       map[d] = [...(map[d] ?? []), ev];
     }
     return map;
   }, [data]);
 
-  const selectedDayEvents: CalendarEvent[] = eventsByDay[selectedDay] ?? [];
+  const selectedDayEvents: CalendarEvent[] = (
+    eventsByDay[selectedDay] ?? []
+  ).sort((a, b) => getEventDate(a).getTime() - getEventDate(b).getTime());
 
   const selectedDayAvailability = useMemo(() => {
     const dow =
@@ -205,12 +222,12 @@ export default function CalendarView() {
                             <div
                               key={ev.id}
                               className={`text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-md truncate font-medium ${
-                                ev.type === "private"
+                                ev.type === "GROUP_CLASS"
                                   ? "text-orange-600 bg-orange-100/50"
                                   : "text-purple-600 bg-purple-100/50"
                               }`}
                             >
-                              {ev.title}
+                              {ev.courseTitle || ev.title}
                             </div>
                           ))}
                         </div>
@@ -237,38 +254,41 @@ export default function CalendarView() {
                     <div
                       key={ev.id}
                       className={`rounded-xl p-4 border-l-4 ${
-                        ev.type === "private"
-                          ? "bg-purple-50/50 border-purple-400"
-                          : "bg-orange-50/50 border-orange-400"
+                        ev.type === "GROUP_CLASS"
+                          ? "bg-orange-50/50 border-orange-400"
+                          : "bg-purple-50/50 border-purple-400"
                       }`}
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex justify-between items-start gap-3">
                         <span
                           className={`text-[10px] font-medium uppercase tracking-wider ${
-                            ev.type === "private"
-                              ? "text-purple-500"
-                              : "text-orange-500"
+                            ev.type === "GROUP_CLASS"
+                              ? "text-orange-500"
+                              : "text-purple-500"
                           }`}
                         >
-                          {ev.type}
+                          {ev.type.replace(/_/g, " ")}
                         </span>
                         <span className="flex items-center gap-1.5 text-[11px] text-gray-500 font-light">
                           <Clock size={12} /> {formatTime(ev.startTime)}
                         </span>
                       </div>
                       <div className="text-[14px] font-medium text-gray-900 mt-1.5">
-                        {ev.title}
+                        {ev.courseTitle || ev.title}
                       </div>
-                      <button
-                        type="button"
-                        className="mt-3 cursor-pointer text-[12px] font-light text-gray-400 hover:text-orange-600 transition-colors flex items-center gap-1 group/btn"
+                      <div className="text-[12px] text-gray-500 mt-1.5">
+                        {formatTime(ev.startTime)} - {formatTime(ev.endTime)}
+                      </div>
+                      <div className="text-[12px] text-gray-500 mt-2">
+                        {ev.timezone || data?.data.timezone || "Local timezone"}
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-1 mt-3 text-[11px] font-semibold rounded-full border ${getEventBadgeColor(
+                          ev.status,
+                        )}`}
                       >
-                        View details
-                        <ArrowRight
-                          size={12}
-                          className="transition-transform group-hover/btn:translate-x-1"
-                        />
-                      </button>
+                        {ev.status.replace(/_/g, " ")}
+                      </span>
                     </div>
                   ))
                 ) : (

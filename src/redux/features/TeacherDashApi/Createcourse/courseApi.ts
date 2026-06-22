@@ -44,6 +44,16 @@ export const courseApi = baseApi.injectEndpoints({
             providesTags: ["Course"],
         }),
 
+        getTutorCourseById: builder.query<CourseResponse, string>({
+            query: (courseId) => ({
+                url: `/course/${courseId}`,
+                method: "GET",
+            }),
+            providesTags: (_result, _error, courseId) => [
+                { type: "Course", id: courseId },
+            ],
+        }),
+
         getTutorGroupClasses: builder.query<TutorGroupClassesResponse, { search?: string; status?: string }>({
             query: (filters) => ({
                 url: "/classes/tutor/group-classes",
@@ -102,6 +112,7 @@ export const {
     useCreateCourseMutation,
     useGetUpcomingCoursesQuery,
     useGetTutorCoursesQuery,
+    useGetTutorCourseByIdQuery,
     useGetTutorGroupClassesQuery,
     useUpdateCourseMutation,
     useUpdateCurriculumItemMutation,

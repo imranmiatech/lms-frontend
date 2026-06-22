@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import CourseHeader from "../../components/TeacherDashboard/groupClasses/CourseHeader";
@@ -11,15 +11,17 @@ import StudentsTab from "../../components/TeacherDashboard/groupClasses/tabs/Stu
 import LessonsTab from "../../components/TeacherDashboard/groupClasses/tabs/LessonsTab";
 import ResourcesTab from "../../components/TeacherDashboard/groupClasses/tabs/ResourcesTab";
 
-
-
 export default function ManageCoursePage() {
   const navigate = useNavigate();
   const { courseId } = useParams<{ courseId: string }>();
-  const [activeTab, setActiveTab] = useState<TabType>("Students");
+  const [searchParams] = useSearchParams();
+
+  const [activeTab, setActiveTab] = useState<TabType>(
+    (searchParams.get("tab") as TabType) ?? "Students",
+  );
 
   return (
-    <div className=" bg-[#F9FAFB] min-h-full">
+    <div className="bg-[#F9FAFB] min-h-full">
       <button
         onClick={() => navigate(-1)}
         className="flex cursor-pointer items-center gap-1.5 text-[14px] text-blue-400 hover:text-blue-600 mb-6 transition-colors"

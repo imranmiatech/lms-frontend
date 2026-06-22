@@ -9,17 +9,22 @@ export type DayOfWeek =
     | "SATURDAY"
     | "SUNDAY";
 
-export type EventType = "private" | "group";
+export type TutorCalendarEventType = "GROUP_CLASS" | "PRIVATE_SESSION" | string;
+export type TutorCalendarEventStatus = "upcoming" | "completed" | "cancelled" | string;
 
 // ─── Calendar Event (from GET /calendar/tutor) ───────────────────────────────
 
 export interface CalendarEvent {
     id: string;
+    type: TutorCalendarEventType;
     title: string;
-    type: EventType;
-    startTime: string; // ISO datetime string
-    endTime: string;   // ISO datetime string
+    courseTitle: string;
+    courseId: string;
     date: string;      // "YYYY-MM-DD"
+    startTime: string; // "HH:mm"
+    endTime: string;   // "HH:mm"
+    timezone: string | null;
+    status: TutorCalendarEventStatus;
 }
 
 // ─── Availability (from GET /calendar/tutor & PATCH /calendar/availability) ──
@@ -41,7 +46,7 @@ export interface TutorCalendarData {
     month: string;       // "YYYY-MM"
     year: number;
     monthNumber: number;
-    timezone: string;
+    timezone: string | null;
     events: CalendarEvent[];
     availability: AvailabilitySlot[];
 }
@@ -54,7 +59,7 @@ export interface TutorCalendarResponse {
 export interface TutorCalendarQueryParams {
     month: number;
     year: number;
-    timezone: string;
+    timezone?: string;
 }
 
 // ─── PATCH /calendar/availability ────────────────────────────────────────────

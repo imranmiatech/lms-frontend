@@ -2,16 +2,20 @@ import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Eye,
-  Pencil,
+  MessageSquare,
   Trash2,
   CheckCircle,
   Search,
   ChevronDown,
   Loader2,
+  X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import StatusBadge from "../privateLesson/StatusBadge";
 import { useGetPrivateLessonsQuery } from "../../../redux/features/TeacherDashApi/Lesson/lessonApi";
+import { useCreateConversationMutation } from "../../../redux/features/chat/chatApi";
+import { setActiveConversationId } from "../../../redux/features/chat/chatSlice";
+import { useAppDispatch } from "../../../redux/hooks/redux-hook";
 import type {
   PrivateLesson,
   GetPrivateLessonsParams,
@@ -88,7 +92,13 @@ export default function PrivateLessonsTable() {
 
   // ── Modal state ──
   const [joinedLessons] = useState<Set<string | number>>(new Set());
+  const [selectedLessonStudent, setSelectedLessonStudent] = useState<
+    PrivateLesson["student"] | null
+  >(null);
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [createConversation, { isLoading: isCreatingChat }] =
+    useCreateConversationMutation();
 
   // ── Debounce ──
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -125,6 +135,16 @@ export default function PrivateLessonsTable() {
 
   const handleJoinClick = (lesson: PrivateLesson) => {
     navigate(`/teacher/private-lessons/${lesson.paymentId}/preview`);
+  };
+
+  const handleChatClick = async (studentId: string) => {
+    try {
+      const conversation = await createConversation(studentId).unwrap();
+      dispatch(setActiveConversationId(conversation.id));
+      navigate("/teacher/message");
+    } catch (err) {
+      console.error("Failed to open chat:", err);
+    }
   };
 
   return (
@@ -331,16 +351,25 @@ export default function PrivateLessonsTable() {
                     <td className="px-4 py-3 sm:py-4">
                       <div className="flex items-center gap-1.5 sm:gap-2">
                         <button
-                          title="View"
+                          title="View student details"
+                          onClick={() =>
+                            setSelectedLessonStudent(lesson.student)
+                          }
                           className="cursor-pointer text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-lg hover:bg-gray-100"
                         >
                           <Eye size={16} strokeWidth={1.75} />
                         </button>
                         <button
-                          title="Edit"
-                          className="cursor-pointer text-blue-400 hover:text-blue-600 transition-colors p-1 rounded-lg hover:bg-blue-50"
+                          title="Message student"
+                          onClick={() => handleChatClick(lesson.student.id)}
+                          disabled={isCreatingChat}
+                          className="cursor-pointer text-blue-400 hover:text-blue-600 transition-colors p-1 rounded-lg hover:bg-blue-50 disabled:opacity-50"
                         >
-                          <Pencil size={15} strokeWidth={1.75} />
+                          {isCreatingChat ? (
+                            <Loader2 size={15} className="animate-spin" />
+                          ) : (
+                            <MessageSquare size={15} strokeWidth={1.75} />
+                          )}
                         </button>
                         <button
                           title="Delete"
@@ -399,6 +428,135 @@ export default function PrivateLessonsTable() {
           </div>
         </div>
       )}
+
+      <LessonStudentDrawer
+        student={selectedLessonStudent}
+        onClose={() => setSelectedLessonStudent(null)}
+        onChat={handleChatClick}
+        isCreatingChat={isCreatingChat}
+      />
     </div>
+  );
+}
+
+interface LessonStudentDrawerProps {
+  student: PrivateLesson["student"] | null;
+  onClose: () => void;
+  onChat: (studentId: string) => void;
+  isCreatingChat: boolean;
+}
+
+function LessonStudentDrawer({
+  student,
+  onClose,
+  onChat,
+  isCreatingChat,
+}: LessonStudentDrawerProps) {
+  if (!student) return null;
+
+  return (
+    <AnimatePresence>
+      <>
+        <motion.div
+          key="backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-90 bg-black/40 backdrop-blur-sm"
+          onClick={onClose}
+        />
+        <motion.div
+          key="drawer"
+          initial={{ x: "100%" }}
+          animate={{ x: 0 }}
+          exit={{ x: "100%" }}
+          transition={{ type: "spring", stiffness: 320, damping: 32 }}
+          className="fixed right-0 top-0 h-full w-full max-w-[400px] z-100 bg-white shadow-2xl flex flex-col overflow-hidden"
+        >
+          <div className="h-1.5 w-full bg-linear-to-r from-[#0E3128] via-[#1a5c4a] to-orange-400" />
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <div>
+              <p className="text-[13px] font-semibold uppercase tracking-wide text-gray-500">
+                Student Details
+              </p>
+              <p className="text-[12px] text-gray-400 mt-1">
+                Private lesson contact info
+              </p>
+            </div>
+            <button
+              onClick={onClose}
+              className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-6 py-6">
+            <div className="flex flex-col items-center gap-4 text-center">
+              {student.image ? (
+                <img
+                  src={student.image}
+                  alt={student.name}
+                  className="w-24 h-24 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-[#0E3128] flex items-center justify-center text-white text-2xl font-bold">
+                  {student.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")
+                    .slice(0, 2)}
+                </div>
+              )}
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {student.name}
+                </h2>
+                <p className="text-sm text-gray-500">{student.email}</p>
+              </div>
+            </div>
+
+            <div className="mt-8 space-y-4">
+              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-2">
+                  Lesson type
+                </p>
+                <p className="text-sm font-semibold text-gray-900">
+                  Private Lesson
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-2">
+                  Contact
+                </p>
+                <p className="text-sm text-gray-900">{student.email}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-6 py-5 border-t border-gray-100 bg-gray-50">
+            <button
+              onClick={() => onChat(student.id)}
+              disabled={isCreatingChat}
+              className="w-full flex items-center justify-center gap-2 py-3.5 bg-[#0E3128] text-white rounded-2xl font-bold text-[14px] hover:bg-[#14402f] active:scale-[0.98] transition-all disabled:opacity-60"
+            >
+              {isCreatingChat ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Opening chat…
+                </>
+              ) : (
+                <>
+                  <MessageSquare size={16} />
+                  Message student
+                </>
+              )}
+            </button>
+          </div>
+        </motion.div>
+      </>
+    </AnimatePresence>
   );
 }

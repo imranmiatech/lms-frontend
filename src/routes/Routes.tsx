@@ -35,6 +35,7 @@ import EarningPage from "../pages/teacher/EarningPage";
 
 import TeacherDashboardPage from "../pages/teacher/TeacherDashboardPage";
 import CreateCourseLayout from "../components/TeacherDashboard/dashboard/createCourse/CreateCourseLayout";
+import EditCourseLayout from "../components/TeacherDashboard/dashboard/editCourse/EditCourseLayout";
 import BasicInfoPage from "../pages/teacher/CreateCourse/BasicInfoPage";
 import LessonsPage from "../pages/teacher/CreateCourse/LessonsPage";
 import SchedulePage from "../pages/teacher/CreateCourse/SchedulePage";
@@ -242,6 +243,22 @@ const router = createBrowserRouter([
             element: (
               <Navigate to="/teacher/create-course/basic-info" replace />
             ),
+          },
+          { path: "basic-info", element: <BasicInfoPage /> },
+          { path: "lessons", element: <LessonsPage /> },
+          { path: "schedule", element: <SchedulePage /> },
+          { path: "pricing-capacity", element: <PricingCapacityPage /> },
+          { path: "publish", element: <PublishPage /> },
+        ],
+      },
+
+      {
+        path: "edit-course/:courseId",
+        element: <EditCourseLayout />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="basic-info" replace />,
           },
           { path: "basic-info", element: <BasicInfoPage /> },
           { path: "lessons", element: <LessonsPage /> },

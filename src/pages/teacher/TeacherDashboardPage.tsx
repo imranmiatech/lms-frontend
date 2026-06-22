@@ -1,4 +1,5 @@
 // TeacherDashboardPage.tsx
+
 import { useNavigate } from "react-router-dom";
 import { Plus, BookOpen, DollarSign, Users, Calendar } from "lucide-react";
 import StatsCard from "../../components/TeacherDashboard/dashboard/StatsCard";
@@ -7,15 +8,69 @@ import WeeklyLessonsChart from "../../components/TeacherDashboard/dashboard/Week
 import RevenueChart from "../../components/TeacherDashboard/dashboard/RevenueChart";
 import RecentActivityItem from "../../components/TeacherDashboard/dashboard/RecentActivityItem";
 
-import { useGetTutorHomeQuery } from "@/redux/features/TeacherDashApi/Dashboard/dashboardApi";
+import {
+  useGetTutorCardsQuery,
+  useGetTutorUpcomingLessonsQuery,
+  useGetTutorWeeklyLessonsQuery,
+  useGetTutorRevenueOverviewQuery,
+  useGetTutorRecentActivityQuery,
+  useGetTutorWelcomeQuery,
+} from "@/redux/features/TeacherDashApi/Dashboard/dashboardApi";
+
+// ── Skeleton loaders ──────────────────────────────────────────────────────────
+
+function SkeletonCard() {
+  return (
+    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 animate-pulse">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-9 h-9 rounded-xl bg-gray-200" />
+        <div className="h-3 w-24 bg-gray-200 rounded" />
+      </div>
+      <div className="h-8 w-16 bg-gray-200 rounded" />
+      <div className="h-3 w-28 bg-gray-200 rounded mt-2" />
+    </div>
+  );
+}
+
+function SkeletonBlock({ height = 200 }: { height?: number }) {
+  return (
+    <div className="bg-gray-100 rounded-xl animate-pulse" style={{ height }} />
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function TeacherDashboardPage() {
   const navigate = useNavigate();
 
-  const { data, isLoading, isError } = useGetTutorHomeQuery();
+  // Individual API calls — each section loads independently
+  const { data: welcome, isLoading: welcomeLoading } =
+    useGetTutorWelcomeQuery();
 
-  // ── Cards ──────────────────────────────────────────────────────────────
-  const cards = data?.cards;
+  const {
+    data: cards,
+    isLoading: cardsLoading,
+    isError: cardsError,
+  } = useGetTutorCardsQuery();
+
+  const { data: upcomingLessonsData, isLoading: upcomingLoading } =
+    useGetTutorUpcomingLessonsQuery();
+
+  const { data: weeklyLessonsData, isLoading: weeklyLoading } =
+    useGetTutorWeeklyLessonsQuery();
+
+  const { data: revenueOverview, isLoading: revenueLoading } =
+    useGetTutorRevenueOverviewQuery();
+
+  const { data: recentActivityData, isLoading: activityLoading } =
+    useGetTutorRecentActivityQuery();
+
+  // Safe fallbacks
+  const upcomingLessons = (upcomingLessonsData ?? []).slice(0, 3);
+  const weeklyLessons = weeklyLessonsData ?? [];
+  const recentActivity = recentActivityData ?? [];
+
+  // ── Stats cards from cards API ────────────────────────────────────────────
   const statsCards = cards
     ? [
         {
@@ -65,48 +120,36 @@ export default function TeacherDashboardPage() {
       ]
     : [];
 
-  const upcomingLessons = (data?.upcomingLessons ?? []).slice(0, 3);
-  const weeklyLessons = data?.weeklyLessons ?? [];
-  const revenueOverview = data?.revenueOverview;
-  const recentActivity = data?.recentActivity ?? [];
-  const welcome = data?.welcome;
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex items-center justify-center min-h-screen text-red-500 text-sm">
-        Failed to load dashboard data. Please try again.
-      </div>
-    );
-  }
+  // ── Revenue total ─────────────────────────────────────────────────────────
+  const revenueTotal = (revenueOverview?.data ?? []).reduce(
+    (sum, d) => sum + d.amount,
+    0,
+  );
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F9FAFB]">
       <main className="flex-1 space-y-4 sm:space-y-5 lg:space-y-6">
-        {/* Welcome Banner */}
+        {/* ── Welcome Banner ──────────────────────────────────────────────── */}
         <div
-          className="bg-[#EDEEF0] rounded-2xl px-4 py-4 sm:px-5 sm:py-4 md:px-6 md:py-5 group transition-shadow duration-300 hover:shadow-md"
+          className="bg-[#EDEEF0] rounded-2xl px-4 py-4 sm:px-5 sm:py-4 md:px-6 md:py-5 transition-shadow duration-300 hover:shadow-md"
           style={{ animation: "floatBanner 4s ease-in-out infinite" }}
         >
           {/* Desktop */}
           <div className="hidden lg:flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-[72px] md:h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
-                <img
-                  src={welcome?.image ?? "/p1.jpg"}
-                  alt={welcome?.name ?? "Tutor"}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = "/p1.jpg";
-                  }}
-                />
+                {welcomeLoading ? (
+                  <div className="w-full h-full bg-gray-200 animate-pulse" />
+                ) : (
+                  <img
+                    src={welcome?.image ?? "/p1.jpg"}
+                    alt={welcome?.name ?? "Tutor"}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/p1.jpg";
+                    }}
+                  />
+                )}
               </div>
               <div className="min-w-0">
                 <h2
@@ -119,7 +162,8 @@ export default function TeacherDashboardPage() {
                     backgroundClip: "text",
                   }}
                 >
-                  Welcome back, {welcome?.name ?? "Tutor"}!
+                  Welcome back,{" "}
+                  {welcomeLoading ? "..." : (welcome?.name ?? "Tutor")}!
                 </h2>
                 <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-0.5">
                   Ready to continue your learning journey?
@@ -140,14 +184,18 @@ export default function TeacherDashboardPage() {
           <div className="block lg:hidden">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-orange-100 shrink-0">
-                <img
-                  src={welcome?.image ?? "/p1.jpg"}
-                  alt={welcome?.name ?? "Tutor"}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = "/p1.jpg";
-                  }}
-                />
+                {welcomeLoading ? (
+                  <div className="w-full h-full bg-gray-200 animate-pulse" />
+                ) : (
+                  <img
+                    src={welcome?.image ?? "/p1.jpg"}
+                    alt={welcome?.name ?? "Tutor"}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/p1.jpg";
+                    }}
+                  />
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <h2
@@ -160,7 +208,8 @@ export default function TeacherDashboardPage() {
                     backgroundClip: "text",
                   }}
                 >
-                  Welcome back, {welcome?.name ?? "Tutor"}!
+                  Welcome back,{" "}
+                  {welcomeLoading ? "..." : (welcome?.name ?? "Tutor")}!
                 </h2>
                 <p className="text-[12px] sm:text-[13px] text-gray-500 mt-0.5">
                   Ready to continue your learning journey?
@@ -180,15 +229,22 @@ export default function TeacherDashboardPage() {
           </div>
         </div>
 
-        {/* Stats Cards */}
+        {/* ── Stats Cards ─────────────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {statsCards.map((stat) => (
-            <StatsCard key={stat.id} {...stat} />
-          ))}
+          {cardsLoading ? (
+            Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
+          ) : cardsError ? (
+            <div className="col-span-4 text-center text-sm text-red-400 py-4">
+              Failed to load stats. Please refresh.
+            </div>
+          ) : (
+            statsCards.map((stat) => <StatsCard key={stat.id} {...stat} />)
+          )}
         </div>
 
-        {/* Upcoming Lessons + Weekly Chart */}
+        {/* ── Upcoming Lessons + Weekly Chart ─────────────────────────────── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
+          {/* Upcoming Lessons */}
           <div className="w-full lg:w-[50%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-center justify-between mb-4 sm:mb-5">
               <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
@@ -199,28 +255,36 @@ export default function TeacherDashboardPage() {
               </button>
             </div>
             <div className="space-y-2.5 sm:space-y-3">
-              {upcomingLessons.length > 0 ? (
+              {upcomingLoading ? (
+                <SkeletonBlock height={160} />
+              ) : upcomingLessons.length > 0 ? (
                 upcomingLessons.map((lesson) => (
                   <UpcomingLessonItem key={lesson.id} lesson={lesson} />
                 ))
               ) : (
-                <p className="text-sm text-gray-400 italic">
+                <p className="text-sm text-gray-400 italic py-4 text-center">
                   No upcoming lessons.
                 </p>
               )}
             </div>
           </div>
 
+          {/* Weekly Lessons Chart */}
           <div className="w-full lg:w-[50%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900 mb-4 sm:mb-5">
               Weekly Lessons
             </h3>
-            <WeeklyLessonsChart data={weeklyLessons} />
+            {weeklyLoading ? (
+              <SkeletonBlock height={160} />
+            ) : (
+              <WeeklyLessonsChart data={weeklyLessons} />
+            )}
           </div>
         </div>
 
-        {/* Revenue + Recent Activity */}
+        {/* ── Revenue Overview + Recent Activity ──────────────────────────── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
+          {/* Revenue Chart */}
           <div className="w-full lg:w-[60%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-start justify-between mb-1">
               <div>
@@ -231,30 +295,36 @@ export default function TeacherDashboardPage() {
                   {revenueOverview?.period ?? "Monthly earnings"}
                 </p>
               </div>
-              <span className="text-[15px] sm:text-[17px] md:text-[18px] font-bold text-gray-900">
-                $
-                {(revenueOverview?.data ?? [])
-                  .reduce((s, d) => s + d.amount, 0)
-                  .toLocaleString()}
-              </span>
+              {!revenueLoading && (
+                <span className="text-[15px] sm:text-[17px] md:text-[18px] font-bold text-gray-900">
+                  ${revenueTotal.toLocaleString()}
+                </span>
+              )}
             </div>
-            <RevenueChart
-              data={revenueOverview?.data ?? []}
-              period={revenueOverview?.period}
-            />
+            {revenueLoading ? (
+              <SkeletonBlock height={200} />
+            ) : (
+              <RevenueChart
+                data={revenueOverview?.data ?? []}
+                period={revenueOverview?.period}
+              />
+            )}
           </div>
 
+          {/* Recent Activity */}
           <div className="w-full lg:w-[40%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900 mb-4 sm:mb-5">
               Recent Activity
             </h3>
             <div className="space-y-2.5 sm:space-y-3">
-              {recentActivity.length > 0 ? (
+              {activityLoading ? (
+                <SkeletonBlock height={120} />
+              ) : recentActivity.length > 0 ? (
                 recentActivity.map((activity) => (
                   <RecentActivityItem key={activity.id} activity={activity} />
                 ))
               ) : (
-                <p className="text-sm text-gray-400 italic">
+                <p className="text-sm text-gray-400 italic py-4 text-center">
                   No recent activity.
                 </p>
               )}
