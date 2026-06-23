@@ -29,15 +29,23 @@ const EditCourseLayout: React.FC = () => {
       const course = courseData.data;
 
       // Convert curriculum items if they exist
-      const curriculumItems: CurriculumItem[] = (course.curriculums || []).map(
-        (item: any) => ({
-          id: item.id || "",
-          courseId: course.id || courseId || "",
-          title: item.title || "",
-          date: item.date || "",
-          time: item.time || "",
-        }),
-      );
+      const curriculumItems: CurriculumItem[] = (
+        course.curriculumItems?.length
+          ? course.curriculumItems
+          : (course.curriculums || []).map((title: string, index: number) => ({
+              id: `temp-${index}`,
+              courseId: course.id,
+              title,
+              date: "",
+              time: "",
+            }))
+      ).map((item: CurriculumItem) => ({
+        id: item.id || `temp-${item.title}`,
+        courseId: item.courseId || course.id,
+        title: item.title || "",
+        date: item.date || "",
+        time: item.time || "",
+      }));
 
       // Populate form with existing course data
       dispatch(

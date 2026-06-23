@@ -75,6 +75,14 @@ export const courseApi = baseApi.injectEndpoints({
             invalidatesTags: ["Course"],
         }),
 
+        publishCourse: builder.mutation<CourseResponse, string>({
+            query: (id) => ({
+                url: `/course/${id}/publish`,
+                method: "POST",
+            }),
+            invalidatesTags: ["Course"],
+        }),
+
         // PATCH /course/{id}/curriculum-items/{curriculumItemId}
         // Updates a single lesson's title/date/time once the course (and
         // its curriculum items) already exist on the backend.
@@ -115,6 +123,7 @@ export const {
     useGetTutorCourseByIdQuery,
     useGetTutorGroupClassesQuery,
     useUpdateCourseMutation,
+    usePublishCourseMutation,
     useUpdateCurriculumItemMutation,
     useDeleteCourseMutation,
     useEnrollInCourseMutation,

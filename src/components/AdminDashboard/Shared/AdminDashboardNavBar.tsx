@@ -1,7 +1,9 @@
-import { Bell, Menu } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Bell, Menu, Settings, LogOut } from "lucide-react";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDispatch } from "react-redux";
+import { logOut } from "@/redux/features/auth/authSlice";
 import {
   Sheet,
   SheetContent,
@@ -9,6 +11,15 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import AdminSidebar, { SidebarLink } from "./AdminSidebar";
+import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
+import { 
+  useGetNotificationsQuery, 
+  useGetUnreadCountQuery, 
+  useMarkAllAsReadMutation, 
+  useMarkAsReadMutation 
+} from "@/redux/features/admin/adminNotification/adminNotificationApi";
+import { formatDistanceToNow } from "date-fns";
+import toast from "react-hot-toast";
 
 export interface HeaderProps {
   title?: string;
@@ -55,44 +66,6 @@ function useBreadcrumb(links: SidebarLink[]): string {
   return `${parentLabel} / ${childLabel}`;
 }
 
-const notifications = [
-  {
-    id: 1,
-    title: "New Enrollment",
-    message: "A new student joined your course.",
-    time: "2m ago",
-  },
-  {
-    id: 2,
-    title: "Payment Received",
-    message: "You received $50.00 from a student.",
-    time: "1h ago",
-  },
-  {
-    id: 3,
-    title: "System Update",
-    message: "Scheduled maintenance at 12 AM.",
-    time: "5h ago",
-  },
-  {
-    id: 4,
-    title: "New Message",
-    message: "You have a new message from Rahim.",
-    time: "8h ago",
-  },
-  {
-    id: 5,
-    title: "Course Completed",
-    message: "Sara completed 'React Basics'.",
-    time: "1d ago",
-  },
-  {
-    id: 6,
-    title: "Review Posted",
-    message: "A student left a 5-star review.",
-    time: "2d ago",
-  },
-];
 
 const AdminDashboardNavBar = ({
   title,
@@ -100,15 +73,61 @@ const AdminDashboardNavBar = ({
   links,
   themeClass = "theme-student",
 }: HeaderProps) => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+
+  const { data: myProfile } = useGetMyProfileQuery();
+
+  const userName = myProfile?.user?.fullName || user.name;
+  const userRole = myProfile?.user?.role || user.role;
+  const userImage = myProfile?.avatarUrl || user.image;
+
+  const dynamicUser = {
+    name: userName,
+    role: userRole,
+    image: userImage || undefined,
+  };
+
+  const { data: notificationsData, error: notificationsError } = useGetNotificationsQuery({ page: 1, limit: 5 });
+  const { data: unreadCountData, error: unreadCountError } = useGetUnreadCountQuery();
+  const [markAllAsRead] = useMarkAllAsReadMutation();
+  const [markAsRead] = useMarkAsReadMutation();
+
+  const unreadCount = unreadCountData?.data?.unreadCount || 0;
+  const notificationsList = notificationsData?.data || [];
+
+  useEffect(() => {
+    if (notificationsError) {
+      console.error("Notifications API Error:", notificationsError);
+    }
+    if (unreadCountError) {
+      console.error("Unread Count API Error:", unreadCountError);
+    }
+    console.log("Notifications API Response:", notificationsData);
+    console.log("Unread Count API Response:", unreadCountData);
+  }, [notificationsData, notificationsError, unreadCountData, unreadCountError]);
+  
+
   const [open, setOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
+  const [profileDropdownPos, setProfileDropdownPos] = useState({ top: 0, right: 0 });
 
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const profileBtnRef = useRef<HTMLButtonElement>(null);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
+
+  const handleLogout = () => {
+    dispatch(logOut());
+    setShowProfileDropdown(false);
+    navigate("/");
+  };
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -119,6 +138,15 @@ const AdminDashboardNavBar = ({
         !bellBtnRef.current.contains(event.target as Node)
       ) {
         setShowNotifications(false);
+      }
+
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node) &&
+        profileBtnRef.current &&
+        !profileBtnRef.current.contains(event.target as Node)
+      ) {
+        setShowProfileDropdown(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -138,7 +166,7 @@ const AdminDashboardNavBar = ({
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <AdminSidebar
               links={links}
-              user={user}
+              user={dynamicUser}
               className="flex border-r-0"
               onLinkClick={() => setOpen(false)}
             />
@@ -167,7 +195,9 @@ const AdminDashboardNavBar = ({
           className="relative text-gray-500 hover:text-orange-400 transition-colors cursor-pointer p-1"
         >
           <Bell size={22} strokeWidth={2} />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+          )}
         </button>
 
         {/* --- Animated & Responsive Notifications Dropdown --- */}
@@ -192,28 +222,66 @@ const AdminDashboardNavBar = ({
                 <span className="font-bold text-[15px] text-gray-800 italic">
                   Notifications
                 </span>
-                <button className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline">
-                  Mark all read
-                </button>
+                {notificationsList.some(n => !n.isRead) && (
+                  <button 
+                    onClick={async () => {
+                      try {
+                        await markAllAsRead().unwrap();
+                        toast.success("All notifications marked as read");
+                      } catch (err: any) {
+                        toast.error(err?.data?.message || "Failed to mark notifications as read");
+                      }
+                    }}
+                    className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                )}
               </div>
 
               <div className="max-h-[380px] overflow-y-auto custom-scrollbar">
-                {notifications.length > 0 ? (
-                  notifications.map((n) => (
+                {notificationsList.length > 0 ? (
+                  notificationsList.map((n) => (
                     <div
                       key={n.id}
-                      className="px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group"
+                      onClick={async () => {
+                        if (!n.isRead) {
+                          try {
+                            await markAsRead(n.id).unwrap();
+                          } catch (err) {
+                            console.error("Failed to mark as read", err);
+                          }
+                        }
+                        setShowNotifications(false);
+                        if (n.targetUrl) {
+                          navigate(n.targetUrl);
+                        }
+                      }}
+                      className={`px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group relative ${
+                        !n.isRead ? "bg-emerald-50/10" : ""
+                      }`}
                     >
-                      <div className="flex justify-between items-start mb-1">
-                        <p className="text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors">
+                      {!n.isRead && (
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      )}
+                      <div className="flex justify-between items-start mb-1 pl-1">
+                        <p className={`text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors ${
+                          !n.isRead ? "font-extrabold" : ""
+                        }`}>
                           {n.title}
                         </p>
-                        <p className="text-[10px] text-gray-400 font-medium">
-                          {n.time}
+                        <p className="text-[10px] text-gray-400 font-medium whitespace-nowrap ml-2">
+                          {(() => {
+                            try {
+                              return formatDistanceToNow(new Date(n.createdAt), { addSuffix: true });
+                            } catch {
+                              return "";
+                            }
+                          })()}
                         </p>
                       </div>
-                      <p className="text-[12px] text-gray-500 leading-relaxed">
-                        {n.message}
+                      <p className="text-[12px] text-gray-500 leading-relaxed pl-1">
+                        {n.body}
                       </p>
                     </div>
                   ))
@@ -225,36 +293,96 @@ const AdminDashboardNavBar = ({
               </div>
 
               <div className="p-3 border-t border-gray-50 text-center">
-                <button className="text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1">
+                <Link
+                  to="/admin-dashboard/all-notifications"
+                  onClick={() => setShowNotifications(false)}
+                  className="block text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1"
+                >
                   View all activity
-                </button>
+                </Link>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Profile Info */}
-        <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
+        {/* --- Animated Profile Dropdown --- */}
+        <AnimatePresence>
+          {showProfileDropdown && (
+            <motion.div
+              ref={profileDropdownRef}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              style={{
+                position: "fixed",
+                top: profileDropdownPos.top,
+                right:
+                  window.innerWidth < 640 ? "16px" : `${profileDropdownPos.right}px`,
+                zIndex: 9999,
+              }}
+              className="w-[calc(100vw-32px)] sm:w-60 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden p-2 space-y-1"
+            >
+              <div className="px-3 py-2 border-b border-gray-50 mb-1">
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Signed in as</p>
+                <p className="text-sm font-bold text-gray-800 truncate mt-0.5">{dynamicUser.name}</p>
+                <p className="text-xs text-gray-500 capitalize">{dynamicUser.role}</p>
+              </div>
+
+              <Link
+                to="/admin-dashboard/settings"
+                onClick={() => setShowProfileDropdown(false)}
+                className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-[#EFF1F5] hover:text-[#0E3128] transition-all cursor-pointer group"
+              >
+                <Settings size={18} className="text-gray-400 group-hover:text-[#0E3128] transition-colors" />
+                <span>Settings</span>
+              </Link>
+
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all cursor-pointer group text-left"
+              >
+                <LogOut size={18} className="text-red-400 group-hover:text-red-600 transition-colors" />
+                <span>Sign Out</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Profile Info Button Trigger */}
+        <button
+          ref={profileBtnRef}
+          onClick={() => {
+            if (!showProfileDropdown && profileBtnRef.current) {
+              const rect = profileBtnRef.current.getBoundingClientRect();
+              setProfileDropdownPos({
+                top: rect.bottom + 12,
+                right: window.innerWidth - rect.right,
+              });
+            }
+            setShowProfileDropdown((prev) => !prev);
+          }}
+          className="flex items-center gap-3 pl-6 border-l border-gray-200 cursor-pointer hover:opacity-80 transition-opacity focus:outline-none text-left"
+        >
           <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
-            {user.image ? (
+            {dynamicUser.image ? (
               <img
-                src={user.image}
-                alt={user.name}
+                src={dynamicUser.image}
+                alt={dynamicUser.name}
                 className="w-full h-full object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg font-bold">
-                {user.name.charAt(0)}
+                {dynamicUser.name?.charAt(0) || "?"}
               </div>
             )}
           </div>
           <div className="hidden sm:flex flex-col">
-            <span className="text-sm font-bold text-gray-900">{user.name}</span>
+            <span className="text-sm font-bold text-gray-900">{dynamicUser.name}</span>
             <span className="text-[11px] text-gray-500 font-medium">
-              {user.role}
+              {dynamicUser.role}
             </span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );

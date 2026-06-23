@@ -12,11 +12,13 @@ import {
   ArrowRight,
   PartyPopper,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import {
   useAppDispatch,
   useAppSelector,
 } from "../../../../redux/hooks/redux-hook";
 import { resetCourseForm } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
+import { usePublishCourseMutation } from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
 import type { RootState } from "@/redux/store";
 
 // Define the complete shape of the course form state
@@ -36,6 +38,7 @@ interface CourseFormState {
   minStudent?: number;
   maxStudent?: number;
   enrollmentDeadline?: string;
+  courseId?: string | null;
 }
 
 // Define the shape of detail row items
@@ -54,6 +57,8 @@ const PublishPreview: React.FC = () => {
   const courseForm = useAppSelector(
     (state: RootState) => state.courseForm as CourseFormState,
   );
+  const [publishCourse, { isLoading: isPublishing }] =
+    usePublishCourseMutation();
   const [isPublished, setIsPublished] = useState(false);
 
   // Format ISO date to readable
@@ -125,8 +130,20 @@ const PublishPreview: React.FC = () => {
     },
   ];
 
-  const handlePublish = (): void => {
-    setIsPublished(true);
+  const handlePublish = async (): Promise<void> => {
+    if (!courseForm.courseId) {
+      toast.error("Save the course before publishing.");
+      return;
+    }
+
+    try {
+      await publishCourse(courseForm.courseId).unwrap();
+      toast.success("Course published successfully!");
+      setIsPublished(true);
+    } catch (error: unknown) {
+      console.error(error);
+      toast.error("Failed to publish course. Please try again.");
+    }
   };
 
   const handleGoToDashboard = (): void => {
@@ -219,10 +236,11 @@ const PublishPreview: React.FC = () => {
         </button>
         <button
           onClick={handlePublish}
-          className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 whitespace-nowrap"
+          disabled={isPublishing}
+          className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
-          Publish courses{" "}
+          {isPublishing ? "Publishing..." : "Publish courses"}
           <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
         </button>
       </div>

@@ -1,15 +1,15 @@
 import { FaArrowUp } from "react-icons/fa";
 import {
-  DollarSign,
   Users,
-  GraduationCap,
-  BookOpen,
-  Clock,
   Calendar,
   Wallet,
-  Layers,
-  HelpCircle,
 } from "lucide-react";
+import { FaSackDollar } from "react-icons/fa6";
+import { FaUserGraduate } from "react-icons/fa6";
+import { GiGraduateCap } from "react-icons/gi";
+import { LiaUserClockSolid } from "react-icons/lia";
+
+// FaSackDollar;
 
 export interface StatusItem {
   title: string;
@@ -92,7 +92,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
 
     if (normalizedTitle.includes("revenue")) {
       return {
-        Icon: DollarSign,
+        Icon: FaSackDollar,
         containerClass: "bg-[#ECFDF5] border border-[#D1FADF]",
         iconColor: "#079455",
         amountColor: "text-[#101828]",
@@ -100,7 +100,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
     }
     if (amount === "Successful" || normalizedTitle.includes("audit")) {
       return {
-        Icon: DollarSign,
+        Icon: FaSackDollar,
         containerClass: "bg-[#ECFDF5] border border-[#D1FADF]",
         iconColor: "#079455",
         amountColor: "text-[#079455]", // success green
@@ -119,7 +119,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
       normalizedTitle.includes("critical")
     ) {
       return {
-        Icon: Clock,
+        Icon: LiaUserClockSolid,
         containerClass: "bg-[#FEF2F2] border border-[#FEE2E2]",
         iconColor: "#D92D20",
         amountColor: "text-[#101828]",
@@ -127,15 +127,15 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
     }
     if (normalizedTitle.includes("student")) {
       return {
-        Icon: GraduationCap,
+        Icon: FaUserGraduate,
         containerClass: "bg-[#FFF1F2] border border-[#FFE4E6]",
-        iconColor: "#E11D48",
+        iconColor: "#d95da3",
         amountColor: "text-[#101828]",
       };
     }
     if (normalizedTitle.includes("teacher")) {
       return {
-        Icon: BookOpen,
+        Icon: GiGraduateCap,
         containerClass: "bg-[#F0FDFA] border border-[#CCFBF1]",
         iconColor: "#0D9488",
         amountColor: "text-[#101828]",
@@ -163,7 +163,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
     }
     if (normalizedTitle.includes("group")) {
       return {
-        Icon: Layers,
+        Icon: GiGraduateCap,
         containerClass: "bg-[#EFF8FF] border border-[#D1E9FF]",
         iconColor: "#1570EF",
         amountColor: "text-[#101828]",
@@ -172,7 +172,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
 
     // Fallback
     return {
-      Icon: HelpCircle,
+      Icon: GiGraduateCap,
       containerClass: "bg-[#F8F9FA] border border-[#E4E7EC]",
       iconColor: "#475467",
       amountColor: "text-[#101828]",
