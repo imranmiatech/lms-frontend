@@ -4,6 +4,7 @@ import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
 import { useDispatch } from "react-redux";
 import { logOut } from "@/redux/features/auth/authSlice";
+import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 
 export interface SidebarLink {
   label: string;
@@ -35,6 +36,18 @@ const AdminSidebar = ({
   const navigate = useNavigate();
 
   const dispatch = useDispatch();
+
+    const { data: myProfile } = useGetMyProfileQuery();
+
+    const userName = myProfile?.user?.fullName || user.name;
+    const userRole = myProfile?.user?.role || user.role;
+    const userImage = myProfile?.avatarUrl || user.image;
+
+    const dynamicUser = {
+      name: userName,
+      role: userRole,
+      image: userImage || undefined,
+    };
 
   const handleLogout = () => {
     dispatch(logOut());
@@ -145,15 +158,15 @@ const AdminSidebar = ({
         >
           {/* Avatar */}
           <div className="w-[30px] h-[30px] md:w-[34px] md:h-[34px] lg:w-[36px] lg:h-[36px] rounded-full overflow-hidden bg-gray-200 shrink-0">
-            {user.image ? (
+            {dynamicUser.image ? (
               <img
-                src={user.image}
-                alt={user.name}
+                src={dynamicUser.image}
+                alt={dynamicUser.name}
                 className="w-full h-full object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500 text-base font-medium">
-                {user.name.charAt(0)}
+                {dynamicUser.name.charAt(0)}
               </div>
             )}
           </div>
@@ -169,10 +182,10 @@ const AdminSidebar = ({
           >
             <div className="flex flex-col flex-1 min-w-0">
               <span className="text-[11px] md:text-[12px] lg:text-[13px] font-semibold text-gray-900 leading-tight truncate">
-                {user.name}
+                {dynamicUser.name}
               </span>
               <span className="text-[10px] md:text-[11px] text-gray-500 capitalize leading-tight mt-0.5">
-                {user.role}
+                {dynamicUser.role}
               </span>
             </div>
 

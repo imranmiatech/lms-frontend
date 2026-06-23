@@ -2,16 +2,16 @@ import React, { useState } from "react";
 import AdminPersonalInformation from "./AdminPersonalInformation";
 import SecuritySettings from "./SecuritySettings";
 import BillingInformation from "./BillingInformation";
-import PlatformSettings from "./PlatformSettings";
-import PrivacyPolicy from "./PrivacyPolicy";
+// import PlatformSettings from "./PlatformSettings";
+// import PrivacyPolicy from "./PrivacyPolicy";
 import NotificationSettings from "./NotificationSettings";
 
 type TabType =
   | "profile"
   | "security"
   | "billing"
-  | "platform"
-  | "privacy"
+  // | "platform"
+  // | "privacy"
   | "notification";
 
 const SettingsTab: React.FC = () => {
@@ -21,8 +21,8 @@ const SettingsTab: React.FC = () => {
     { id: "profile", label: "Profile Info" },
     { id: "security", label: "Security" },
     { id: "billing", label: "Billing" },
-    { id: "platform", label: "Platform" },
-    { id: "privacy", label: "Privacy" },
+    // { id: "platform", label: "Platform" },
+    // { id: "privacy", label: "Privacy" },
     { id: "notification", label: "Notification" },
   ];
 
@@ -34,10 +34,10 @@ const SettingsTab: React.FC = () => {
         return <SecuritySettings />;
       case "billing":
         return <BillingInformation />;
-      case "platform":
-        return <PlatformSettings />;
-      case "privacy":
-        return <PrivacyPolicy />;
+      // case "platform":
+      //   return <PlatformSettings />;
+      // case "privacy":
+      //   return <PrivacyPolicy />;
       case "notification":
         return <NotificationSettings />;
       default:
@@ -49,7 +49,7 @@ const SettingsTab: React.FC = () => {
     <div className="space-y-6">
       {/* Tabs Navigation */}
       <div className="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
 
