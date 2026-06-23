@@ -1,12 +1,131 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import brandLogo from "@/assets/brand_logo.png";
 import StepOneBasicInfo from "./components/StepOneBasicInfo";
 import StepTwoProfileInfo from "./components/StepTwoProfileInfo";
 import ApplicationSubmitted from "./components/ApplicationSubmitted";
 import AccountApproved from "./components/AccountApproved";
+import { useAppSelector } from "@/redux/hooks/redux-hook";
+import { useCreateProfileMutation } from "@/redux/features/auth/authApi";
+import { toast } from "sonner";
 
 const TeacherProfileSetup = () => {
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
+  const user = useAppSelector((state) => state.auth.user);
+  const [createProfile, { isLoading: isSubmitting }] = useCreateProfileMutation();
+
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    teachingCategory: "Programming",
+    yearOfExperience: 3,
+    bio: "Senior Software Engineer & Programming Instructor",
+    pricePerHour: 49,
+    country: "United States",
+    city: "New York",
+    languages: ["English"],
+    aboutMe: "",
+    teachingSkills: [
+      "JavaScript & ES6+",
+      "Node.js & Express",
+      "Database Design (SQL & NoSQL)",
+    ],
+    photoUrl: "",
+    introVideoFile: null as File | null,
+    education: [
+      {
+        school: "National University of USA",
+        country: "USA",
+        city: "Los Angeles",
+        degree: "Bachelor of Philosophy",
+        passingYear: "2022",
+      },
+      {
+        school: "National University of USA",
+        country: "USA",
+        city: "Los Angeles",
+        degree: "Masters of Philosophy",
+        passingYear: "2024",
+      },
+    ] as {
+      school: string;
+      country: string;
+      city: string;
+      degree: string;
+      passingYear: string;
+    }[],
+    availabilityDays: ["Saturday", "Friday"],
+    startTime: "12:00 pm",
+    endTime: "2:00 pm",
+  });
+
+  // Pre-populate name and email if user object is available
+  useEffect(() => {
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: prev.fullName || user.fullName || user.name || "",
+        email: prev.email || user.email || "",
+      }));
+    }
+  }, [user]);
+
+  const handleFinalSubmit = async () => {
+    if (!user?.id) {
+      toast.error("User session not found. Please log in first.");
+      return;
+    }
+
+    const reverseDayMap: Record<string, string> = {
+      Monday: "MONDAY",
+      Tuesday: "TUESDAY",
+      Wednesday: "WEDNESDAY",
+      Thursday: "THURSDAY",
+      Friday: "FRIDAY",
+      Saturday: "SATURDAY",
+      Sunday: "SUNDAY",
+    };
+
+    const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
+
+    const payload = {
+      userId: user.id,
+      fullName: formData.fullName,
+      country: formData.country,
+      city: formData.city,
+      avatarUrl: formData.photoUrl || undefined,
+      bio: formData.bio,
+      yearOfExperience: Number(formData.yearOfExperience) || 0,
+      pricePerHour: Number(formData.pricePerHour) || 0,
+      languageExpertise: formData.languages.join(", "),
+      aboutMe: formData.aboutMe,
+      teachingCategory: formData.teachingCategory,
+      teachingSkills: formData.teachingSkills,
+      sessionDuration: 60, // default 60 minutes
+      videoUrl: undefined,
+      education: formData.education.map((edu) => ({
+        institution: edu.school,
+        country: edu.country,
+        city: edu.city,
+        degree: edu.degree,
+        passingYear: Number(edu.passingYear) || 2020,
+      })),
+      availability: formData.availabilityDays.map((day) => ({
+        dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
+        startTime: formData.startTime || "12:00 pm",
+        endTime: formData.endTime || "2:00 pm",
+        timezone: localTimezone,
+      })),
+    };
+
+    try {
+      const res = await createProfile(payload).unwrap();
+      toast.success(res?.message || "Profile created successfully!");
+      setCurrentStep(3);
+    } catch (err: any) {
+      toast.error(err?.data?.message || err?.error || "Failed to create profile. Please try again.");
+      console.error("Profile creation error:", err);
+    }
+  };
 
   if (currentStep === 3) {
     return (
@@ -63,9 +182,19 @@ const TeacherProfileSetup = () => {
 
         <div className="bg-white rounded-[16px] p-6 sm:p-10 shadow-[0px_2px_4px_rgba(0,0,0,0.02)] border border-[#F3F4F6]">
           {currentStep === 1 ? (
-            <StepOneBasicInfo onNext={() => setCurrentStep(2)} />
+            <StepOneBasicInfo
+              formData={formData}
+              setFormData={setFormData}
+              onNext={() => setCurrentStep(2)}
+            />
           ) : (
-            <StepTwoProfileInfo onNext={() => setCurrentStep(3)} onPrev={() => setCurrentStep(1)} />
+            <StepTwoProfileInfo
+              formData={formData}
+              setFormData={setFormData}
+              isSubmitting={isSubmitting}
+              onSubmit={handleFinalSubmit}
+              onPrev={() => setCurrentStep(1)}
+            />
           )}
         </div>
       </div>

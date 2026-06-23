@@ -41,6 +41,46 @@ export type RegisterRequest = {
   password: string;
 };
 
+export interface ProfileEducationInput {
+  institution: string;
+  country: string;
+  city: string;
+  degree: string;
+  passingYear: number;
+}
+
+export interface ProfileAvailabilityInput {
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  timezone: string;
+}
+
+export interface CreateProfileRequest {
+  userId: string;
+  fullName: string;
+  country: string;
+  city: string;
+  avatarUrl?: string;
+  bio: string;
+  yearOfExperience: number;
+  pricePerHour: number;
+  languageExpertise: string;
+  aboutMe: string;
+  teachingCategory: string;
+  teachingSkills: string[];
+  sessionDuration: number;
+  videoUrl?: string;
+  education: ProfileEducationInput[];
+  availability: ProfileAvailabilityInput[];
+}
+
+export interface CreateProfileResponse {
+  success: boolean;
+  message: string;
+  data: unknown;
+}
+
 export type LoginRequest = {
   email: string;
   password: string;

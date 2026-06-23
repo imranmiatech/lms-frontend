@@ -2,33 +2,32 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowRight, ChevronDown, CheckCircle2, X } from "lucide-react";
 
 interface StepOneBasicInfoProps {
+  formData: any;
+  setFormData: React.Dispatch<React.SetStateAction<any>>;
   onNext: () => void;
 }
 
-const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
-  const [languages, setLanguages] = useState<string[]>(["English"]);
+const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoProps) => {
   const [selectedLanguage, setSelectedLanguage] = useState("");
-
-  const [skills, setSkills] = useState<string[]>([
-    "JavaScript & ES6+",
-    "Node.js & Express",
-    "Database Design (SQL & NoSQL)",
-  ]);
   const [skillInput, setSkillInput] = useState("");
 
   const editorRef = useRef<HTMLDivElement>(null);
   const ABOUT_PLACEHOLDER = `Hi! I'm David, a full-stack developer with over 10 years of experience in the tech industry. I've worked at companies like Google and Microsoft, and I'm passionate about teaching others to code. I specialize in JavaScript, React, Node.js, and Python. My teaching style is hands-on and project-based - we'll build real applications together while learning fundamental concepts. Whether you're a complete beginner or looking to level up your skills, I'll create a personalized learning plan tailored to your goals and pace.`;
 
   useEffect(() => {
-    if (editorRef.current && !editorRef.current.innerHTML.trim()) {
-      editorRef.current.innerHTML = `
-        <p style="color:#6B7280;font-size:14.5px;line-height:1.7;">${ABOUT_PLACEHOLDER}</p>
-        <ul style="list-style:disc;padding-left:1.25rem;margin-top:1rem;color:#6B7280;font-size:14.5px;line-height:1.7;">
-          <li>Project-based learning with real-world applications</li>
-          <li>Step-by-step explanations with visual diagrams</li>
-          <li>Code reviews and best practices feedback</li>
-        </ul>
-      `;
+    if (editorRef.current) {
+      if (formData.aboutMe) {
+        editorRef.current.innerHTML = formData.aboutMe;
+      } else {
+        editorRef.current.innerHTML = `
+          <p style="color:#6B7280;font-size:14.5px;line-height:1.7;">${ABOUT_PLACEHOLDER}</p>
+          <ul style="list-style:disc;padding-left:1.25rem;margin-top:1rem;color:#6B7280;font-size:14.5px;line-height:1.7;">
+            <li>Project-based learning with real-world applications</li>
+            <li>Step-by-step explanations with visual diagrams</li>
+            <li>Code reviews and best practices feedback</li>
+          </ul>
+        `;
+      }
     }
   }, []);
 
@@ -44,26 +43,47 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
 
   const addLanguage = () => {
     if (!selectedLanguage || selectedLanguage === "Select language") return;
-    if (!languages.includes(selectedLanguage)) {
-      setLanguages([...languages, selectedLanguage]);
+    if (!formData.languages.includes(selectedLanguage)) {
+      setFormData((prev: any) => ({
+        ...prev,
+        languages: [...prev.languages, selectedLanguage],
+      }));
     }
     setSelectedLanguage("Select language");
   };
 
   const removeLanguage = (langToRemove: string) => {
-    setLanguages(languages.filter((l) => l !== langToRemove));
+    setFormData((prev: any) => ({
+      ...prev,
+      languages: prev.languages.filter((l: string) => l !== langToRemove),
+    }));
   };
 
   const addSkill = () => {
     if (!skillInput.trim()) return;
-    if (!skills.includes(skillInput.trim())) {
-      setSkills([...skills, skillInput.trim()]);
+    if (!formData.teachingSkills.includes(skillInput.trim())) {
+      setFormData((prev: any) => ({
+        ...prev,
+        teachingSkills: [...prev.teachingSkills, skillInput.trim()],
+      }));
     }
     setSkillInput("");
   };
 
   const removeSkill = (skillToRemove: string) => {
-    setSkills(skills.filter((s) => s !== skillToRemove));
+    setFormData((prev: any) => ({
+      ...prev,
+      teachingSkills: prev.teachingSkills.filter((s: string) => s !== skillToRemove),
+    }));
+  };
+
+  const handleNextClick = () => {
+    const editorHtml = editorRef.current?.innerHTML || "";
+    setFormData((prev: any) => ({
+      ...prev,
+      aboutMe: editorHtml,
+    }));
+    onNext();
   };
 
   return (
@@ -81,7 +101,11 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
             </label>
             <input
               type="text"
-              defaultValue="Istiak Turjo"
+              value={formData.fullName}
+              onChange={(e) =>
+                setFormData((prev: any) => ({ ...prev, fullName: e.target.value }))
+              }
+              placeholder="Istiak Turjo"
               className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
             />
           </div>
@@ -91,7 +115,11 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
             </label>
             <input
               type="email"
-              defaultValue="email@gmail.com"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData((prev: any) => ({ ...prev, email: e.target.value }))
+              }
+              placeholder="email@gmail.com"
               className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
             />
           </div>
@@ -105,7 +133,14 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
             </label>
             <input
               type="text"
-              defaultValue="Programming"
+              value={formData.teachingCategory}
+              onChange={(e) =>
+                setFormData((prev: any) => ({
+                  ...prev,
+                  teachingCategory: e.target.value,
+                }))
+              }
+              placeholder="Programming"
               className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
             />
           </div>
@@ -114,10 +149,21 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
               Years of experience
             </label>
             <div className="relative">
-              <select className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px] cursor-pointer">
-                <option>8</option>
-                <option>5</option>
-                <option>3</option>
+              <select
+                value={formData.yearOfExperience}
+                onChange={(e) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    yearOfExperience: Number(e.target.value),
+                  }))
+                }
+                className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px] cursor-pointer"
+              >
+                <option value={8}>8</option>
+                <option value={5}>5</option>
+                <option value={3}>3</option>
+                <option value={2}>2</option>
+                <option value={1}>1</option>
               </select>
               <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5 pointer-events-none" />
             </div>
@@ -135,7 +181,11 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
             </label>
             <input
               type="text"
-              defaultValue="Senior Software Engineer & Programming Instructor"
+              value={formData.bio}
+              onChange={(e) =>
+                setFormData((prev: any) => ({ ...prev, bio: e.target.value }))
+              }
+              placeholder="Senior Software Engineer"
               className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
             />
           </div>
@@ -149,7 +199,13 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
               </div>
               <input
                 type="number"
-                defaultValue={49}
+                value={formData.pricePerHour}
+                onChange={(e) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    pricePerHour: Number(e.target.value),
+                  }))
+                }
                 className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] pl-8 pr-12 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px] appearance-none"
               />
               <div className="absolute right-4 flex flex-col pointer-events-none">
@@ -184,9 +240,17 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
               Country
             </label>
             <div className="relative">
-              <select className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px] cursor-pointer">
-                <option>United States</option>
-                <option>United Kingdom</option>
+              <select
+                value={formData.country}
+                onChange={(e) =>
+                  setFormData((prev: any) => ({ ...prev, country: e.target.value }))
+                }
+                className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px] cursor-pointer"
+              >
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Canada">Canada</option>
+                <option value="Bangladesh">Bangladesh</option>
               </select>
               <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5 pointer-events-none" />
             </div>
@@ -197,7 +261,11 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
             </label>
             <input
               type="text"
-              defaultValue="New York"
+              value={formData.city}
+              onChange={(e) =>
+                setFormData((prev: any) => ({ ...prev, city: e.target.value }))
+              }
+              placeholder="New York"
               className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
             />
           </div>
@@ -210,7 +278,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
           </label>
           <div className="border border-[#E5E7EB] rounded-[12px] p-5">
             <div className="flex flex-wrap gap-2 mb-4">
-              {languages.map((lang, index) => (
+              {formData.languages.map((lang: string, index: number) => (
                 <div
                   key={index}
                   className="flex items-center gap-2 bg-[#F3F4F6] px-3 py-1.5 rounded-[6px] text-[13.5px] text-[#374151]"
@@ -233,6 +301,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
                   className="w-full bg-white border border-[#E5E7EB] text-[#6B7280] rounded-[8px] px-4 py-2.5 appearance-none focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14px] cursor-pointer"
                 >
                   <option value="">Select language</option>
+                  <option value="English">English</option>
                   <option value="Spanish">Spanish</option>
                   <option value="French">French</option>
                   <option value="German">German</option>
@@ -364,7 +433,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
           </label>
           <div className="border border-[#E5E7EB] rounded-[12px] p-5">
             <div className="flex flex-wrap gap-3 mb-5">
-              {skills.map((skill, index) => (
+              {formData.teachingSkills.map((skill: string, index: number) => (
                 <div
                   key={index}
                   className="flex items-center gap-2 bg-[#E9F0EC] px-3 py-2 rounded-[6px] text-[13.5px] text-[#111111]"
@@ -407,7 +476,7 @@ const StepOneBasicInfo = ({ onNext }: StepOneBasicInfoProps) => {
         {/* Next Button */}
         <div className="flex justify-end pt-4">
           <button
-            onClick={onNext}
+            onClick={handleNextClick}
             className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[15px] transition-colors flex items-center gap-2 cursor-pointer"
           >
             Next <ArrowRight size={18} />

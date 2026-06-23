@@ -4,6 +4,8 @@ import {
   LoginResponse,
   RegisterRequest,
   RegisterResponse,
+  CreateProfileRequest,
+  CreateProfileResponse,
 } from "@/redux/types/auth.type";
 
 export interface UserProfile {
@@ -121,6 +123,14 @@ export const authApi = baseApi.injectEndpoints({
         };
       },
     }),
+    createProfile: builder.mutation<CreateProfileResponse, CreateProfileRequest>({
+      query: (profileData) => ({
+        url: "/profile/create",
+        method: "POST",
+        body: profileData,
+      }),
+      invalidatesTags: ["User"],
+    }),
     getMyProfile: builder.query<UserProfile, void>({
       query: () => ({
         url: "/profile/my",
@@ -146,10 +156,11 @@ export const authApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { 
-  useLoginMutation, 
-  useRegisterMutation, 
-  useGetMyProfileQuery, 
-  useUpdateMyProfileMutation,
-  useDeleteMyAccountMutation
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useCreateProfileMutation,
+  useGetMyProfileQuery,        // ← add this
+  useUpdateMyProfileMutation,  // ← add this
+  useDeleteMyAccountMutation,  // ← add this
 } = authApi;
