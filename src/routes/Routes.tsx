@@ -157,6 +157,10 @@ const router = createBrowserRouter([
     path: "/admin-dashboard",
     element: <AdminLayout />,
     children: [
+      {
+        index: true,
+        element: <Navigate to="dashboard" replace />,
+      },
       { path: "dashboard", element: <AdminDashboardPage /> },
       { path: "user", element: <UserManagementPage /> },
       { path: "group-class", element: <GroupClassPage /> },

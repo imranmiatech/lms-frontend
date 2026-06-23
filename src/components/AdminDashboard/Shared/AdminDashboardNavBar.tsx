@@ -1,7 +1,9 @@
-import { Bell, Menu } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Bell, Menu, Settings, LogOut } from "lucide-react";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDispatch } from "react-redux";
+import { logOut } from "@/redux/features/auth/authSlice";
 import {
   Sheet,
   SheetContent,
@@ -9,6 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import AdminSidebar, { SidebarLink } from "./AdminSidebar";
+import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
 
 export interface HeaderProps {
   title?: string;
@@ -100,15 +103,42 @@ const AdminDashboardNavBar = ({
   links,
   themeClass = "theme-student",
 }: HeaderProps) => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+
+  const { data: myProfile } = useGetMyProfileQuery();
+
+  const userName = myProfile?.user?.fullName || user.name;
+  const userRole = myProfile?.user?.role || user.role;
+  const userImage = myProfile?.avatarUrl || user.image;
+
+  const dynamicUser = {
+    name: userName,
+    role: userRole,
+    image: userImage || undefined,
+  };
+  
+
   const [open, setOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
+  const [profileDropdownPos, setProfileDropdownPos] = useState({ top: 0, right: 0 });
 
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const profileBtnRef = useRef<HTMLButtonElement>(null);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
 
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
+
+  const handleLogout = () => {
+    dispatch(logOut());
+    setShowProfileDropdown(false);
+    navigate("/");
+  };
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -119,6 +149,15 @@ const AdminDashboardNavBar = ({
         !bellBtnRef.current.contains(event.target as Node)
       ) {
         setShowNotifications(false);
+      }
+
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node) &&
+        profileBtnRef.current &&
+        !profileBtnRef.current.contains(event.target as Node)
+      ) {
+        setShowProfileDropdown(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -138,7 +177,7 @@ const AdminDashboardNavBar = ({
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
             <AdminSidebar
               links={links}
-              user={user}
+              user={dynamicUser}
               className="flex border-r-0"
               onLinkClick={() => setOpen(false)}
             />
@@ -233,28 +272,84 @@ const AdminDashboardNavBar = ({
           )}
         </AnimatePresence>
 
-        {/* Profile Info */}
-        <div className="flex items-center gap-3 pl-6 border-l border-gray-200">
+        {/* --- Animated Profile Dropdown --- */}
+        <AnimatePresence>
+          {showProfileDropdown && (
+            <motion.div
+              ref={profileDropdownRef}
+              initial={{ opacity: 0, y: 10, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              style={{
+                position: "fixed",
+                top: profileDropdownPos.top,
+                right:
+                  window.innerWidth < 640 ? "16px" : `${profileDropdownPos.right}px`,
+                zIndex: 9999,
+              }}
+              className="w-[calc(100vw-32px)] sm:w-60 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden p-2 space-y-1"
+            >
+              <div className="px-3 py-2 border-b border-gray-50 mb-1">
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Signed in as</p>
+                <p className="text-sm font-bold text-gray-800 truncate mt-0.5">{dynamicUser.name}</p>
+                <p className="text-xs text-gray-500 capitalize">{dynamicUser.role}</p>
+              </div>
+
+              <Link
+                to="/admin-dashboard/settings"
+                onClick={() => setShowProfileDropdown(false)}
+                className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-[#EFF1F5] hover:text-[#0E3128] transition-all cursor-pointer group"
+              >
+                <Settings size={18} className="text-gray-400 group-hover:text-[#0E3128] transition-colors" />
+                <span>Settings</span>
+              </Link>
+
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all cursor-pointer group text-left"
+              >
+                <LogOut size={18} className="text-red-400 group-hover:text-red-600 transition-colors" />
+                <span>Sign Out</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Profile Info Button Trigger */}
+        <button
+          ref={profileBtnRef}
+          onClick={() => {
+            if (!showProfileDropdown && profileBtnRef.current) {
+              const rect = profileBtnRef.current.getBoundingClientRect();
+              setProfileDropdownPos({
+                top: rect.bottom + 12,
+                right: window.innerWidth - rect.right,
+              });
+            }
+            setShowProfileDropdown((prev) => !prev);
+          }}
+          className="flex items-center gap-3 pl-6 border-l border-gray-200 cursor-pointer hover:opacity-80 transition-opacity focus:outline-none text-left"
+        >
           <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100 shrink-0 border border-gray-200">
-            {user.image ? (
+            {dynamicUser.image ? (
               <img
-                src={user.image}
-                alt={user.name}
+                src={dynamicUser.image}
+                alt={dynamicUser.name}
                 className="w-full h-full object-cover"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg font-bold">
-                {user.name.charAt(0)}
+                {dynamicUser.name?.charAt(0) || "?"}
               </div>
             )}
           </div>
           <div className="hidden sm:flex flex-col">
-            <span className="text-sm font-bold text-gray-900">{user.name}</span>
+            <span className="text-sm font-bold text-gray-900">{dynamicUser.name}</span>
             <span className="text-[11px] text-gray-500 font-medium">
-              {user.role}
+              {dynamicUser.role}
             </span>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );
