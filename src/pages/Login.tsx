@@ -46,7 +46,7 @@ const Login = () => {
                   } else if (userRole.includes("teacher") || userRole.includes("tutor")) {
                     navigate("/teacher");
                   } else {
-                    navigate("/");
+                    navigate("/admin-dashboard");
                   }
                 })
                 .catch((err) => {
