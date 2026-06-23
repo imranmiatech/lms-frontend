@@ -131,13 +131,13 @@ const NavBar: React.FC = () => {
               Dashboard
             </DropdownMenuItem>
 
-            <DropdownMenuItem
+            {/* <DropdownMenuItem
               onClick={() => navigate("/profile")}
               className="cursor-pointer hover:bg-gray-100 rounded-md px-2 py-2 transition-colors"
             >
               <FiUser className="mr-2 h-4 w-4" />
               Profile
-            </DropdownMenuItem>
+            </DropdownMenuItem> */}
 
             <DropdownMenuSeparator className="bg-gray-200" />
 
@@ -158,14 +158,14 @@ const NavBar: React.FC = () => {
         <Link to="/login">
           <Button
             variant="ghost"
-            className="h-11 rounded-xl px-6 text-sm font-semibold text-[#061A14] hover:bg-[#E6F4EF] hover:text-[#061A14]"
+            className="h-11 cursor-pointer rounded-xl px-6 text-sm font-semibold text-[#061A14] hover:bg-[#E6F4EF] hover:text-[#061A14]"
           >
             Log In
           </Button>
         </Link>
 
         <Link to="/signup">
-          <Button className="h-11 rounded-xl px-6 text-sm font-semibold text-white bg-[#061A14] shadow-[0_10px_25px_rgba(6,26,20,0.25)] hover:bg-[#0B2A21] hover:shadow-[0_14px_35px_rgba(6,26,20,0.35)]">
+          <Button className="h-11 cursor-pointer rounded-xl px-6 text-sm font-semibold text-white bg-[#061A14] shadow-[0_10px_25px_rgba(6,26,20,0.25)] hover:bg-[#0B2A21] hover:shadow-[0_14px_35px_rgba(6,26,20,0.35)]">
             Get Started
           </Button>
         </Link>
@@ -231,14 +231,14 @@ const NavBar: React.FC = () => {
         <Link to="/login">
           <Button
             variant="outline"
-            className="w-full h-12 rounded-xl border-[rgba(6,26,20,0.2)] text-[#061A14]"
+            className="w-full cursor-pointer h-12 rounded-xl border-[rgba(6,26,20,0.2)] text-[#061A14]"
           >
             Log In
           </Button>
         </Link>
 
         <Link to="/signup">
-          <Button className="w-full h-12 rounded-xl bg-[#061A14] text-white hover:bg-[#0B2A21]">
+          <Button className="w-full cursor-pointer h-12 rounded-xl bg-[#061A14] text-white hover:bg-[#0B2A21]">
             Get Started
           </Button>
         </Link>
