@@ -86,15 +86,14 @@ export default function VideoClassRoom({
 
       await localClient.subscribe(user, mediaType);
       
-      if (mediaType === "video") {
-        setRemoteUsers(Array.from(localClient.remoteUsers));
-      }
       if (mediaType === "audio") {
         user.audioTrack?.play();
       }
+
+      setRemoteUsers(Array.from(localClient.remoteUsers));
     };
 
-    const handleUserUnpublished = () => {
+    const handleUserJoinedOrUnpublished = () => {
       if (!localClient) return;
       setRemoteUsers(Array.from(localClient.remoteUsers));
     };
@@ -111,8 +110,9 @@ export default function VideoClassRoom({
         clientRef.current = localClient;
 
         localClient.on("user-published", handleUserPublished);
-        localClient.on("user-unpublished", handleUserUnpublished);
-        localClient.on("user-left", handleUserUnpublished);
+        localClient.on("user-joined", handleUserJoinedOrUnpublished);
+        localClient.on("user-unpublished", handleUserJoinedOrUnpublished);
+        localClient.on("user-left", handleUserJoinedOrUnpublished);
 
         await localClient.join(
           agoraCredentials.appId,
