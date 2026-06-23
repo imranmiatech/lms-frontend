@@ -66,6 +66,7 @@ import BookingPage from "@/pages/Admin/BookingPage";
 import PayoutsPages from "@/pages/Admin/PayoutsPages";
 import SupportPage from "@/pages/Admin/SupportPage";
 import AdminPaymentsPage from "@/pages/Admin/AdminPaymentsPage";
+import AllNotification from "@/components/AdminDashboard/Shared/AllNotification";
 
 const router = createBrowserRouter([
   {
@@ -170,6 +171,7 @@ const router = createBrowserRouter([
       { path: "payouts", element: <PayoutsPages /> },
       { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "all-notifications", element: <AllNotification /> },
     ],
   },
 

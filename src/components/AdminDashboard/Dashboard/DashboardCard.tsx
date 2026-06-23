@@ -1,14 +1,8 @@
 import { FaArrowUp } from "react-icons/fa";
 import {
-  // FaSackDollar,
   Users,
-  // FaUserGraduate,
-  // GiGraduateCap,
-  // LiaUserClockSolid,
   Calendar,
   Wallet,
-  Layers,
-  // GiGraduateCap,
 } from "lucide-react";
 import { FaSackDollar } from "react-icons/fa6";
 import { FaUserGraduate } from "react-icons/fa6";
