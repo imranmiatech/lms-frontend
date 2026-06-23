@@ -12,6 +12,14 @@ import {
 } from "@/components/ui/sheet";
 import AdminSidebar, { SidebarLink } from "./AdminSidebar";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
+import { 
+  useGetNotificationsQuery, 
+  useGetUnreadCountQuery, 
+  useMarkAllAsReadMutation, 
+  useMarkAsReadMutation 
+} from "@/redux/features/admin/adminNotification/adminNotificationApi";
+import { formatDistanceToNow } from "date-fns";
+import toast from "react-hot-toast";
 
 export interface HeaderProps {
   title?: string;
@@ -58,44 +66,6 @@ function useBreadcrumb(links: SidebarLink[]): string {
   return `${parentLabel} / ${childLabel}`;
 }
 
-const notifications = [
-  {
-    id: 1,
-    title: "New Enrollment",
-    message: "A new student joined your course.",
-    time: "2m ago",
-  },
-  {
-    id: 2,
-    title: "Payment Received",
-    message: "You received $50.00 from a student.",
-    time: "1h ago",
-  },
-  {
-    id: 3,
-    title: "System Update",
-    message: "Scheduled maintenance at 12 AM.",
-    time: "5h ago",
-  },
-  {
-    id: 4,
-    title: "New Message",
-    message: "You have a new message from Rahim.",
-    time: "8h ago",
-  },
-  {
-    id: 5,
-    title: "Course Completed",
-    message: "Sara completed 'React Basics'.",
-    time: "1d ago",
-  },
-  {
-    id: 6,
-    title: "Review Posted",
-    message: "A student left a 5-star review.",
-    time: "2d ago",
-  },
-];
 
 const AdminDashboardNavBar = ({
   title,
@@ -118,6 +88,25 @@ const AdminDashboardNavBar = ({
     role: userRole,
     image: userImage || undefined,
   };
+
+  const { data: notificationsData, error: notificationsError } = useGetNotificationsQuery({ page: 1, limit: 5 });
+  const { data: unreadCountData, error: unreadCountError } = useGetUnreadCountQuery();
+  const [markAllAsRead] = useMarkAllAsReadMutation();
+  const [markAsRead] = useMarkAsReadMutation();
+
+  const unreadCount = unreadCountData?.data?.unreadCount || 0;
+  const notificationsList = notificationsData?.data || [];
+
+  useEffect(() => {
+    if (notificationsError) {
+      console.error("Notifications API Error:", notificationsError);
+    }
+    if (unreadCountError) {
+      console.error("Unread Count API Error:", unreadCountError);
+    }
+    console.log("Notifications API Response:", notificationsData);
+    console.log("Unread Count API Response:", unreadCountData);
+  }, [notificationsData, notificationsError, unreadCountData, unreadCountError]);
   
 
   const [open, setOpen] = useState(false);
@@ -206,7 +195,9 @@ const AdminDashboardNavBar = ({
           className="relative text-gray-500 hover:text-orange-400 transition-colors cursor-pointer p-1"
         >
           <Bell size={22} strokeWidth={2} />
-          <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
+          {unreadCount > 0 && (
+            <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+          )}
         </button>
 
         {/* --- Animated & Responsive Notifications Dropdown --- */}
@@ -231,28 +222,66 @@ const AdminDashboardNavBar = ({
                 <span className="font-bold text-[15px] text-gray-800 italic">
                   Notifications
                 </span>
-                <button className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline">
-                  Mark all read
-                </button>
+                {notificationsList.some(n => !n.isRead) && (
+                  <button 
+                    onClick={async () => {
+                      try {
+                        await markAllAsRead().unwrap();
+                        toast.success("All notifications marked as read");
+                      } catch (err: any) {
+                        toast.error(err?.data?.message || "Failed to mark notifications as read");
+                      }
+                    }}
+                    className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline"
+                  >
+                    Mark all read
+                  </button>
+                )}
               </div>
 
               <div className="max-h-[380px] overflow-y-auto custom-scrollbar">
-                {notifications.length > 0 ? (
-                  notifications.map((n) => (
+                {notificationsList.length > 0 ? (
+                  notificationsList.map((n) => (
                     <div
                       key={n.id}
-                      className="px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group"
+                      onClick={async () => {
+                        if (!n.isRead) {
+                          try {
+                            await markAsRead(n.id).unwrap();
+                          } catch (err) {
+                            console.error("Failed to mark as read", err);
+                          }
+                        }
+                        setShowNotifications(false);
+                        if (n.targetUrl) {
+                          navigate(n.targetUrl);
+                        }
+                      }}
+                      className={`px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group relative ${
+                        !n.isRead ? "bg-emerald-50/10" : ""
+                      }`}
                     >
-                      <div className="flex justify-between items-start mb-1">
-                        <p className="text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors">
+                      {!n.isRead && (
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      )}
+                      <div className="flex justify-between items-start mb-1 pl-1">
+                        <p className={`text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors ${
+                          !n.isRead ? "font-extrabold" : ""
+                        }`}>
                           {n.title}
                         </p>
-                        <p className="text-[10px] text-gray-400 font-medium">
-                          {n.time}
+                        <p className="text-[10px] text-gray-400 font-medium whitespace-nowrap ml-2">
+                          {(() => {
+                            try {
+                              return formatDistanceToNow(new Date(n.createdAt), { addSuffix: true });
+                            } catch {
+                              return "";
+                            }
+                          })()}
                         </p>
                       </div>
-                      <p className="text-[12px] text-gray-500 leading-relaxed">
-                        {n.message}
+                      <p className="text-[12px] text-gray-500 leading-relaxed pl-1">
+                        {n.body}
                       </p>
                     </div>
                   ))
@@ -264,9 +293,13 @@ const AdminDashboardNavBar = ({
               </div>
 
               <div className="p-3 border-t border-gray-50 text-center">
-                <button className="text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1">
+                <Link
+                  to="/admin-dashboard/all-notifications"
+                  onClick={() => setShowNotifications(false)}
+                  className="block text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1"
+                >
                   View all activity
-                </button>
+                </Link>
               </div>
             </motion.div>
           )}
