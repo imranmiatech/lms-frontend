@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import ControlBar from "./ControlBar";
 import ParticipantGrid from "./ParticipantGrid";
 import LiveChatPanel from "./LiveChatPanel";
+import { useLiveClassSocket } from "@/hooks/useLiveClassSocket";
 
 export interface AgoraCredentials {
   appId: string;
@@ -57,7 +58,17 @@ export default function VideoClassRoom({
   const screenAudioTrackRef = useRef<ILocalAudioTrack | null>(null);
 
   const [remoteUsers, setRemoteUsers] = useState<IAgoraRTCRemoteUser[]>([]);
+  const [userNames, setUserNames] = useState<Record<string, string>>({});
   const [isJoined, setIsJoined] = useState(false);
+  
+  const { socket, isConnected } = useLiveClassSocket();
+  const socketRef = useRef(socket);
+  const isConnectedRef = useRef(isConnected);
+
+  useEffect(() => {
+    socketRef.current = socket;
+    isConnectedRef.current = isConnected;
+  }, [socket, isConnected]);
   const [isMicOn, setIsMicOn] = useState(true);
   const [isCameraOn, setIsCameraOn] = useState(true);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
@@ -65,12 +76,84 @@ export default function VideoClassRoom({
   const [status, setStatus] = useState("Connecting to live class...");
 
   const isJoinedRef = useRef(false);
+  const myName = role === "teacher" ? mentorName : studentName;
+
+  // Dedicated useEffect for Socket presence so it doesn't trigger Agora reconnects
+  useEffect(() => {
+    if (!socket || !isConnected) return;
+
+    const handlePresence = (payload: { uid: number; name: string }) => {
+      console.log("🔥 [Socket] Received presence:", payload);
+      setUserNames((prev) => {
+        // If we already know this user's name, do nothing to prevent infinite loops
+        if (prev[payload.uid] === payload.name) {
+          return prev;
+        }
+
+        // We learned a NEW user's name! This means they just joined the socket room.
+        // Let's broadcast our own name back so they know ours!
+        setTimeout(() => {
+          if (socketRef.current && isConnectedRef.current && myName && roomContext && agoraCredentials?.uid) {
+            console.log("🔥 [Socket] Broadcasting my presence back (Sync reply):", { uid: agoraCredentials.uid, name: myName });
+            socketRef.current.emit("live-class:presence", {
+              ...roomContext,
+              uid: agoraCredentials.uid,
+              name: myName,
+            });
+          }
+        }, 1500);
+
+        return {
+          ...prev,
+          [payload.uid]: payload.name,
+        };
+      });
+    };
+
+    socket.on("live-class:presence", handlePresence);
+
+    // Join the room first so we can send and receive presence broadcasts
+    if (roomContext) {
+      console.log("🔥 [Socket] Requesting to join room:", roomContext);
+      socket.emit("live-class:join", roomContext, (response: any) => {
+        console.log("🔥 [Socket] Join response:", response);
+        if (response?.event === "live-class:joined") {
+          // Broadcast our presence immediately upon joining the socket room
+          if (myName && agoraCredentials?.uid) {
+            console.log("🔥 [Socket] Broadcasting my presence on join:", { uid: agoraCredentials.uid, name: myName });
+            socket.emit("live-class:presence", {
+              ...roomContext,
+              uid: agoraCredentials.uid,
+              name: myName,
+            });
+          }
+        }
+      });
+    }
+
+    return () => {
+      socket.off("live-class:presence", handlePresence);
+    };
+  }, [socket, isConnected, myName, roomContext, agoraCredentials?.uid]);
+
+  const broadcastMyPresence = () => {
+    if (socketRef.current && isConnectedRef.current && myName && roomContext && agoraCredentials?.uid) {
+      console.log("🔥 [Socket] Broadcasting my presence (Agora triggered):", { uid: agoraCredentials.uid, name: myName });
+      socketRef.current.emit("live-class:presence", {
+        ...roomContext,
+        uid: agoraCredentials.uid,
+        name: myName,
+      });
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
     let localClient: IAgoraRTCClient | null = null;
     let localAudio: IMicrophoneAudioTrack | null = null;
     let localVideo: ICameraVideoTrack | null = null;
+
+
 
     const handleUserPublished = async (
       user: IAgoraRTCRemoteUser,
@@ -94,11 +177,15 @@ export default function VideoClassRoom({
       }
 
       setRemoteUsers(Array.from(localClient.remoteUsers));
+      // Someone joined/published, remind them of my name!
+      broadcastMyPresence();
     };
 
     const handleUserJoinedOrUnpublished = () => {
       if (!localClient) return;
       setRemoteUsers(Array.from(localClient.remoteUsers));
+      // Someone joined/unpublished, remind them of my name just in case!
+      broadcastMyPresence();
     };
 
     const initClass = async () => {
@@ -365,9 +452,6 @@ export default function VideoClassRoom({
 
   const isActuallyLoading = !isJoined && status !== "Failed to join class";
 
-  // Calculate remote user name based on role
-  const remoteUserName = role === "teacher" ? studentName : mentorName;
-
   return (
     <div className="flex flex-col h-screen w-full bg-[#111827] text-white overflow-hidden relative">
       {/* Header overlay */}
@@ -396,7 +480,7 @@ export default function VideoClassRoom({
             localAudioTrack={localAudioTrackRef.current}
             localScreenTrack={isScreenSharing ? screenTrackRef.current : null}
             remoteUsers={remoteUsers}
-            remoteUserName={remoteUserName}
+            userNames={userNames}
             isCameraOn={isCameraOn}
           />
         </div>
@@ -406,6 +490,8 @@ export default function VideoClassRoom({
           <div className="w-full md:w-[350px] lg:w-[400px] bg-black/40 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-2xl flex flex-col shrink-0">
             <LiveChatPanel
               roomContext={roomContext}
+              socket={socket}
+              isConnected={isConnected}
               onClose={() => setIsChatOpen(false)}
             />
           </div>
@@ -427,7 +513,6 @@ export default function VideoClassRoom({
           micOn={isMicOn}
           cameraOn={isCameraOn}
           screenSharing={isScreenSharing}
-          role={role}
           toggleMic={toggleMic}
           toggleCamera={toggleCamera}
           toggleScreenShare={toggleScreenShare}

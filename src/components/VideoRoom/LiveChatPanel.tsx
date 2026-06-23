@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Send, X, Loader2, Paperclip, FileText } from "lucide-react";
-import { useLiveClassSocket } from "@/hooks/useLiveClassSocket";
 import ChatMessage from "./ChatMessage";
 import { useAppSelector } from "@/redux/hooks/redux-hook";
 import Cookies from "js-cookie";
@@ -21,11 +20,12 @@ interface LiveChatPanelProps {
     curriculumIndex?: number;
     paymentId?: string;
   };
+  socket: any;
+  isConnected: boolean;
   onClose: () => void;
 }
 
-export default function LiveChatPanel({ roomContext, onClose }: LiveChatPanelProps) {
-  const { socket, isConnected } = useLiveClassSocket();
+export default function LiveChatPanel({ roomContext, socket, isConnected, onClose }: LiveChatPanelProps) {
   const [messages, setMessages] = useState<LiveClassMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
