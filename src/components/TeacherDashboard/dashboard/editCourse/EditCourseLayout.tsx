@@ -1,6 +1,6 @@
 // EditCourseLayout.tsx
 import React, { useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Outlet } from "react-router-dom";
 import CourseStepper from "../createCourse/CourseStepper";
 import { useGetTutorCourseByIdQuery } from "@/redux/features/TeacherDashApi/Createcourse/courseApi";
@@ -16,7 +16,6 @@ import type { CurriculumItem } from "@/redux/features/TeacherDashApi/Createcours
 
 const EditCourseLayout: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const {

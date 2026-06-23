@@ -117,7 +117,7 @@ const authSlice = createSlice({
     );
     builder.addMatcher(
       authApi.endpoints.register.matchFulfilled,
-      (state, { payload }) => {
+      (state, { payload }: PayloadAction<any>) => {
         const userData = payload?.data || payload;
         if (userData) {
           const normalizedRole = normalizeRole(userData.role);
@@ -127,6 +127,19 @@ const authSlice = createSlice({
             name,
             role: normalizedRole,
           };
+        }
+
+        const maybeToken =
+          payload?.accessToken ||
+          payload?.token ||
+          payload?.data?.accessToken ||
+          payload?.data?.token ||
+          payload?.access_token ||
+          payload?.data?.access_token;
+
+        if (maybeToken) {
+          state.token = maybeToken;
+          Cookies.set("token", maybeToken, { expires: 1 });
         }
       }
     );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   ArrowRight,
   ArrowLeft,
@@ -11,8 +11,11 @@ import {
 import sampleProfilePhoto from "@/assets/sample_profile_photo.png";
 
 interface StepTwoProfileInfoProps {
+  formData: any;
+  setFormData: React.Dispatch<React.SetStateAction<any>>;
+  isSubmitting: boolean;
+  onSubmit: () => Promise<void>;
   onPrev: () => void;
-  onNext: () => void;
 }
 
 interface Education {
@@ -24,30 +27,16 @@ interface Education {
   passingYear: string;
 }
 
-const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
-  const [selectedDays, setSelectedDays] = useState<string[]>([
-    "Saturday",
-    "Friday",
-  ]);
+const StepTwoProfileInfo = ({
+  formData,
+  setFormData,
+  isSubmitting,
+  onSubmit,
+  onPrev,
+}: StepTwoProfileInfoProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
-  const [educations, setEducations] = useState<Education[]>([
-    {
-      id: 1,
-      school: "National University of USA",
-      country: "USA",
-      city: "Los Angeles",
-      degree: "Bachelor of Philosophy",
-      passingYear: "2022",
-    },
-    {
-      id: 2,
-      school: "National University of USA",
-      country: "USA",
-      city: "Los Angeles",
-      degree: "Masters of Philosophy",
-      passingYear: "2024",
-    },
-  ]);
   const [draggedId, setDraggedId] = useState<number | null>(null);
 
   // Modal State
@@ -62,11 +51,13 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
   });
 
   const toggleDay = (day: string) => {
-    if (selectedDays.includes(day)) {
-      setSelectedDays(selectedDays.filter((d) => d !== day));
-    } else {
-      setSelectedDays([...selectedDays, day]);
-    }
+    const days = formData.availabilityDays.includes(day)
+      ? formData.availabilityDays.filter((d: string) => d !== day)
+      : [...formData.availabilityDays, day];
+    setFormData((prev: any) => ({
+      ...prev,
+      availabilityDays: days,
+    }));
   };
 
   const daysOfWeek = [
@@ -105,19 +96,26 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
 
   const handleSaveEdu = () => {
     if (editingEduId) {
-      setEducations(
-        educations.map((e) =>
+      setFormData((prev: any) => ({
+        ...prev,
+        education: prev.education.map((e: any) =>
           e.id === editingEduId ? { ...e, ...eduForm } : e,
         ),
-      );
+      }));
     } else {
-      setEducations([...educations, { id: Date.now(), ...eduForm }]);
+      setFormData((prev: any) => ({
+        ...prev,
+        education: [...prev.education, { id: Date.now(), ...eduForm }],
+      }));
     }
     setIsEduModalOpen(false);
   };
 
   const handleRemoveEducation = (id: number) => {
-    setEducations(educations.filter((e) => e.id !== id));
+    setFormData((prev: any) => ({
+      ...prev,
+      education: prev.education.filter((e: any) => e.id !== id),
+    }));
   };
 
   const handleDragStart = (e: React.DragEvent, id: number) => {
@@ -129,17 +127,46 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
     e.preventDefault();
     if (draggedId === null || draggedId === targetId) return;
 
-    const draggedIndex = educations.findIndex((edu) => edu.id === draggedId);
-    const targetIndex = educations.findIndex((edu) => edu.id === targetId);
+    const draggedIndex = formData.education.findIndex((edu: any) => edu.id === draggedId);
+    const targetIndex = formData.education.findIndex((edu: any) => edu.id === targetId);
 
-    const newEducations = [...educations];
+    const newEducations = [...formData.education];
     const [removed] = newEducations.splice(draggedIndex, 1);
     newEducations.splice(targetIndex, 0, removed);
-    setEducations(newEducations);
+    setFormData((prev: any) => ({
+      ...prev,
+      education: newEducations,
+    }));
   };
 
   const handleDragEnd = () => {
     setDraggedId(null);
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (reader.result) {
+          setFormData((prev: any) => ({
+            ...prev,
+            photoUrl: reader.result as string,
+          }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFormData((prev: any) => ({
+        ...prev,
+        introVideoFile: file,
+      }));
+    }
   };
 
   return (
@@ -151,17 +178,27 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
       <div className="space-y-8">
         {/* Profile Photo */}
         <div className="flex items-start gap-4">
-          <div className="w-[85px] h-[85px] rounded-[10px] overflow-hidden bg-[#F3F4F6] shrink-0">
+          <div className="w-[85px] h-[85px] rounded-[10px] overflow-hidden bg-[#F3F4F6] shrink-0 border border-gray-100 shadow-sm">
             <img
-              src={sampleProfilePhoto || ""}
+              src={formData.photoUrl || sampleProfilePhoto}
               alt="Profile"
               className="w-full h-full object-cover"
             />
           </div>
           <div className="flex flex-col justify-center h-[85px] gap-2">
-            <button className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2 rounded-[6px] transition w-fit cursor-pointer">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-[#6B7280] hover:bg-[#4B5563] text-white text-[13px] font-medium px-4 py-2 rounded-[6px] transition w-fit cursor-pointer"
+            >
               Change Photo
             </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePhotoChange}
+            />
             <p className="text-[12px] text-[#6B7280]">
               JPG, PNG or GIF. Max size 2MB.
             </p>
@@ -181,12 +218,21 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                 <Upload size={18} strokeWidth={2} />
               </div>
               <span className="text-[14px] text-[#9CA3AF] truncate">
-                No file chosen
+                {formData.introVideoFile ? formData.introVideoFile.name : "No file chosen"}
               </span>
             </div>
             <label className="cursor-pointer shrink-0 ml-3">
-              <input type="file" accept="video/mp4" className="hidden" />
-              <span className="bg-[#EEF2FF] text-[#4F46E5] text-[13px] font-medium px-4 py-2 rounded-[6px] transition hover:bg-[#E0E7FF]">
+              <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/mp4"
+                className="hidden"
+                onChange={handleVideoChange}
+              />
+              <span
+                onClick={() => videoInputRef.current?.click()}
+                className="bg-[#EEF2FF] text-[#4F46E5] text-[13px] font-medium px-4 py-2 rounded-[6px] transition hover:bg-[#E0E7FF]"
+              >
                 Choose file
               </span>
             </label>
@@ -202,7 +248,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
             Education
           </label>
           <div className="border border-[#E5E7EB] rounded-[12px] p-5 space-y-4">
-            {educations.map((edu) => (
+            {formData.education.map((edu: any) => (
               <div
                 key={edu.id}
                 draggable
@@ -280,7 +326,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                   >
                     <div
                       className={`w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 transition-colors border-[1.5px] ${
-                        selectedDays.includes(day)
+                        formData.availabilityDays.includes(day)
                           ? "bg-[#0E3128] border-[#0E3128]"
                           : "border-gray-300 bg-transparent"
                       }`}
@@ -300,7 +346,13 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                 <div className="relative">
                   <input
                     type="text"
-                    defaultValue="12:00 pm"
+                    value={formData.startTime}
+                    onChange={(e) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        startTime: e.target.value,
+                      }))
+                    }
                     className="w-full bg-white border border-[#E5E7EB] text-[#6B7280] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14px]"
                   />
                   <Clock className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 w-[18px] h-[18px] pointer-events-none" />
@@ -313,7 +365,13 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                 <div className="relative">
                   <input
                     type="text"
-                    defaultValue="2:00 pm"
+                    value={formData.endTime}
+                    onChange={(e) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        endTime: e.target.value,
+                      }))
+                    }
                     className="w-full bg-white border border-[#E5E7EB] text-[#6B7280] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14px]"
                   />
                   <Clock className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 w-[18px] h-[18px] pointer-events-none" />
@@ -327,15 +385,17 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
         <div className="flex justify-between pt-6 border-t border-[#F3F4F6]">
           <button
             onClick={onPrev}
-            className="bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#111111] px-6 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer"
+            disabled={isSubmitting}
+            className="bg-white border border-[#E5E7EB] hover:bg-[#F9FAFB] text-[#111111] px-6 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ArrowLeft size={18} /> Previous
           </button>
           <button
-            onClick={onNext}
-            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer"
+            onClick={onSubmit}
+            disabled={isSubmitting}
+            className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Next <ArrowRight size={18} />
+            {isSubmitting ? "Submitting..." : "Submit Application"} <ArrowRight size={18} />
           </button>
         </div>
       </div>
@@ -356,7 +416,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                   onChange={(e) =>
                     setEduForm({ ...eduForm, school: e.target.value })
                   }
-                  placeholder="Nation University of USA"
+                  placeholder="National University of USA"
                   className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
                 />
               </div>
@@ -379,6 +439,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                       <option value="USA">USA</option>
                       <option value="UK">UK</option>
                       <option value="Canada">Canada</option>
+                      <option value="Bangladesh">Bangladesh</option>
                     </select>
                     <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5 pointer-events-none" />
                   </div>
@@ -393,7 +454,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
                     onChange={(e) =>
                       setEduForm({ ...eduForm, city: e.target.value })
                     }
-                    placeholder="Log angels"
+                    placeholder="Los Angeles"
                     className="w-full bg-white border border-[#E5E7EB] text-[#111111] rounded-[8px] px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14.5px]"
                   />
                 </div>
@@ -435,7 +496,7 @@ const StepTwoProfileInfo = ({ onPrev, onNext }: StepTwoProfileInfoProps) => {
               <div className="flex gap-4 pt-4">
                 <button
                   onClick={() => setIsEduModalOpen(false)}
-                  className="bg-white border border-[#9CA3AF] text-[#6B7280] px-8 py-2.5 rounded-[8px] font-medium text-[14.5px] transition hover:bg-gray-50"
+                  className="bg-white border border-[#9CA3AF] text-[#6B7280] px-8 py-2.5 rounded-[8px] font-medium text-[14.5px] transition hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
