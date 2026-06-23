@@ -84,6 +84,9 @@ export default function VideoClassRoom({
         return;
       }
 
+      // Update state immediately so the box appears while subscribing
+      setRemoteUsers(Array.from(localClient.remoteUsers));
+
       await localClient.subscribe(user, mediaType);
       
       if (mediaType === "audio") {
@@ -122,6 +125,9 @@ export default function VideoClassRoom({
         );
 
         if (cancelled) return;
+
+        // Initialize remote users who are already in the room
+        setRemoteUsers(Array.from(localClient.remoteUsers));
 
         setStatus("Starting camera and microphone...");
         // 2. Add delay to ensure WaitingRoom has fully released the camera
