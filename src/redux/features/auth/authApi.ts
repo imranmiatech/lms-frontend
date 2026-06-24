@@ -138,7 +138,7 @@ export const authApi = baseApi.injectEndpoints({
       }),
       providesTags: ["User"],
     }),
-    updateMyProfile: builder.mutation<UserProfile, UpdateProfileRequest>({
+    updateMyProfile: builder.mutation<UserProfile, UpdateProfileRequest | FormData>({
       query: (data) => ({
         url: "/profile/update",
         method: "PATCH",
