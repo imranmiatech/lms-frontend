@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
 
@@ -7,6 +7,9 @@ export default function ProfileInformation() {
   const [updateProfile, { isLoading: isUpdating }] = useUpdateMyProfileMutation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (profileData?.user) {
@@ -15,10 +18,32 @@ export default function ProfileInformation() {
     }
   }, [profileData]);
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const file = e.target.files[0];
+      setAvatarFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+    }
+  };
+
   const handleSave = async () => {
     try {
-      await updateProfile({ fullName: name }).unwrap();
+      const formData = new FormData();
+      if (name) formData.append("fullName", name);
+      if (avatarFile) formData.append("avatarFile", avatarFile);
+
+      await updateProfile(formData).unwrap();
       toast.success("Profile updated successfully.");
+      
+      // Clean up preview URL
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        setPreviewUrl(null);
+      }
+      setAvatarFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     } catch (err: any) {
       toast.error(err?.data?.message || err?.error || "Failed to update profile.");
     }
@@ -45,15 +70,22 @@ export default function ProfileInformation() {
       <div className="flex items-center gap-5 sm:gap-6 mb-8">
         <div className="w-[80px] h-[80px] rounded-xl overflow-hidden shrink-0 bg-gray-100">
           <img
-            src={profileData?.avatarUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"}
+            src={previewUrl || profileData?.avatarUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"}
             alt="Profile"
             className="w-full h-full object-cover"
           />
         </div>
         <div className="flex flex-col gap-2">
-          <button className="px-4 py-2 bg-[#8C98A4] hover:bg-[#7b8692] text-white text-[13px] sm:text-[14px] font-medium rounded-lg w-fit transition-colors">
+          <label className="px-4 py-2 bg-[#8C98A4] hover:bg-[#7b8692] text-white text-[13px] sm:text-[14px] font-medium rounded-lg w-fit transition-colors cursor-pointer">
             Change Photo
-          </button>
+            <input 
+              type="file" 
+              accept="image/*" 
+              className="hidden" 
+              onChange={handleFileChange}
+              ref={fileInputRef}
+            />
+          </label>
           <p className="text-[12px] sm:text-[13px] text-gray-400">
             JPG, PNG or GIF. Max size 2MB.
           </p>
