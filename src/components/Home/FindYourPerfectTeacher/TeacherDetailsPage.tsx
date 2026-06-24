@@ -206,7 +206,7 @@ export default function TeacherDetailsPage() {
                       <button
                         key={hours}
                         onClick={() => setSelectedDuration(hours)}
-                        className={`flex-1 py-2 rounded-lg border-2 transition-all ${
+                        className={`flex-1 py-2 rounded-lg border-2 transition-all cursor-pointer ${
                           selectedDuration === hours
                             ? "border-[#0B2117] bg-[#0B2117] text-white"
                             : "border-gray-200 hover:border-gray-300 text-gray-700"
@@ -233,7 +233,7 @@ export default function TeacherDetailsPage() {
                   className={`w-full text-white py-3.5 rounded-[12px] font-medium text-[15.5px] transition ${
                     isProcessing
                       ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-[#0B2117] hover:bg-[#0A1A12]"
+                      : "bg-[#0B2117] hover:bg-[#0A1A12] cursor-pointer"
                   }`}
                 >
                   {isProcessing ? (
@@ -269,7 +269,7 @@ export default function TeacherDetailsPage() {
                   onClick={() =>
                     (window.location.href = `mailto:${teacher.email}`)
                   }
-                  className="w-full border border-gray-300 py-3.5 rounded-[12px] mt-3 font-medium text-[15.5px] text-[#111111] hover:bg-gray-50 transition"
+                  className="w-full border border-gray-300 py-3.5 rounded-[12px] mt-3 font-medium text-[15.5px] text-[#111111] hover:bg-gray-50 transition cursor-pointer"
                 >
                   Send Message
                 </button>
@@ -320,19 +320,19 @@ export default function TeacherDetailsPage() {
             >
               <div className="flex border-b border-gray-200">
                 <button
-                  className={`flex-1 font-medium py-4 transition ${activeTab === "about" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
+                  className={`flex-1 font-medium py-4 transition cursor-pointer ${activeTab === "about" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
                   onClick={() => setActiveTab("about")}
                 >
                   About
                 </button>
                 <button
-                  className={`flex-1 font-medium py-4 transition ${activeTab === "skills" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
+                  className={`flex-1 font-medium py-4 transition cursor-pointer ${activeTab === "skills" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
                   onClick={() => setActiveTab("skills")}
                 >
                   Skills
                 </button>
                 <button
-                  className={`flex-1 font-medium py-4 transition ${activeTab === "reviews" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
+                  className={`flex-1 font-medium py-4 transition cursor-pointer ${activeTab === "reviews" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
                   onClick={() => setActiveTab("reviews")}
                 >
                   Reviews ({teacher.reviews})

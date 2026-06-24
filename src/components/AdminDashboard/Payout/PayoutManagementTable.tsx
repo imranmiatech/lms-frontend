@@ -235,13 +235,13 @@ const PayoutManagementTable: React.FC = () => {
             <h4 className="font-semibold text-rose-900 font-sans text-sm">
               Failed to Load Payouts
             </h4>
-            <p className="text-rose-700 font-sans text-xs">
+            <p className="text-rose-700 font-sans text-sm">
               An error occurred while communicating with the server. Please
               check your connection and try again.
             </p>
             <button
               onClick={() => refetch()}
-              className="mt-2 text-xs font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
+              className="mt-2 text-sm font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
             >
               Retry Connection
             </button>
@@ -295,7 +295,7 @@ const PayoutManagementTable: React.FC = () => {
                             <span className="font-medium text-gray-600">
                               No payouts found
                             </span>
-                            <span className="text-xs text-gray-400 max-w-xs">
+                            <span className="text-sm text-gray-400 max-w-xs">
                               There are no payouts matching the selected
                               criteria.
                             </span>
@@ -311,14 +311,14 @@ const PayoutManagementTable: React.FC = () => {
                           {/* Teacher details */}
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-sm shrink-0 select-none">
                                 {payout.teacher.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="flex flex-col">
                                 <span className="font-semibold text-gray-900 text-[14px] leading-tight">
                                   {payout.teacher.name}
                                 </span>
-                                <span className="text-xs text-gray-500 mt-0.5">
+                                <span className="text-sm text-gray-500 mt-0.5">
                                   {payout.teacher.email}
                                 </span>
                               </div>
@@ -368,7 +368,7 @@ const PayoutManagementTable: React.FC = () => {
                           {/* Status Badge */}
                           <td className="px-6 py-4 text-center whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full border ${getStatusBadgeStyles(payout.status)}`}
+                              className={`inline-flex items-center px-3 py-1 text-sm font-semibold rounded-full border ${getStatusBadgeStyles(payout.status)}`}
                             >
                               {payout.statusLabel}
                             </span>

@@ -184,7 +184,7 @@ const GroupClassDetails: React.FC = () => {
                 ✓
               </span>
             </div>
-            <p className="text-xs text-gray-500 leading-relaxed font-sans truncate max-w-[200px]">
+            <p className="text-sm text-gray-500 leading-relaxed font-sans truncate max-w-[200px]">
               {teacher?.email || "No email provided"}
             </p>
             <p className="text-[11px] text-gray-400 font-sans italic">
@@ -291,7 +291,7 @@ const GroupClassDetails: React.FC = () => {
                                 <span className="font-semibold text-gray-900 text-[14.5px] font-sans leading-tight">
                                   {studentName}
                                 </span>
-                                <span className="text-xs text-gray-500 font-sans mt-0.5">
+                                <span className="text-sm text-gray-500 font-sans mt-0.5">
                                   {studentEmail}
                                 </span>
                               </div>
@@ -304,7 +304,7 @@ const GroupClassDetails: React.FC = () => {
                               <span className="text-sm font-medium text-gray-900">
                                 {enrolledDate}
                               </span>
-                              <span className="text-xs text-gray-400 mt-0.5">
+                              <span className="text-sm text-gray-400 mt-0.5">
                                 {enrolledTime}
                               </span>
                             </div>
@@ -406,7 +406,7 @@ const GroupClassDetails: React.FC = () => {
                           <h4 className="font-semibold text-gray-900 text-sm font-sans">
                             {lesson.index + 1}. {lesson.title}
                           </h4>
-                          <div className="flex flex-col gap-0.5 text-xs text-gray-500 font-sans">
+                          <div className="flex flex-col gap-0.5 text-sm text-gray-500 font-sans">
                             <span className="flex items-center gap-1.5">
                               <Calendar className="w-3.5 h-3.5 text-gray-400" />
                               {lessonDate}

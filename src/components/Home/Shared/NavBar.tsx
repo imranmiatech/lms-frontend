@@ -198,7 +198,7 @@ const NavBar: React.FC = () => {
               navigate(getDashboardPath());
               setIsMenuOpen(false);
             }}
-            className="px-5 py-3 rounded-xl font-semibold transition text-[#061A14] hover:bg-[#E6F4EF] flex items-center gap-3"
+            className="px-5 py-3 rounded-xl font-semibold transition text-[#061A14] hover:bg-[#E6F4EF] flex items-center gap-3 cursor-pointer"
           >
             <FiLayout className="text-xl" />
             Dashboard
@@ -209,7 +209,7 @@ const NavBar: React.FC = () => {
               navigate("/profile");
               setIsMenuOpen(false);
             }}
-            className="px-5 py-3 rounded-xl font-semibold transition text-[#061A14] hover:bg-[#E6F4EF] flex items-center gap-3"
+            className="px-5 py-3 rounded-xl font-semibold transition text-[#061A14] hover:bg-[#E6F4EF] flex items-center gap-3 cursor-pointer"
           >
             <FiUser className="text-xl" />
             Profile
@@ -217,7 +217,7 @@ const NavBar: React.FC = () => {
 
           <button
             onClick={handleLogout}
-            className="px-5 py-3 rounded-xl font-semibold transition text-red-600 hover:bg-red-50 flex items-center gap-3"
+            className="px-5 py-3 rounded-xl font-semibold transition text-red-600 hover:bg-red-50 flex items-center gap-3 cursor-pointer"
           >
             <FiLogOut className="text-xl" />
             Logout
@@ -284,6 +284,7 @@ const NavBar: React.FC = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                className="cursor-pointer"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
               >
                 {isMenuOpen ? (
@@ -311,6 +312,7 @@ const NavBar: React.FC = () => {
             <Button
               variant="ghost"
               size="icon"
+              className="cursor-pointer"
               onClick={() => setIsMenuOpen(false)}
             >
               <AiOutlineClose className="text-2xl text-[#061A14]" />

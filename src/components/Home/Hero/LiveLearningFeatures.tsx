@@ -80,10 +80,10 @@ export default function LiveLearningFeatures() {
                 </p>
 
                 <div className="flex flex-wrap gap-4 mt-auto">
-                  <button className="bg-[#0B2117] hover:bg-[#0A261D] transition-colors text-white px-6 py-3 rounded-[12px] font-medium text-sm">
+                  <button className="bg-[#0B2117] hover:bg-[#0A261D] transition-colors text-white px-6 py-3 rounded-[12px] font-medium text-sm cursor-pointer">
                     Start Learning
                   </button>
-                  <button className="border border-[#0B2117] hover:bg-[#061A14]/5 transition-colors text-[#0B2117] px-6 py-3 rounded-[12px] font-medium text-sm">
+                  <button className="border border-[#0B2117] hover:bg-[#061A14]/5 transition-colors text-[#0B2117] px-6 py-3 rounded-[12px] font-medium text-sm cursor-pointer">
                     Course Plans
                   </button>
                 </div>
