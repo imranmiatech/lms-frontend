@@ -6,6 +6,7 @@ import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import { motion } from "framer-motion";
 import { useSubmitContactMutation } from "@/redux/features/home/contact/contactApi";
 import { toast } from "sonner";
+import { useGetPlatformSettingsQuery } from "@/redux/features/admin/adminPrivecyTermsPlartform/adminPrivecyTermsPlartformApi";
 
 export default function ContactPage(): React.JSX.Element {
   const [formData, setFormData] = useState({
@@ -20,6 +21,8 @@ export default function ContactPage(): React.JSX.Element {
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   const [submitContact, { isLoading, isError }] = useSubmitContactMutation();
+  const {data:platformData} = useGetPlatformSettingsQuery();
+  console.log(platformData);
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -200,7 +203,8 @@ export default function ContactPage(): React.JSX.Element {
                 <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Mail className="w-4 h-4 stroke-[2]" />
                 </div>
-                <span>support@braens.com</span>
+                {/* <span>support@braens.com</span> */}
+                <span>{platformData?.data?.contactEmail || "support@braens.com"}</span>
               </div>
 
               {/* <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
@@ -214,7 +218,8 @@ export default function ContactPage(): React.JSX.Element {
                 <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">
                   <MapPin className="w-4 h-4 stroke-[2]" />
                 </div>
-                <span>Atlanta, Georgia</span>
+                {/* <span>Atlanta, Georgia</span> */}
+                <span>{platformData?.data?.location || "Atlanta, Georgia"}</span>
               </div>
             </div>
           </motion.div>

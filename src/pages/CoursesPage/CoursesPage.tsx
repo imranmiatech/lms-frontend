@@ -1,6 +1,6 @@
 // src/pages/ClassesCoursesPage.tsx (Updated)
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RefreshCcw } from "lucide-react";
 import CourseCard from "./CourseCard";
@@ -32,6 +32,15 @@ export default function ClassesCoursesPage() {
     isEnrolled,
     resetFilters,
   } = useCourseData();
+
+  const [visibleCount, setVisibleCount] = useState(15);
+
+  // Reset visible count to 15 when search/filters change
+  useEffect(() => {
+    setVisibleCount(15);
+  }, [searchTerm, selectedSubject, selectedSort]);
+
+  const visibleCourses = courses.slice(0, visibleCount);
 
   const handleConfirmEnrollment = async (
     courseId: string,
@@ -74,15 +83,15 @@ export default function ClassesCoursesPage() {
     },
   };
 
-  const cardItemVariants = {
-    hidden: { opacity: 0, y: 22, scale: 0.98 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
+  // const cardItemVariants = {
+  //   hidden: { opacity: 0, y: 22, scale: 0.98 },
+  //   visible: {
+  //     opacity: 1,
+  //     y: 0,
+  //     scale: 1,
+  //     transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const },
+  //   },
+  // };
 
   // Loading state
   if (isLoading) {
@@ -165,30 +174,48 @@ export default function ClassesCoursesPage() {
       <div className="min-h-[400px]">
         <AnimatePresence mode="popLayout">
           {courses.length > 0 ? (
-            <motion.div
-              layout
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pb-[100px]"
-            >
-              {courses.map((course) => (
-                <motion.div
-                  key={course.id}
-                  variants={cardItemVariants}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <CourseCard
-                    course={course}
-                    isActive={selectedCourseId === course.id}
-                    isEnrolled={isEnrolled(course.id)}
-                    onSelect={() => setSelectedCourseId(course.id)}
-                    onEnroll={() => handleTriggerEnrollAction(course)}
-                  />
-                </motion.div>
-              ))}
-            </motion.div>
+            <>
+              <motion.div
+                layout
+                variants={staggerContainer}
+                initial="hidden"
+                animate="visible"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 pb-[60px]"
+              >
+                {visibleCourses.map((course) => (
+                  <motion.div
+                    key={course.id}
+                    layout
+                    initial={{ opacity: 0, y: 32, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -20, scale: 0.97 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    whileHover={{ y: -5 }}
+                  >
+                    <CourseCard
+                      course={course}
+                      isActive={selectedCourseId === course.id}
+                      isEnrolled={isEnrolled(course.id)}
+                      onSelect={() => setSelectedCourseId(course.id)}
+                      onEnroll={() => handleTriggerEnrollAction(course)}
+                    />
+                  </motion.div>
+                ))}
+              </motion.div>
+              {visibleCount < courses.length && (
+                <div className="flex justify-center pb-[80px]">
+                  <motion.button
+                    onClick={() => setVisibleCount((prev) => prev + 6)}
+                    whileHover={{ scale: 1.02, y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 17 }}
+                    className="px-8 py-3.5 bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 cursor-pointer text-center"
+                  >
+                    View More Courses ({courses.length - visibleCount} remaining)
+                  </motion.button>
+                </div>
+              )}
+            </>
           ) : (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
