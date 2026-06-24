@@ -7,7 +7,7 @@ import Cookies from "js-cookie";
 import { API_BASE_URL, getApiConnectionErrorMessage } from "./apiConfig";
 
 const rawBaseQuery = fetchBaseQuery({
-  baseUrl: API_BASE_URL,
+  baseUrl: API_BASE_URL || "https://daan-aktg.onrender.com",
   credentials: "include",
   prepareHeaders: (headers) => {
     const token = Cookies.get("token");
