@@ -166,12 +166,12 @@ const FeaturedTeachers = () => {
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-7">
               <Link to={`/teachers/${teacher.id}`} className="flex-1">
-                <button className="w-full bg-[#0B251C] text-white py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-[#071411] transition-colors shadow-sm">
+                <button className="w-full bg-[#0B251C] text-white py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-[#071411] transition-colors shadow-sm cursor-pointer">
                   Book Now
                 </button>
               </Link>
               <Link to={`/teachers/${teacher.id}`} className="flex-1">
-                <button className="w-full border border-gray-900 text-[#0B251C] py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition-colors">
+                <button className="w-full border border-gray-900 text-[#0B251C] py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition-colors cursor-pointer">
                   View Profile
                 </button>
               </Link>
@@ -183,7 +183,7 @@ const FeaturedTeachers = () => {
       {/* View All Teachers Button */}
       <MotionWrapper direction="up" delay={0.6} className="text-center mt-12">
         <Link to="/teachers">
-          <button className="bg-[#0C211D] text-white px-8 py-3 rounded-[12px] hover:bg-[#071411] font-semibold transition">
+          <button className="bg-[#0C211D] cursor-pointer text-white px-8 py-3 rounded-[12px] hover:bg-[#071411] font-semibold transition">
             View All Teachers
           </button>
         </Link>

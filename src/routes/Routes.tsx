@@ -67,6 +67,8 @@ import PayoutsPages from "@/pages/Admin/PayoutsPages";
 import SupportPage from "@/pages/Admin/SupportPage";
 import AdminPaymentsPage from "@/pages/Admin/AdminPaymentsPage";
 import AllNotification from "@/components/AdminDashboard/Shared/AllNotification";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsConditions from "@/pages/TermsConditions";
 import AllNotificationsPage from "@/pages/AllNotificationsPage";
 
 const router = createBrowserRouter([
@@ -134,6 +136,14 @@ const router = createBrowserRouter([
       {
         path: "/contact",
         element: <ContactPage />,
+      },
+      {
+        path: "/terms-conditions",
+        element: <TermsConditions />,
+      },
+      {
+        path: "/privacy-policy",
+        element: <PrivacyPolicy />,
       },
     ],
   },
@@ -237,7 +247,8 @@ const router = createBrowserRouter([
       { path: "settings", element: <TeacherSettingsPage /> },
       { path: "settings/edit/basic-info", element: <TeacherSettingsPage /> },
       { path: "settings/edit/profile-info", element: <TeacherSettingsPage /> },
-      { path: "settings/edit/profile-info-2",
+      {
+        path: "settings/edit/profile-info-2",
         element: <TeacherSettingsPage />,
       },
 

@@ -1,5 +1,5 @@
 import { Bell, Menu, Settings, LogOut } from "lucide-react";
-import { useLocation, useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDispatch } from "react-redux";
@@ -32,6 +32,7 @@ export interface HeaderProps {
   themeClass?: string;
 }
 
+/*
 function toReadableLabel(segment: string): string {
   return segment
     .split("-")
@@ -65,10 +66,11 @@ function useBreadcrumb(links: SidebarLink[]): string {
   const childLabel = toReadableLabel(childSegments[childSegments.length - 1]);
   return `${parentLabel} / ${childLabel}`;
 }
+*/
 
 
 const AdminDashboardNavBar = ({
-  title,
+  // title,
   user,
   links,
   themeClass = "theme-student",
@@ -120,8 +122,8 @@ const AdminDashboardNavBar = ({
   const profileBtnRef = useRef<HTMLButtonElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
 
-  const breadcrumb = useBreadcrumb(links);
-  const displayTitle = title ?? breadcrumb;
+  // const breadcrumb = useBreadcrumb(links);
+  // const displayTitle = title ?? breadcrumb;
 
   const handleLogout = () => {
     dispatch(logOut());
@@ -173,9 +175,9 @@ const AdminDashboardNavBar = ({
           </SheetContent>
         </Sheet>
 
-        <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">
+        {/* <h1 className="text-xl font-bold text-[#0E3128] hidden md:block">
           {displayTitle}
-        </h1>
+        </h1> */}
       </div>
 
       <div className="flex items-center gap-6">

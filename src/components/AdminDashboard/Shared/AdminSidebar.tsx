@@ -68,6 +68,7 @@ const AdminSidebar = ({
         className,
       )}
     >
+      <Link to="/">
       <div className="h-[60px] md:h-[66px] lg:h-[72px] flex items-center justify-center px-3 md:px-4 shrink-0 mt-10">
         <div
           className={clsx(
@@ -84,6 +85,7 @@ const AdminSidebar = ({
           </Link>
         </div>
       </div>
+      </Link>
 
       <nav className="flex-1 mt-10 px-2 md:px-3 py-3 md:py-4 space-y-1 md:space-y-2 overflow-y-auto overflow-x-hidden">
         {links.map((link) => {

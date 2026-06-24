@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useJoinStudentLessonMutation } from "@/redux/features/agora/agoraApi";
+import { useAppSelector } from "@/redux/hooks/redux-hook";
 
 interface LessonData {
   id?: string;
@@ -33,6 +34,7 @@ export default function JoinLessonModal({
 }: JoinLessonModalProps) {
   const navigate = useNavigate();
   const [joinLesson, { isLoading }] = useJoinStudentLessonMutation();
+  const user = useAppSelector((state) => state.auth.user);
 
   if (!lesson) return null;
 
@@ -54,10 +56,12 @@ export default function JoinLessonModal({
         navigate("/live-class", {
           state: {
             agoraCredentials: res.data.agora,
+            screenShareCredentials: res.data.screenShare,
             role: "student",
             lessonDetails: {
-              title: lesson.title || lesson.courseTitle || "Live class",
+              title: lesson.title,
               mentor: lesson.mentor || lesson.tutor?.name || "Tutor",
+              student: user?.name || "Student",
             },
             roomContext: {
               roomType: "GROUP",

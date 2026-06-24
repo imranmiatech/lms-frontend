@@ -49,8 +49,20 @@ export const studentLessonApi = baseApi.injectEndpoints({
         method: "GET",
         params: { status },
       }),
+      providesTags: ["StudentLessons"],
+    }),
+    submitReview: builder.mutation<
+      any,
+      { lessonId: string; data: { rating: number; comment: string } }
+    >({
+      query: ({ lessonId, data }) => ({
+        url: `/student-lessons/${lessonId}/review`,
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["StudentLessons"],
     }),
   }),
 });
 
-export const { useGetStudentLessonsQuery } = studentLessonApi;
+export const { useGetStudentLessonsQuery, useSubmitReviewMutation } = studentLessonApi;

@@ -398,7 +398,7 @@ const GroupClassTable: React.FC = () => {
                               <span className="font-semibold text-gray-900 text-[14px] font-sans leading-tight">
                                 {teacherName}
                               </span>
-                              <span className="text-xs text-gray-500 font-sans mt-0.5">
+                              <span className="text-sm text-gray-500 font-sans mt-0.5">
                                 {teacherEmail}
                               </span>
                             </div>
@@ -422,7 +422,7 @@ const GroupClassTable: React.FC = () => {
                           {/* Status Badge */}
                           <td className="px-6 py-4 text-center whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans border ${getStatusBadgeClass(
+                              className={`inline-flex items-center px-3 py-1 text-sm font-semibold rounded-full font-sans border ${getStatusBadgeClass(
                                 status,
                               )}`}
                             >

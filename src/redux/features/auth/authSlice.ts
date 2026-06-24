@@ -92,7 +92,7 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
-      (state, { payload }: PayloadAction<LoginResponsePayload>) => {
+      (state, { payload }: PayloadAction<LoginResponsePayload & { user?: User }>) => {
         const maybeToken =
           payload?.accessToken ||
           payload?.token ||
@@ -106,7 +106,17 @@ const authSlice = createSlice({
           return;
         }
 
-        const user = decodeToken(maybeToken);
+        let user = payload?.user || null;
+        if (user) {
+          user = {
+            ...user,
+            name: user.name || user.fullName || "",
+            role: normalizeRole(user.role),
+          };
+        } else {
+          user = decodeToken(maybeToken);
+        }
+
         if (user) {
           state.user = user;
           state.token = maybeToken;

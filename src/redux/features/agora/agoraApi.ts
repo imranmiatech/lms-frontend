@@ -15,6 +15,7 @@ export interface JoinStudentLessonResponse {
   data: {
     lesson: any; // Details about the lesson
     agora: AgoraCredentials;
+    screenShare?: AgoraCredentials;
   };
 }
 

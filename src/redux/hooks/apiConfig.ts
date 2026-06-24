@@ -1,4 +1,9 @@
-const configuredApiEndpoint = import.meta.env.VITE_API_ENDPOINT?.trim();
+// export const API_BASE_URL = "https://api.braens.eu";
+
+// export const getApiConnectionErrorMessage = () =>
+//   `Cannot connect to the API server at ${API_BASE_URL}. Start the backend server or check your network connection.`;
+
+const configuredApiEndpoint = import.meta.env.VITE_API_ENDPOINT?.trim() || "https://daan-aktg.onrender.com";
 
 if (!configuredApiEndpoint) {
   throw new Error("VITE_API_ENDPOINT is not defined in environment variables");

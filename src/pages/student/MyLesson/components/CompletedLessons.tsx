@@ -37,7 +37,10 @@ export default function CompletedLessons({ lessons, isLoading }: CompletedLesson
             rating={lesson.review ? `${lesson.review.rating}/5` : undefined}
             actionButton={
               lesson.review ? (
-                <Button className="w-full sm:w-auto bg-[#A3B0B9] hover:bg-[#8d9ba4] text-white rounded-lg px-5 py-5 flex items-center gap-2 shadow-none font-medium transition-colors">
+                <Button
+                  onClick={() => setSelectedLessonForReview(lesson)}
+                  className="w-full sm:w-auto bg-[#A3B0B9] hover:bg-[#8d9ba4] text-white rounded-lg px-5 py-5 flex items-center gap-2 shadow-none font-medium transition-colors"
+                >
                   <Star size={16} strokeWidth={2.5} />
                   View Review
                 </Button>
