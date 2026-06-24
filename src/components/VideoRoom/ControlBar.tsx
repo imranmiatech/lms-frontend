@@ -5,7 +5,6 @@ interface ControlBarProps {
   micOn: boolean;
   cameraOn: boolean;
   screenSharing: boolean;
-  role: "teacher" | "student";
   toggleMic: () => void;
   toggleCamera: () => void;
   toggleScreenShare: () => void;
@@ -18,7 +17,6 @@ export default function ControlBar({
   micOn,
   cameraOn,
   screenSharing,
-  role,
   toggleMic,
   toggleCamera,
   toggleScreenShare,
@@ -54,10 +52,9 @@ export default function ControlBar({
         {cameraOn ? <Video size={20} /> : <VideoOff size={20} />}
       </Button>
 
-      {/* Screen Share (Only for Teachers usually, but can be configured) */}
-      {role === "teacher" && (
-        <Button
-          variant="outline"
+      {/* Screen Share (Available for both Teacher and Student) */}
+      <Button
+        variant="outline"
           onClick={toggleScreenShare}
           className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
             screenSharing
@@ -67,7 +64,6 @@ export default function ControlBar({
         >
           <MonitorUp size={20} />
         </Button>
-      )}
 
       {/* Chat Toggle */}
       {toggleChat && (

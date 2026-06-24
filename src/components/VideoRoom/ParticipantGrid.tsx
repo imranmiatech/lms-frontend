@@ -12,7 +12,7 @@ interface ParticipantGridProps {
   localAudioTrack: IMicrophoneAudioTrack | null;
   localScreenTrack?: ILocalVideoTrack | null;
   remoteUsers: IAgoraRTCRemoteUser[];
-  remoteUserName?: string;
+  userNames?: Record<string, string>;
   isCameraOn: boolean;
 }
 
@@ -22,7 +22,7 @@ export default function ParticipantGrid({
   localVideoTrack,
   localScreenTrack,
   remoteUsers,
-  remoteUserName = "Remote User",
+  userNames = {},
   isCameraOn,
 }: ParticipantGridProps) {
   const [pinnedId, setPinnedId] = useState<ParticipantId | null>(null);
@@ -80,7 +80,7 @@ export default function ParticipantGrid({
       return (
         <RemoteUserCard
           user={remoteUser}
-          name={remoteUserName}
+          name={userNames[remoteUser.uid] || "Remote User"}
           isPinned={true}
           onPin={() => handlePin(remoteUser.uid)}
         />
@@ -147,7 +147,7 @@ export default function ParticipantGrid({
                 >
                   <RemoteUserCard
                     user={user}
-                    name={remoteUserName}
+                    name={userNames[user.uid] || "Remote User"}
                     isPinned={false}
                     onPin={() => handlePin(user.uid)}
                   />
@@ -184,7 +184,7 @@ export default function ParticipantGrid({
             <div key={user.uid} className="w-full h-full min-h-[200px] flex-1">
               <RemoteUserCard
                 user={user}
-                name={remoteUserName}
+                name={userNames[user.uid] || "Remote User"}
                 isPinned={false}
                 onPin={() => handlePin(user.uid)}
               />

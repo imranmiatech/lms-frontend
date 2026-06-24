@@ -7,6 +7,7 @@ import {
   useGetTeacherJoinPreviewQuery,
   useJoinTeacherLessonMutation,
 } from "@/redux/features/agora/agoraApi";
+import { useAppSelector } from "@/redux/hooks/redux-hook";
 
 export default function TeacherWaitingRoom() {
   const { courseId, curriculumIndex } = useParams<{
@@ -22,6 +23,7 @@ export default function TeacherWaitingRoom() {
     );
 
   const [joinLesson, { isLoading: isJoining }] = useJoinTeacherLessonMutation();
+  const user = useAppSelector((state) => state.auth.user);
 
   const [hasCamera, setHasCamera] = useState(false);
   const [hasMic, setHasMic] = useState(false);
@@ -89,7 +91,7 @@ export default function TeacherWaitingRoom() {
             role: "teacher",
             lessonDetails: {
               title: res.data.lesson?.title || "Live Class",
-              mentor: "You (Teacher)",
+              mentor: user?.name || "Teacher",
             },
             roomContext: {
               roomType: "GROUP",
