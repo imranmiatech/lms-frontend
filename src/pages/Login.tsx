@@ -4,6 +4,7 @@ import { useLoginMutation } from "@/redux/features/auth/authApi";
 import loginImg from "@/assets/auth/login/loginimg.png";
 import { EyeOff, Eye } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
+import { toast } from "sonner";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -39,6 +40,7 @@ const Login = () => {
               login({ email, password })
                 .unwrap()
                 .then((res) => {
+                  toast.success(res?.message || "Login successful");
                   const user = res?.user;
                   const userRole = (user?.role || "").toString().toLowerCase();
                   if (userRole.includes("student")) {
@@ -51,6 +53,7 @@ const Login = () => {
                 })
                 .catch((err) => {
                   console.error("Login failed", err);
+                  toast.error(err?.data?.message || "Login failed. Please check your credentials.");
                 });
             }}
           >
