@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  Search,
-  ChevronDown,
-  Calendar,
-  RefreshCw,
-  AlertCircle,
-  Info,
-} from "lucide-react";
+import { Search, ChevronDown, RefreshCw, AlertCircle } from "lucide-react";
 import { useGetPayoutsQuery } from "@/redux/features/admin/adminPayout/adminPayoutApi";
 
 const PayoutManagementTable: React.FC = () => {
@@ -349,13 +342,13 @@ const PayoutManagementTable: React.FC = () => {
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex flex-col">
                               <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
-                                <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                                {/* <Calendar className="w-3.5 h-3.5 text-gray-400" /> */}
                                 <span>{payout.dateLabel}</span>
                               </div>
                               {payout.status.toUpperCase() === "ON_HOLD" &&
                                 payout.holdUntil && (
-                                  <span className="text-[10px] text-amber-600 mt-1 flex items-center gap-1">
-                                    <Info className="w-3 h-3" />
+                                  <span className="text-[12px] text-amber-600 mt-1 flex items-center gap-1">
+                                    {/* <Info className="w-3 h-3" /> */}
                                     Hold until{" "}
                                     {new Date(
                                       payout.holdUntil,

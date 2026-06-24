@@ -9,6 +9,7 @@ import {
   Wallet,
   Headphones,
   Settings,
+  Mail,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
@@ -48,6 +49,11 @@ const ADMIN_LINKS: SidebarLink[] = [
     label: "Support",
     path: "/admin-dashboard/support",
     icon: <Headphones size={20} />,
+  },
+  {
+    label: "Subscribtion",
+    path: "/admin-dashboard/subscribtion",
+    icon: <Mail size={20} />,
   },
   {
     label: "Settings",
