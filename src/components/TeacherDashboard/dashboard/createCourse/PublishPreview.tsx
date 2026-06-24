@@ -19,29 +19,9 @@ import {
 } from "../../../../redux/hooks/redux-hook";
 import { resetCourseForm } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import { usePublishCourseMutation } from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
+import { useCoursePath } from "./useCoursePath";
 import type { RootState } from "@/redux/store";
 
-// Define the complete shape of the course form state
-interface CourseFormState {
-  title?: string;
-  startDate?: string;
-  time?: string;
-  timeZone?: string;
-  courseDuration?: number;
-  classDuration?: number;
-  language?: string;
-  pricePerStudent?: number;
-  extraInfos?: string[];
-  description?: string;
-  category?: string;
-  image?: string;
-  minStudent?: number;
-  maxStudent?: number;
-  enrollmentDeadline?: string;
-  courseId?: string | null;
-}
-
-// Define the shape of detail row items
 interface DetailRow {
   icon: React.ReactNode;
   label: string;
@@ -52,16 +32,19 @@ const PublishPreview: React.FC = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const dispatch = useAppDispatch();
+  const { basePath } = useCoursePath();
 
-  // Properly typed selector
-  const courseForm = useAppSelector(
-    (state: RootState) => state.courseForm as CourseFormState,
-  );
+  const courseForm = useAppSelector((state: RootState) => state.courseForm);
+
   const [publishCourse, { isLoading: isPublishing }] =
     usePublishCourseMutation();
   const [isPublished, setIsPublished] = useState(false);
 
-  // Format ISO date to readable
+  /**
+   * Formats an ISO date string into a human-readable date.
+   * The backend returns "2026-07-06T00:00:00.000Z" — we parse and
+   * display as "July 6, 2026".
+   */
   const formatDate = (iso: string): string => {
     if (!iso) return "—";
     try {
@@ -75,19 +58,34 @@ const PublishPreview: React.FC = () => {
     }
   };
 
-  // Safely get extraInfos array
+  /**
+   * Formats a 24-hour time "14:00" to a display-friendly "2:00 PM".
+   * The time field in redux is stored as "HH:MM" (24-hour) to match the API.
+   */
+  const formatTime = (time: string): string => {
+    if (!time) return "";
+    const [hourStr, minuteStr] = time.split(":");
+    const hour = parseInt(hourStr, 10);
+    const modifier = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+    return `${displayHour}:${minuteStr} ${modifier}`;
+  };
+
   const extraInfos: string[] = courseForm.extraInfos || [];
 
-  // Split benefits into two columns
   const BENEFITS_LEFT: string[] = extraInfos.slice(
     0,
-    Math.ceil(extraInfos.length / 2),
+    Math.ceil(extraInfos.length / 2)
   );
   const BENEFITS_RIGHT: string[] = extraInfos.slice(
-    Math.ceil(extraInfos.length / 2),
+    Math.ceil(extraInfos.length / 2)
   );
 
-  // Properly typed detail rows array
+  // Build the "Starts" label: "July 6, 2026, 2:00 PM (UTC-5 (EST))"
+  const startsValue = courseForm.startDate
+    ? `${formatDate(courseForm.startDate)}, ${formatTime(courseForm.time || "")} (${courseForm.timeZone || ""})`
+    : "—";
+
   const detailRows: DetailRow[] = [
     {
       icon: (
@@ -101,9 +99,7 @@ const PublishPreview: React.FC = () => {
         <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 shrink-0" />
       ),
       label: "Starts",
-      value: courseForm.startDate
-        ? `${formatDate(courseForm.startDate)}, ${courseForm.time || ""} (${courseForm.timeZone || ""})`
-        : "—",
+      value: startsValue,
     },
     {
       icon: (
@@ -227,9 +223,7 @@ const PublishPreview: React.FC = () => {
 
       <div className="flex items-center justify-between mt-4 sm:mt-6 gap-3">
         <button
-          onClick={() =>
-            navigate("/teacher/create-course/pricing-capacity" + search)
-          }
+          onClick={() => navigate(`${basePath}/pricing-capacity` + search)}
           className="flex cursor-pointer items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-xs sm:text-sm font-medium text-gray-800 hover:bg-gray-50 transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" /> Previous
@@ -241,7 +235,9 @@ const PublishPreview: React.FC = () => {
           style={{ background: "linear-gradient(135deg, #0E3128, #185D4B)" }}
         >
           {isPublishing ? "Publishing..." : "Publish courses"}
-          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          {!isPublishing && (
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          )}
         </button>
       </div>
 

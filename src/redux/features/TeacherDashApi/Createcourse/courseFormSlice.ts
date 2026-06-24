@@ -1,7 +1,5 @@
-// features/course/courseFormSlice.ts
-
+// features/TeacherDashApi/Createcourse/courseFormSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
 import { initialCourseFormState, type CurriculumItem } from "./courseTypes";
 
 const courseFormSlice = createSlice({
@@ -22,15 +20,11 @@ const courseFormSlice = createSlice({
         ) {
             Object.assign(state, action.payload);
         },
-        // Now stores full curriculum items (id/title/date/time) instead of
-        // plain title strings, so lesson-level edits can be tracked and
-        // patched individually once each item has a backend id.
+
         updateCurriculums(state, action: PayloadAction<CurriculumItem[]>) {
             state.curriculums = action.payload;
         },
-        // Patch a single curriculum item in place (used after a successful
-        // PATCH /course/{id}/curriculum-items/{curriculumItemId} call so the
-        // redux copy stays in sync with the backend).
+
         updateCurriculumItem(state, action: PayloadAction<CurriculumItem>) {
             const idx = state.curriculums.findIndex(
                 (c) => c.id === action.payload.id
@@ -39,6 +33,7 @@ const courseFormSlice = createSlice({
                 state.curriculums[idx] = action.payload;
             }
         },
+
         updateSchedule(
             state,
             action: PayloadAction<{
@@ -52,6 +47,7 @@ const courseFormSlice = createSlice({
         ) {
             Object.assign(state, action.payload);
         },
+
         updatePricing(
             state,
             action: PayloadAction<{
@@ -63,9 +59,11 @@ const courseFormSlice = createSlice({
         ) {
             Object.assign(state, action.payload);
         },
+
         setCourseId(state, action: PayloadAction<string>) {
             state.courseId = action.payload;
         },
+
         resetCourseForm() {
             return initialCourseFormState;
         },

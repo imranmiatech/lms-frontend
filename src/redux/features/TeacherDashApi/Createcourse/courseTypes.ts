@@ -1,9 +1,21 @@
 // types/courseTypes.ts
 
+// ─────────────────────────────────────────────
+// Request / payload types
+// ─────────────────────────────────────────────
+
+/**
+ * A single curriculum item as sent to POST /course/create or
+ * PATCH /course/{id}/curriculum-items/{curriculumItemId}.
+ *
+ * Swagger expects:
+ *   date: "2026-07-06"          ← plain date string (YYYY-MM-DD), NOT ISO
+ *   time: "14:00"               ← 24-hour "HH:MM", NOT "10:00 AM"
+ */
 export interface CurriculumItemPayload {
     title: string;
-    date: string; // ISO string
-    time: string; // "HH:MM AM/PM"
+    date: string; // "YYYY-MM-DD"
+    time: string; // "HH:MM" (24-hour)
 }
 
 export interface CoursePayload {
@@ -14,10 +26,10 @@ export interface CoursePayload {
     topics: string[];
     requirement: string;
     image: string;
-    curriculums: string[]; // sent as plain titles on initial course creation
+    curriculums: string[];         // comma-separated lesson titles (initial creation)
     curriculumItems?: CurriculumItemPayload[];
-    startDate: string; // ISO string
-    time: string;
+    startDate: string;             // "YYYY-MM-DD" for API; stored as ISO in redux
+    time: string;                  // "HH:MM" (24-hour)
     timeZone: string;
     classDuration: number;
     language: string;
@@ -25,8 +37,12 @@ export interface CoursePayload {
     pricePerStudent: number;
     minStudent: number;
     maxStudent: number;
-    enrollmentDeadline: string; // ISO string
+    enrollmentDeadline: string;    // "YYYY-MM-DD" for API; stored as ISO in redux
 }
+
+// ─────────────────────────────────────────────
+// Response types (as returned by the backend)
+// ─────────────────────────────────────────────
 
 export interface TutorProfile {
     avatarUrl: string | null;
@@ -44,15 +60,22 @@ export interface Tutor {
     profile: TutorProfile;
 }
 
-// A single curriculum/lesson item as returned by the backend once a course
-// exists. This is the shape the PATCH /course/{id}/curriculum-items/{curriculumItemId}
-// endpoint reads and writes.
+/**
+ * A curriculum/lesson item as returned by the backend.
+ *
+ * Swagger response shape:
+ *   id:       "989bdbc3-..."
+ *   courseId: "0cded170-..."
+ *   title:    "Introduction"
+ *   date:     "2026-07-06T00:00:00.000Z"  ← full ISO (backend adds time part)
+ *   time:     "14:00"                      ← 24-hour "HH:MM"
+ */
 export interface CurriculumItem {
     id: string;
     courseId: string;
     title: string;
-    date: string; // ISO date string, e.g. "2026-07-08T00:00:00.000Z"
-    time: string; // 12-hour clock string, e.g. "10:00 AM"
+    date: string; // ISO date string from backend, e.g. "2026-07-06T00:00:00.000Z"
+    time: string; // 24-hour clock, e.g. "14:00"
 }
 
 export interface Course {
@@ -64,7 +87,7 @@ export interface Course {
     extraInfos: string[];
     topics: string[];
     requirement: string;
-    image: string;
+    image: string | null;
     curriculums: string[];
     curriculumItems?: CurriculumItem[];
     startDate: string;
@@ -104,8 +127,8 @@ export interface DeleteCourseResponse {
 // Payload/response for PATCH /course/{id}/curriculum-items/{curriculumItemId}
 export interface UpdateCurriculumItemPayload {
     title?: string;
-    date?: string; // ISO date string
-    time?: string; // "HH:MM AM/PM"
+    date?: string;  // "YYYY-MM-DD"
+    time?: string;  // "HH:MM" (24-hour)
 }
 
 export interface UpdateCurriculumItemResponse {
@@ -114,7 +137,19 @@ export interface UpdateCurriculumItemResponse {
     data: CurriculumItem;
 }
 
-// Redux state for course form wizard
+// ─────────────────────────────────────────────
+// Redux state
+// ─────────────────────────────────────────────
+
+/**
+ * The Redux form wizard state.
+ *
+ * Date/time fields are stored in their most useful UI form here:
+ *   startDate / enrollmentDeadline → ISO string (for easy Date construction)
+ *   time                           → "HH:MM" 24-hour (matches API & <input type="time">)
+ *
+ * CurriculumItem.time is also "HH:MM" 24-hour to match the API.
+ */
 export interface CourseFormState {
     // Step 1: Basic Info
     title: string;
@@ -126,13 +161,11 @@ export interface CourseFormState {
     image: string;
 
     // Step 2: Lessons / Curriculum
-    // Stored as full curriculum items (not plain strings) so each lesson
-    // can carry its own backend id, date and time once the course exists.
     curriculums: CurriculumItem[];
 
     // Step 3: Schedule
-    startDate: string;
-    time: string;
+    startDate: string;            // ISO string in redux, e.g. "2026-07-06T00:00:00.000Z"
+    time: string;                 // "HH:MM" 24-hour, e.g. "14:00"
     timeZone: string;
     classDuration: number;
     language: string;
@@ -142,10 +175,10 @@ export interface CourseFormState {
     pricePerStudent: number;
     minStudent: number;
     maxStudent: number;
-    enrollmentDeadline: string;
+    enrollmentDeadline: string;   // ISO string in redux
 
     // Meta
-    courseId: string | null; // set after first creation (for edit/patch flow)
+    courseId: string | null;
 }
 
 export const initialCourseFormState: CourseFormState = {
@@ -169,6 +202,10 @@ export const initialCourseFormState: CourseFormState = {
     enrollmentDeadline: "",
     courseId: null,
 };
+
+// ─────────────────────────────────────────────
+// Group classes (separate feature)
+// ─────────────────────────────────────────────
 
 export interface TutorGroupClass {
     courseId: string;

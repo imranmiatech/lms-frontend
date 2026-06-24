@@ -1,7 +1,7 @@
 // components/shared/Header.tsx
 
 import { Bell, Menu, Trash2, CheckCheck, User } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -22,6 +22,7 @@ import type { Notification } from "../../redux/features/TeacherDashApi/notificat
 
 export interface HeaderProps {
   title?: string;
+  role?: "teacher" | "student";
   user: {
     name: string;
     role: string;
@@ -162,15 +163,19 @@ export default function Header({
   title,
   user,
   links,
+  role = "teacher",
   themeClass = "theme-student",
 }: HeaderProps) {
   const [open, setOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
+  const [visibleCount, setVisibleCount] = useState(5);
 
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
+  const navigate = useNavigate();
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
@@ -180,7 +185,7 @@ export default function Header({
     isLoading,
     isFetching,
   } = useGetNotificationsQuery(
-    { page: 1, limit: 20 },
+    { page: 1, limit: 10 },
     { skip: !showNotifications }, // only fetch when dropdown is open
   );
 
@@ -193,7 +198,14 @@ export default function Header({
   const [deleteNotification] = useDeleteNotificationMutation();
 
   const notifications: Notification[] = notificationsData?.data ?? [];
+  const totalNotifications = notificationsData?.meta?.total ?? 0;
   const unreadCount = unreadData?.data?.unreadCount ?? 0;
+
+  // Slice to visibleCount (5 initially, up to 10 via scroll)
+  const visibleNotifications = notifications.slice(0, visibleCount);
+  const hasMore = visibleCount < notifications.length;
+  const hasViewAll = totalNotifications > 10;
+  const allNotificationsPath = `/${role}/all-notifications`;
 
   // ─── Close on outside click ───────────────────────────────────────────────
   useEffect(() => {
@@ -219,7 +231,18 @@ export default function Header({
         right: window.innerWidth - rect.right,
       });
     }
+    // reset visible count each time the dropdown is toggled open
+    if (!showNotifications) setVisibleCount(5);
     setShowNotifications((prev) => !prev);
+  };
+
+  // ─── Scroll-to-load more handler ─────────────────────────────────────────
+  const handleListScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+    if (nearBottom && hasMore) {
+      setVisibleCount(10); // reveal the next 5 (up to 10 total)
+    }
   };
 
   const handleMarkAllRead = async () => {
@@ -331,22 +354,36 @@ export default function Header({
               </div>
 
               {/* Body */}
-              <div className="max-h-[380px] overflow-y-auto custom-scrollbar">
+              <div
+                ref={listRef}
+                onScroll={handleListScroll}
+                className="max-h-[380px] overflow-y-auto custom-scrollbar"
+              >
                 {isLoading || isFetching ? (
                   <>
                     <NotificationSkeleton />
                     <NotificationSkeleton />
                     <NotificationSkeleton />
                   </>
-                ) : notifications.length > 0 ? (
-                  notifications.map((n) => (
-                    <NotificationItem
-                      key={n.id}
-                      notification={n}
-                      onRead={handleMarkOneRead}
-                      onDelete={handleDelete}
-                    />
-                  ))
+                ) : visibleNotifications.length > 0 ? (
+                  <>
+                    {visibleNotifications.map((n) => (
+                      <NotificationItem
+                        key={n.id}
+                        notification={n}
+                        onRead={handleMarkOneRead}
+                        onDelete={handleDelete}
+                      />
+                    ))}
+                    {/* Scroll hint when more items exist */}
+                    {hasMore && (
+                      <div className="py-3 text-center">
+                        <p className="text-[11px] text-gray-400 font-medium animate-bounce">
+                          ↓ Scroll for more
+                        </p>
+                      </div>
+                    )}
+                  </>
                 ) : (
                   <div className="py-12 text-center">
                     <Bell
@@ -366,9 +403,23 @@ export default function Header({
 
               {/* Footer */}
               <div className="p-3 border-t border-gray-50 text-center">
-                <button className="text-[13px] font-bold text-gray-500 hover:text-gray-800 cursor-pointer transition-colors w-full py-1">
-                  View all activity
-                </button>
+                {hasViewAll ? (
+                  <button
+                    onClick={() => {
+                      setShowNotifications(false);
+                      navigate(allNotificationsPath);
+                    }}
+                    className="text-[13px] font-bold text-orange-500 hover:text-orange-600 cursor-pointer transition-colors w-full py-1 hover:underline"
+                  >
+                    View all activity →
+                  </button>
+                ) : (
+                  <span className="text-[12px] text-gray-300 font-medium">
+                    {notifications.length === 0
+                      ? "No notifications"
+                      : `Showing all ${notifications.length} notification${notifications.length > 1 ? "s" : ""}`}
+                  </span>
+                )}
               </div>
             </motion.div>
           )}

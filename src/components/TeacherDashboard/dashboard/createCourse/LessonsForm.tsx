@@ -13,58 +13,45 @@ import {
 import { useUpdateCurriculumItemMutation } from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
 import type { CurriculumItem } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 import StepNavButtons from "./StepNavButtons";
+import { useCoursePath } from "./useCoursePath";
 import type { RootState } from "@/redux/store";
 
-// Local lesson shape. `id` is either a real backend curriculum-item id
-// (once the course/lessons exist on the server) or a temporary client-side
-// id (prefixed "temp-") for lessons that haven't been persisted yet.
+/**
+ * Local lesson shape.
+ *
+ * `id`          – real backend curriculum-item id (once persisted) or a
+ *                 temporary "temp-{n}" id for lessons not yet on the server.
+ * `isPersisted` – true once the lesson exists in the backend.
+ *
+ * Time is stored as "HH:MM" (24-hour) throughout this component to match:
+ *   • <input type="time"> native value format
+ *   • The API field (Swagger shows time: "14:00", NOT "02:00 PM")
+ */
 interface Lesson {
   id: string;
   isPersisted: boolean;
   title: string;
-  date: string; // ISO date string, e.g. "2026-07-08T00:00:00.000Z", or ""
-  time: string; // "HH:MM AM/PM", or ""
+  date: string;        // ISO date string, e.g. "2026-07-06T00:00:00.000Z", or ""
+  time: string;        // "HH:MM" 24-hour, e.g. "14:00", or ""
   savingField: "title" | "date" | "time" | null;
 }
 
 let tempIdCounter = 0;
 const makeTempId = (): string => `temp-${Date.now()}-${tempIdCounter++}`;
 
-// --- Conversion helpers between API formats and native input formats ---
+// ─── Date conversion helpers ───────────────────────────────────────────────
 
-// API date "2026-07-08T00:00:00.000Z" -> input[type=date] "2026-07-08"
+/** "2026-07-06T00:00:00.000Z" → "2026-07-06"  (for <input type="date">) */
 const isoToInputDate = (iso: string): string =>
   iso ? iso.substring(0, 10) : "";
 
-// input[type=date] "2026-07-08" -> API ISO "2026-07-08T00:00:00.000Z"
+/** "2026-07-06" → "2026-07-06T00:00:00.000Z"  (for redux / API date field) */
 const inputDateToIso = (value: string): string =>
   value ? `${value}T00:00:00.000Z` : "";
 
-// API time "10:00 AM" -> input[type=time] "10:00" (24h)
-const apiTimeToInputTime = (apiTime: string): string => {
-  if (!apiTime) return "";
-  const [time, modifier] = apiTime.trim().split(" ");
-  if (!time || !modifier) return "";
-  const [hourStr, minuteStr] = time.split(":");
-  let hour = parseInt(hourStr, 10);
-  if (modifier.toUpperCase() === "AM") {
-    if (hour === 12) hour = 0;
-  } else if (modifier.toUpperCase() === "PM") {
-    if (hour !== 12) hour += 12;
-  }
-  return `${String(hour).padStart(2, "0")}:${minuteStr}`;
-};
-
-// input[type=time] "10:00" (24h) -> API time "10:00 AM"
-const inputTimeToApiTime = (value: string): string => {
-  if (!value) return "";
-  const [hourStr, minuteStr] = value.split(":");
-  let hour = parseInt(hourStr, 10);
-  const modifier = hour >= 12 ? "PM" : "AM";
-  hour = hour % 12;
-  if (hour === 0) hour = 12;
-  return `${String(hour).padStart(2, "0")}:${minuteStr} ${modifier}`;
-};
+// ─── No time conversion needed ─────────────────────────────────────────────
+// The API uses "HH:MM" (24-hour) and so does <input type="time">.
+// We store and send the value as-is.
 
 const TITLE_DEBOUNCE_MS = 600;
 
@@ -72,13 +59,14 @@ const LessonsForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
+  const { basePath } = useCoursePath();
 
   const courseId = useAppSelector(
-    (state: RootState): string | null => state.courseForm.courseId,
+    (state: RootState): string | null => state.courseForm.courseId
   );
 
   const savedCurriculums = useAppSelector(
-    (state: RootState): CurriculumItem[] => state.courseForm.curriculums || [],
+    (state: RootState): CurriculumItem[] => state.courseForm.curriculums || []
   );
 
   const [updateCurriculumItemMutation] = useUpdateCurriculumItemMutation();
@@ -90,66 +78,42 @@ const LessonsForm: React.FC = () => {
           id: item.id,
           isPersisted: true,
           title: item.title,
-          date: item.date,
-          time: item.time,
+          date: item.date,   // ISO string from backend
+          time: item.time,   // "HH:MM" from backend
           savingField: null,
-        }),
+        })
       );
     }
     return [
-      {
-        id: makeTempId(),
-        isPersisted: false,
-        title: "",
-        date: "",
-        time: "",
-        savingField: null,
-      },
-      {
-        id: makeTempId(),
-        isPersisted: false,
-        title: "",
-        date: "",
-        time: "",
-        savingField: null,
-      },
-      {
-        id: makeTempId(),
-        isPersisted: false,
-        title: "",
-        date: "",
-        time: "",
-        savingField: null,
-      },
+      { id: makeTempId(), isPersisted: false, title: "", date: "", time: "", savingField: null },
+      { id: makeTempId(), isPersisted: false, title: "", date: "", time: "", savingField: null },
+      { id: makeTempId(), isPersisted: false, title: "", date: "", time: "", savingField: null },
     ];
   };
 
   const [lessons, setLessons] = useState<Lesson[]>(buildInitialLessons);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  // Refs to the hidden native date/time inputs, keyed by lesson id,
-  // so clicking the icon opens the native picker.
   const dateInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const timeInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-
-  // Debounce timers for title edits, keyed by lesson id.
-  const titleDebounceRefs = useRef<
-    Record<string, ReturnType<typeof setTimeout>>
-  >({});
+  const titleDebounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const setLessonField = (id: string, patch: Partial<Lesson>): void => {
     setLessons((prev: Lesson[]): Lesson[] =>
-      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, ...patch } : l)),
+      prev.map((l: Lesson): Lesson => (l.id === id ? { ...l, ...patch } : l))
     );
   };
 
-  // Pushes a single field update to the backend for an already-persisted
-  // lesson, then syncs the redux copy on success. No-ops for lessons that
-  // don't have a real backend id yet (those sync on "Next" instead).
+  /**
+   * Pushes a single field update to the backend for already-persisted lessons.
+   * API expects:
+   *   date → "YYYY-MM-DD"  (plain date, NOT ISO)
+   *   time → "HH:MM"       (24-hour)
+   */
   const persistField = async (
     lesson: Lesson,
     field: "title" | "date" | "time",
-    body: { title?: string; date?: string; time?: string },
+    body: { title?: string; date?: string; time?: string }
   ): Promise<void> => {
     if (!courseId || !lesson.isPersisted) return;
 
@@ -162,8 +126,7 @@ const LessonsForm: React.FC = () => {
       }).unwrap();
       dispatch(updateCurriculumItemAction(res.data));
     } catch (err) {
-      // TODO: surface a toast/error state here once a shared notification
-      // pattern is in place. For now, fail silently and keep local edits.
+      // Surface a toast here once a shared notification pattern is in place.
       console.error(`Failed to update lesson ${field}:`, err);
     } finally {
       setLessonField(lesson.id, { savingField: null });
@@ -184,32 +147,39 @@ const LessonsForm: React.FC = () => {
     }, TITLE_DEBOUNCE_MS);
   };
 
+  /**
+   * inputValue: "2026-07-06"  (from <input type="date">)
+   * Stored in Redux/lesson as full ISO; sent to API as plain date "2026-07-06".
+   */
   const updateLessonDate = (id: string, inputValue: string): void => {
     const isoDate = inputDateToIso(inputValue);
     setLessonField(id, { date: isoDate });
 
     const lesson = lessons.find((l) => l.id === id);
     if (!lesson) return;
-    persistField({ ...lesson, date: isoDate }, "date", { date: isoDate });
+    // API expects plain date "YYYY-MM-DD"
+    persistField({ ...lesson, date: isoDate }, "date", { date: inputValue });
   };
 
+  /**
+   * inputValue: "14:00"  (from <input type="time">, already 24-hour)
+   * Stored and sent as-is; no conversion needed.
+   */
   const updateLessonTime = (id: string, inputValue: string): void => {
-    const apiTime = inputTimeToApiTime(inputValue);
-    setLessonField(id, { time: apiTime });
+    setLessonField(id, { time: inputValue });
 
     const lesson = lessons.find((l) => l.id === id);
     if (!lesson) return;
-    persistField({ ...lesson, time: apiTime }, "time", { time: apiTime });
+    persistField({ ...lesson, time: inputValue }, "time", { time: inputValue });
   };
 
   const deleteLesson = (id: string): void => {
     if (lessons.length <= 1) return;
     setLessons((prev: Lesson[]): Lesson[] =>
-      prev.filter((l: Lesson): boolean => l.id !== id),
+      prev.filter((l: Lesson): boolean => l.id !== id)
     );
-    // NOTE: no DELETE /course/{id}/curriculum-items/{curriculumItemId}
-    // endpoint has been provided yet — once available, call it here for
-    // lessons where isPersisted is true.
+    // TODO: Call DELETE /course/{courseId}/curriculum-items/{id} once
+    // the endpoint is available, for lessons where isPersisted is true.
   };
 
   const addLesson = (): void => {
@@ -246,6 +216,13 @@ const LessonsForm: React.FC = () => {
     }
   };
 
+  /**
+   * Sync local state to Redux and navigate to the next step.
+   *
+   * For new (un-persisted) lessons the id is a temp string — that's fine here
+   * because PricingCapacityForm rebuilds curriculumItems from Redux and uses
+   * title/date/time only (not the id) when posting to the API.
+   */
   const handleNext = (): void => {
     const curriculums: CurriculumItem[] = lessons
       .filter((l: Lesson): boolean => l.title.trim() !== "")
@@ -254,12 +231,12 @@ const LessonsForm: React.FC = () => {
           id: l.id,
           courseId: courseId || "",
           title: l.title.trim(),
-          date: l.date,
-          time: l.time,
-        }),
+          date: l.date,   // ISO string (or "") — converted to plain date on submit
+          time: l.time,   // "HH:MM" — used as-is
+        })
       );
     dispatch(updateCurriculums(curriculums));
-    navigate("/teacher/create-course/schedule" + search);
+    navigate(`${basePath}/schedule` + search);
   };
 
   return (
@@ -273,8 +250,10 @@ const LessonsForm: React.FC = () => {
           {lessons.map((lesson: Lesson, idx: number) => {
             const isHovered = hoveredId === lesson.id;
             const isFirst = idx === 0;
+            // Date display: show plain date for the title attr tooltip
             const inputDateValue = isoToInputDate(lesson.date);
-            const inputTimeValue = apiTimeToInputTime(lesson.time);
+            // Time is already "HH:MM" — use directly
+            const inputTimeValue = lesson.time;
 
             return (
               <div
@@ -315,7 +294,6 @@ const LessonsForm: React.FC = () => {
                   <Loader2 className="w-3.5 h-3.5 text-orange-400 animate-spin shrink-0" />
                 )}
 
-                {/* Date / Time / Delete action icons */}
                 <div
                   className="flex items-center gap-1 sm:gap-1.5 shrink-0 transition-opacity duration-200"
                   style={{ opacity: isHovered ? 1 : 0.55 }}
@@ -332,9 +310,7 @@ const LessonsForm: React.FC = () => {
                       <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </button>
                     <input
-                      ref={(el) => {
-                        dateInputRefs.current[lesson.id] = el;
-                      }}
+                      ref={(el) => { dateInputRefs.current[lesson.id] = el; }}
                       type="date"
                       value={inputDateValue}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -353,14 +329,12 @@ const LessonsForm: React.FC = () => {
                       onClick={() => openTimePicker(lesson.id)}
                       className="p-1.5 rounded-lg text-gray-400 hover:text-orange-500 hover:bg-orange-50 transition-colors duration-150 cursor-pointer"
                       aria-label={`Set time for lesson ${idx + 1}`}
-                      title={lesson.time ? lesson.time : "Set time"}
+                      title={inputTimeValue ? inputTimeValue : "Set time"}
                     >
                       <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     </button>
                     <input
-                      ref={(el) => {
-                        timeInputRefs.current[lesson.id] = el;
-                      }}
+                      ref={(el) => { timeInputRefs.current[lesson.id] = el; }}
                       type="time"
                       value={inputTimeValue}
                       onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -377,11 +351,10 @@ const LessonsForm: React.FC = () => {
                     type="button"
                     onClick={() => deleteLesson(lesson.id)}
                     disabled={isFirst}
-                    className={`p-1.5 rounded-lg transition-colors duration-150 ${
-                      isFirst
+                    className={`p-1.5 rounded-lg transition-colors duration-150 ${isFirst
                         ? "text-gray-200 cursor-not-allowed"
                         : "text-red-300 hover:text-red-500 hover:bg-red-50 cursor-pointer"
-                    }`}
+                      }`}
                     aria-label="Delete lesson"
                   >
                     <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -412,8 +385,8 @@ const LessonsForm: React.FC = () => {
       </div>
 
       <StepNavButtons
-        prevPath="/teacher/create-course/basic-info"
-        nextPath="/teacher/create-course/schedule"
+        prevPath={`${basePath}/basic-info`}
+        nextPath={`${basePath}/schedule`}
         onNext={handleNext}
       />
     </>

@@ -8,17 +8,20 @@ import {
 import {
   updatePricing,
   setCourseId,
+  updateCurriculums,
 } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import {
   useCreateCourseMutation,
   useUpdateCourseMutation,
 } from "../../../../redux/features/TeacherDashApi/Createcourse/courseApi";
-import type { CoursePayload } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 import StepNavButtons from "./StepNavButtons";
+import { useCoursePath } from "./useCoursePath";
 import toast from "react-hot-toast";
 import type { RootState } from "@/redux/store";
+import type { CurriculumItem } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 
-// Define NumberInput component props
+// ─── NumberInput ───────────────────────────────────────────────────────────
+
 interface NumberInputProps {
   label: string;
   value: number;
@@ -55,34 +58,36 @@ const NumberInput: React.FC<NumberInputProps> = ({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         onWheel={(e) => e.currentTarget.blur()}
-        className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${prefix ? "pl-0" : "pl-4"}`}
+        className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${prefix ? "pl-0" : "pl-4"
+          }`}
       />
     </div>
   </div>
 );
 
+// ─── Component ─────────────────────────────────────────────────────────────
+
 const PricingCapacityForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
+  const { basePath } = useCoursePath();
 
-  // Pull the slice directly — its type already matches RootState["courseForm"],
-  // so no manual cast (and no stale local interface) is needed.
   const saved = useAppSelector((state: RootState) => state.courseForm);
 
   const [pricePerStudent, setPricePerStudent] = useState<number>(
-    saved.pricePerStudent || 210,
+    saved.pricePerStudent || 210
   );
   const [maximumStudent, setMaximumStudent] = useState<number>(
-    saved.maxStudent || 20,
+    saved.maxStudent || 20
   );
   const [minimumStudent, setMinimumStudent] = useState<number>(
-    saved.minStudent || 5,
+    saved.minStudent || 5
   );
   const [enrolmentDeadline, setEnrolmentDeadline] = useState<string>(
     saved.enrollmentDeadline
       ? saved.enrollmentDeadline.split("T")[0]
-      : "2026-05-31",
+      : "2026-05-31"
   );
 
   const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
@@ -91,69 +96,98 @@ const PricingCapacityForm: React.FC = () => {
   const isLoading = isCreating || isUpdating;
 
   const handleNext = async (): Promise<void> => {
-    // 1. Save pricing to Redux
-    const pricing = {
-      pricePerStudent,
-      minStudent: minimumStudent,
-      maxStudent: maximumStudent,
-      enrollmentDeadline: enrolmentDeadline
-        ? new Date(enrolmentDeadline).toISOString()
-        : "",
-    };
-    dispatch(updatePricing(pricing));
+    console.log("🚀 handleNext fired");
+    console.log("saved.curriculums →", saved.curriculums);
 
-    // 2. Build full payload from Redux state + current pricing
-    // CoursePayload.curriculums is string[] (plain titles, used only on
-    // initial create) while saved.curriculums is now CurriculumItem[]
-    // (carries id/date/time once lessons exist on the backend) — map down
-    // to titles here for the create/update request.
-    const curriculumTitles: string[] = (saved.curriculums || []).map(
-      (item) => item.title,
+    // ── 0. Validate ───────────────────────────────────────────────────────
+    const validLessons = (saved.curriculums || []).filter(
+      (item) => item.title.trim() !== ""
+    );
+    console.log("validLessons →", validLessons);
+
+    if (validLessons.length === 0) {
+      toast.error("Go back to Lessons and add at least one lesson title.");
+      return;
+    }
+
+    // ── 1. Persist pricing to Redux ───────────────────────────────────────
+    dispatch(
+      updatePricing({
+        pricePerStudent,
+        minStudent: minimumStudent,
+        maxStudent: maximumStudent,
+        enrollmentDeadline: enrolmentDeadline
+          ? new Date(enrolmentDeadline).toISOString()
+          : "",
+      })
     );
 
-    const curriculumItems = (saved.curriculums || []).map((item) => ({
+    // ── 2. Build JSON Payload ─────────────────────────────────────────────
+    const todayIso = new Date().toISOString();
+    const curriculumItemsPayload = validLessons.map((item) => ({
       title: item.title,
-      date: item.date,
-      time: item.time,
+      date: item.date || todayIso,
+      time: item.time || "14:00",
     }));
 
-    const payload: CoursePayload = {
+    const payload = {
       title: saved.title || "Untitled Course",
       category: saved.category || "General",
       description: saved.description || "",
-      extraInfos: saved.extraInfos || [],
-      topics: saved.topics || [],
       requirement: saved.requirement || "",
-      image: saved.image || "",
-      curriculums: curriculumTitles,
-      curriculumItems,
-      startDate: saved.startDate || new Date().toISOString(),
+      topics: saved.topics || [],
+      extraInfos: saved.extraInfos || [],
+      curriculums: validLessons.map((item) => item.title),
+      curriculumItems: curriculumItemsPayload,
+      pricePerStudent: Number(pricePerStudent),
+      minStudent: Number(minimumStudent),
+      maxStudent: Number(maximumStudent),
+      classDuration: Number(saved.classDuration || 45),
       time: saved.time || "14:00",
-      timeZone: saved.timeZone || "UTC-5 (EST)",
-      classDuration: saved.classDuration || 60,
+      courseDuration: Number(saved.courseDuration || 8),
+      startDate: saved.startDate || todayIso,
+      enrollmentDeadline: enrolmentDeadline
+        ? new Date(enrolmentDeadline).toISOString()
+        : todayIso,
       language: saved.language || "English",
-      courseDuration: saved.courseDuration || 8,
-      pricePerStudent,
-      minStudent: minimumStudent,
-      maxStudent: maximumStudent,
-      enrollmentDeadline: pricing.enrollmentDeadline,
+      timeZone: saved.timeZone || "UTC-5 (EST)",
+      image: saved.image || "",
     };
 
+    console.log("📦 Submitting Course JSON Payload:", payload);
+
+    // ── 3. Call API ───────────────────────────────────────────────────────
     try {
       if (saved.courseId) {
-        // Update existing
-        await updateCourse({ id: saved.courseId, body: payload }).unwrap();
+        // UPDATE
+        const res = await updateCourse({
+          id: saved.courseId,
+          body: payload,
+        }).unwrap();
+
+        // Sync server-returned curriculum item IDs back to Redux
+        if (res.data.curriculumItems && res.data.curriculumItems.length > 0) {
+          dispatch(updateCurriculums(res.data.curriculumItems as CurriculumItem[]));
+        }
+
         toast.success("Course updated!");
         navigate(`/teacher/edit-course/${saved.courseId}/publish` + search);
       } else {
-        // Create new
+        // CREATE
         const res = await createCourse(payload).unwrap();
+
         dispatch(setCourseId(res.data.id));
+
+        // Sync server-returned curriculum item IDs back to Redux
+        if (res.data.curriculumItems && res.data.curriculumItems.length > 0) {
+          dispatch(updateCurriculums(res.data.curriculumItems as CurriculumItem[]));
+        }
+
         toast.success("Course created!");
-        navigate("/teacher/create-course/publish" + search);
+        navigate(`${basePath}/publish` + search);
       }
     } catch (err: unknown) {
-      console.error(err);
+      console.error("❌ Course save failed:", err);
       toast.error("Failed to save course. Please try again.");
     }
   };
@@ -230,8 +264,8 @@ const PricingCapacityForm: React.FC = () => {
       </div>
 
       <StepNavButtons
-        prevPath="/teacher/create-course/schedule"
-        nextPath="/teacher/create-course/publish"
+        prevPath={`${basePath}/schedule`}
+        nextPath={`${basePath}/publish`}
         onNext={handleNext}
         isLoading={isLoading}
         nextLabel={isLoading ? "Saving..." : "Next"}

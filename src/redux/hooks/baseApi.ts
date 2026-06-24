@@ -14,12 +14,13 @@ const rawBaseQuery = fetchBaseQuery({
     if (token) {
       headers.set("Authorization", `Bearer ${token}`);
     }
-    headers.set("Content-Type", "application/json");
+    // ✅ Content-Type সেট করা হচ্ছে না।
+    // JSON body → RTK Query নিজেই application/json সেট করে।
+    // FormData body → browser নিজেই multipart/form-data + boundary সেট করে।
+    // manually set করলে FormData upload ভেঙে যায়।
     return headers;
   },
 });
-
-
 
 const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
   args,
@@ -38,7 +39,6 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
       };
     }
 
-    // Properly check for 401 Unauthorized errors and 404 Profile not found errors
     if (result.error) {
       const isUnauthorized = result.error.status === 401;
       type ApiErrorData = { message?: string };

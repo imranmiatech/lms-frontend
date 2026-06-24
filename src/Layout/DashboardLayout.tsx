@@ -150,6 +150,7 @@ export default function DashboardLayout({ role }: DashboardLayoutProps) {
           title={getPageTitle()}
           links={links}
           themeClass={themeClass}
+          role={role}
         />
 
         <main className="flex-1 overflow-y-auto p-6 md:p-8">

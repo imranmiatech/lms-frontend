@@ -8,7 +8,8 @@ import {
 } from "../../../../redux/hooks/redux-hook";
 import { updateSchedule } from "../../../../redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 import StepNavButtons from "./StepNavButtons";
-import type { AppRootState } from "../../../../redux/store"; // Import the actual type name
+import { useCoursePath } from "./useCoursePath";
+import type { RootState } from "@/redux/store";
 
 const TIME_ZONES = [
   "UTC-5 (EST)",
@@ -35,86 +36,85 @@ const COURSE_DURATION_LABELS = [
   "16 week",
 ];
 
-// Define the shape of the course form state
-interface CourseFormState {
-  startDate?: string;
-  time?: string;
-  timeZone?: string;
-  classDuration?: number;
-  language?: string;
-  courseDuration?: number;
+interface SelectFieldProps {
+  label: string;
+  value: string | number;
+  onChange: (v: string) => void;
+  options: string[];
+  values?: (string | number)[];
 }
+
+const SelectField: React.FC<SelectFieldProps> = ({
+  label,
+  value,
+  onChange,
+  options,
+  values,
+}) => (
+  <div>
+    <label className="block text-sm font-medium text-gray-700 mb-2">
+      {label}
+    </label>
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer"
+      >
+        {options.map((o, i) => (
+          <option key={o} value={values ? values[i] : o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+    </div>
+  </div>
+);
 
 const ScheduleForm: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { search } = useLocation();
+  const { basePath } = useCoursePath();
 
-  // FIXED: Use AppRootState (the actual exported type)
-  const saved = useAppSelector(
-    (state: AppRootState) => state.courseForm as CourseFormState,
-  );
+  // RootState is the correct alias (re-exported from store as both RootState and AppRootState)
+  const saved = useAppSelector((state: RootState) => state.courseForm);
 
+  /**
+   * startDate: stored as ISO in redux (e.g. "2026-07-06T00:00:00.000Z").
+   * <input type="date"> needs "YYYY-MM-DD", so we strip the time part.
+   */
   const [startDate, setStartDate] = useState(
-    saved.startDate ? saved.startDate.split("T")[0] : "2026-07-06",
+    saved.startDate ? saved.startDate.split("T")[0] : "2026-07-06"
   );
+
+  /**
+   * time: stored as "HH:MM" 24-hour in redux — matches <input type="time">
+   * and the API field directly. No conversion needed.
+   */
   const [time, setTime] = useState(saved.time || "14:00");
   const [timeZone, setTimeZone] = useState(saved.timeZone || "UTC-5 (EST)");
   const [classDuration, setClassDuration] = useState(saved.classDuration || 45);
   const [language, setLanguage] = useState(saved.language || "English");
   const [coursesDuration, setCoursesDuration] = useState(
-    saved.courseDuration || 8,
+    saved.courseDuration || 8
   );
 
-  // FIXED: Added proper typing for SelectField props
-  interface SelectFieldProps {
-    label: string;
-    value: string | number;
-    onChange: (v: string) => void;
-    options: string[];
-    values?: (string | number)[];
-  }
-
-  const SelectField = ({
-    label,
-    value,
-    onChange,
-    options,
-    values,
-  }: SelectFieldProps) => (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">
-        {label}
-      </label>
-      <div className="relative">
-        <select
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 cursor-pointer"
-        >
-          {options.map((o, i) => (
-            <option key={o} value={values ? values[i] : o}>
-              {o}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-      </div>
-    </div>
-  );
-
-  const handleNext = () => {
+  const handleNext = (): void => {
     dispatch(
       updateSchedule({
+        // Store as full ISO for easy Date construction later
         startDate: startDate ? new Date(startDate).toISOString() : "",
+        // "HH:MM" 24-hour — matches API and <input type="time">
         time,
         timeZone,
         classDuration: Number(classDuration),
         language,
         courseDuration: Number(coursesDuration),
-      }),
+      })
     );
-    navigate("/teacher/create-course/pricing-capacity" + search);
+    navigate(`${basePath}/pricing-capacity` + search);
   };
 
   return (
@@ -152,6 +152,10 @@ const ScheduleForm: React.FC = () => {
                 Time
               </label>
               <div className="relative">
+                {/*
+                  <input type="time"> natively uses "HH:MM" 24-hour format,
+                  which matches our redux storage and the API. No conversion needed.
+                */}
                 <input
                   type="time"
                   value={time}
@@ -204,8 +208,8 @@ const ScheduleForm: React.FC = () => {
       </div>
 
       <StepNavButtons
-        prevPath="/teacher/create-course/lessons"
-        nextPath="/teacher/create-course/pricing-capacity"
+        prevPath={`${basePath}/lessons`}
+        nextPath={`${basePath}/pricing-capacity`}
         onNext={handleNext}
       />
     </>

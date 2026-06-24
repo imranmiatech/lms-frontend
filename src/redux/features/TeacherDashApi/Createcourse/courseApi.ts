@@ -12,7 +12,7 @@ import type {
 export const courseApi = baseApi.injectEndpoints({
     overrideExisting: false,
     endpoints: (builder) => ({
-        createCourse: builder.mutation<CourseResponse, CoursePayload>({
+        createCourse: builder.mutation<CourseResponse, FormData | CoursePayload>({
             query: (body) => ({
                 url: "/course/create",
                 method: "POST",
@@ -66,7 +66,7 @@ export const courseApi = baseApi.injectEndpoints({
             providesTags: ["Course"],
         }),
 
-        updateCourse: builder.mutation<CourseResponse, { id: string; body: Partial<CoursePayload> }>({
+        updateCourse: builder.mutation<CourseResponse, { id: string; body: FormData | Partial<CoursePayload> }>({
             query: ({ id, body }) => ({
                 url: `/course/${id}`,
                 method: "PATCH",
