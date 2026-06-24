@@ -24,14 +24,14 @@ export default function HeroSection() {
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
                 to="/teachers"
-                className="bg-[#CCFF00] text-black px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-[#bce600] transition-colors"
+                className="bg-[#CCFF00] text-black px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-[#bce600] transition-colors cursor-pointer"
               >
                 Find Teacher
               </Link>
 
               <Link
                 to="/signup"
-                className="border border-white/30 text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-white/10 transition-colors"
+                className="border border-white/30 text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] hover:bg-white/10 transition-colors cursor-pointer"
               >
                 Become a teacher
               </Link>

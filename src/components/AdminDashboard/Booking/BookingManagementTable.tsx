@@ -306,13 +306,13 @@ const BookingManagementTable: React.FC = () => {
             <h4 className="font-semibold text-rose-900 font-sans text-sm">
               Failed to Load Bookings
             </h4>
-            <p className="text-rose-700 font-sans text-xs">
+            <p className="text-rose-700 font-sans text-sm">
               An error occurred while communicating with the server. Please
               check your connection and try again.
             </p>
             <button
               onClick={() => refetch()}
-              className="mt-2 text-xs font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
+              className="mt-2 text-sm font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
             >
               Retry Connection
             </button>
@@ -366,7 +366,7 @@ const BookingManagementTable: React.FC = () => {
                             <span className="font-medium text-gray-600">
                               No bookings found
                             </span>
-                            <span className="text-xs text-gray-400 max-w-xs">
+                            <span className="text-sm text-gray-400 max-w-xs">
                               There are no bookings matching the selected search
                               criteria or filters.
                             </span>
@@ -386,7 +386,7 @@ const BookingManagementTable: React.FC = () => {
                                 {booking.bookingCode}
                               </span>
                               <span
-                                className="text-[11px] text-gray-400 font-mono mt-1 select-all"
+                                className="text-sm text-gray-400 font-mono mt-1 select-all"
                                 title="Click to copy full ID"
                               >
                                 ID: {booking.bookingId.substring(0, 8)}...
@@ -397,7 +397,7 @@ const BookingManagementTable: React.FC = () => {
                           {/* Booking Type */}
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getTypeBadgeStyles(booking.type)}`}
+                              className={`inline-flex items-center px-2.5 py-0.5 text-sm font-semibold rounded-full border ${getTypeBadgeStyles(booking.type)}`}
                             >
                               {booking.typeLabel}
                             </span>
@@ -406,14 +406,14 @@ const BookingManagementTable: React.FC = () => {
                           {/* Teacher details */}
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-sm shrink-0 select-none">
                                 {booking.teacher.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="flex flex-col">
                                 <span className="font-semibold text-gray-900 text-[14px] leading-tight">
                                   {booking.teacher.name}
                                 </span>
-                                <span className="text-xs text-gray-500 mt-0.5">
+                                <span className="text-sm text-gray-500 mt-0.5">
                                   {booking.teacher.email}
                                 </span>
                               </div>
@@ -423,14 +423,14 @@ const BookingManagementTable: React.FC = () => {
                           {/* Student details */}
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-[#052318]/10 text-[#052318] flex items-center justify-center font-bold text-xs shrink-0 select-none">
+                              <div className="w-8 h-8 rounded-full bg-[#052318]/10 text-[#052318] flex items-center justify-center font-bold text-sm shrink-0 select-none">
                                 {booking.student.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="flex flex-col">
                                 <span className="font-semibold text-gray-900 text-[14px] leading-tight">
                                   {booking.student.name}
                                 </span>
-                                <span className="text-xs text-gray-500 mt-0.5">
+                                <span className="text-sm text-gray-500 mt-0.5">
                                   {booking.student.email}
                                 </span>
                               </div>
@@ -444,7 +444,7 @@ const BookingManagementTable: React.FC = () => {
                                 <Calendar className="w-3.5 h-3.5 text-gray-400" />
                                 <span>{booking.dateTime.dateLabel}</span>
                               </div>
-                              <div className="flex items-center gap-1.5 text-xs text-gray-400 mt-1">
+                              <div className="flex items-center gap-1.5 text-sm text-gray-400 mt-1">
                                 {booking.dateTime.timeLabel ? (
                                   <>
                                     <Clock className="w-3 h-3 text-gray-300" />
@@ -473,7 +473,7 @@ const BookingManagementTable: React.FC = () => {
                           {/* Status Badge */}
                           <td className="px-6 py-4 text-center whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full font-sans border ${getStatusBadgeStyles(booking.status)}`}
+                              className={`inline-flex items-center px-3 py-1 text-sm font-semibold rounded-full font-sans border ${getStatusBadgeStyles(booking.status)}`}
                             >
                               {booking.statusLabel}
                             </span>

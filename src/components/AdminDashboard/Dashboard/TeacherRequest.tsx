@@ -312,7 +312,7 @@ const TeacherRequest: React.FC = () => {
                               <span className="font-semibold text-gray-900 text-sm sm:text-[15px] font-sans leading-tight">
                                 {request.name}
                               </span>
-                              <span className="text-xs text-gray-500 font-sans mt-0.5">
+                              <span className="text-sm text-gray-500 font-sans mt-0.5">
                                 {request.email}
                               </span>
                             </div>
@@ -326,7 +326,7 @@ const TeacherRequest: React.FC = () => {
 
                         {/* Status Badge */}
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <span className="inline-flex items-center px-3 py-1 text-xs font-semibold rounded-full bg-[#FFF9F2] text-[#B54708] border border-[#FFEADA] font-sans">
+                          <span className="inline-flex items-center px-3 py-1 text-sm font-semibold rounded-full bg-[#FFF9F2] text-[#B54708] border border-[#FFEADA] font-sans">
                             {request.status}
                           </span>
                         </td>
