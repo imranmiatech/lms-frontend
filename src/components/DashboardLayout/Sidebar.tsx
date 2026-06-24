@@ -22,6 +22,9 @@ export interface SidebarProps {
   onLinkClick?: () => void;
 }
 
+import { useAppDispatch } from "@/redux/hooks/redux-hook";
+import { logOut } from "@/redux/features/auth/authSlice";
+
 export default function Sidebar({
   links,
   user,
@@ -31,6 +34,7 @@ export default function Sidebar({
 }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   // Get "from" query param to determine which sidebar item should be active
   const searchParams = new URLSearchParams(location.search);
@@ -167,7 +171,10 @@ export default function Sidebar({
             <div className="flex items-center ml-1.5 md:ml-2 shrink-0">
               <div className="w-[1px] h-7 md:h-8 bg-gray-200 mr-1.5 md:mr-2" />
               <button
-                onClick={() => navigate("/")}
+                onClick={() => {
+                  dispatch(logOut());
+                  navigate("/");
+                }}
                 className="text-red-500 p-1 md:p-1.5 hover:bg-red-50 rounded-lg md:rounded-xl transition-colors"
                 title="Logout"
               >

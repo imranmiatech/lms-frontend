@@ -1,6 +1,6 @@
 // components/TeacherDashboard/Settings/ProfileInfo2Page.tsx
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 interface Education {
@@ -14,6 +14,7 @@ interface Education {
 
 interface ProfileInfoData {
   photoUrl: string;
+  avatarFile: File | null;
   introVideoFile: File | null;
   education: Education[];
   availability: { days: string[]; from: string; to: string };
@@ -50,6 +51,20 @@ export default function ProfileInfo2Page({
     passingYear: "",
   });
   const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const photoInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setForm((prev) => ({ ...prev, photoUrl: url, avatarFile: file }));
+    }
+  };
+
+  const handleVideoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setForm((prev) => ({ ...prev, introVideoFile: file }));
+  };
 
   const saveEducation = () => {
     if (!eduForm.school || !eduForm.degree) return;
@@ -162,12 +177,22 @@ export default function ProfileInfo2Page({
           className="w-20 h-20 rounded-xl object-cover"
         />
         <div>
-          <button className="px-4 py-2 rounded-lg bg-gray-600 text-white text-[12px] md:text-[13px] font-medium hover:bg-gray-500 transition-colors cursor-pointer">
+          <button 
+            onClick={() => photoInputRef.current?.click()}
+            className="px-4 py-2 rounded-lg bg-gray-600 text-white text-[12px] md:text-[13px] font-medium hover:bg-gray-500 transition-colors cursor-pointer"
+          >
             Change Photo
           </button>
           <p className="text-[11px] md:text-[12px] text-gray-400 mt-1.5">
             JPG, PNG or GIF. Max size 2MB.
           </p>
+          <input
+            ref={photoInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handlePhotoChange}
+            className="hidden"
+          />
         </div>
       </div>
 
@@ -188,7 +213,7 @@ export default function ProfileInfo2Page({
           </div>
           <label className="cursor-pointer px-4 py-3 bg-gray-100 hover:bg-gray-200 text-[12px] md:text-[13px] font-medium text-gray-700 transition-colors border-l border-gray-200">
             Choose file
-            <input type="file" accept="video/mp4" className="hidden" />
+            <input type="file" accept="video/mp4" onChange={handleVideoChange} className="hidden" />
           </label>
         </div>
         <p className="text-[11px] md:text-[12px] text-gray-400 mt-1.5">

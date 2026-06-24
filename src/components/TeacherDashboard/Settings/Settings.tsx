@@ -34,6 +34,7 @@ interface Education {
 
 interface ProfileInfoData {
   photoUrl: string;
+  avatarFile: File | null;
   introVideoFile: File | null;
   education: Education[];
   availability: {
@@ -60,6 +61,7 @@ export default function Settings() {
 
   const [profileInfo, setProfileInfo] = useState<ProfileInfoData>({
     photoUrl: "https://example.com/avatar.jpg",
+    avatarFile: null,
     introVideoFile: null,
     education: [
       {

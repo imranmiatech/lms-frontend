@@ -14,6 +14,7 @@ interface Education {
 
 interface ProfileInfoData {
   photoUrl: string;
+  avatarFile: File | null;
   introVideoFile: File | null;
   education: Education[];
   availability: {
@@ -79,7 +80,7 @@ export default function ProfileInfoPage({
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      setForm((prev) => ({ ...prev, photoUrl: url }));
+      setForm((prev) => ({ ...prev, photoUrl: url, avatarFile: file }));
     }
   };
 

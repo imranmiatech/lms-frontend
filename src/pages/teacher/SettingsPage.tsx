@@ -51,6 +51,7 @@ interface Education {
 
 interface ProfileInfoData {
   photoUrl: string;
+  avatarFile: File | null;
   introVideoFile: File | null;
   videoUrl?: string | null;
   education: Education[];
@@ -433,6 +434,7 @@ const DEFAULT_BASIC_INFO: BasicInfoData = {
 
 const DEFAULT_PROFILE_INFO: ProfileInfoData = {
   photoUrl: "",
+  avatarFile: null,
   introVideoFile: null,
   education: [
     {
@@ -513,6 +515,7 @@ export default function SettingsPage() {
 
       setProfileInfo({
         photoUrl: profileData.avatarUrl || "",
+        avatarFile: null,
         introVideoFile: null,
         videoUrl: profileData.videoUrl,
         education: (profileData.education || []).map((edu) => ({
@@ -548,39 +551,59 @@ export default function SettingsPage() {
       Sunday: "SUNDAY",
     };
 
-    const payload = {
-      fullName: basicInfo.name,
-      country: basicInfo.country || undefined,
-      city: basicInfo.city || undefined,
-      teachingCategory: basicInfo.teachingCategory,
-      yearOfExperience: Number(basicInfo.yearsOfExperience) || 0,
-      pricePerHour: basicInfo.price ? Number(basicInfo.price) : undefined,
-      sessionDuration: basicInfo.sessionDuration
-        ? Number(basicInfo.sessionDuration)
-        : undefined,
-      bio: basicInfo.bio,
-      languageExpertise: basicInfo.languages.join(", "),
-      aboutMe: basicInfo.aboutYou,
-      teachingSkills: basicInfo.skills,
-      avatarUrl: finalProfileData.photoUrl,
-      videoUrl: finalProfileData.videoUrl || undefined,
-      education: finalProfileData.education.map((e) => ({
-        institution: e.school,
-        country: e.country,
-        city: e.city,
-        degree: e.degree,
-        passingYear: Number(e.passingYear) || 2020,
-      })),
-      availability: finalProfileData.availability.days.map((day) => ({
-        dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
-        startTime: finalProfileData.availability.from || "09:00",
-        endTime: finalProfileData.availability.to || "17:00",
-        timezone: "Asia/Dhaka",
-      })),
-    };
+    try {
+      // 1. Upload files first using FormData to bypass strict JSON validation
+      let hasFiles = false;
+      const formData = new FormData();
+      if (finalProfileData.avatarFile) {
+        formData.append("avatarFile", finalProfileData.avatarFile);
+        hasFiles = true;
+      }
+      if (finalProfileData.introVideoFile) {
+        formData.append("videoFile", finalProfileData.introVideoFile);
+        hasFiles = true;
+      }
 
-    await updateProfile(payload).unwrap();
-    setProfileInfo(finalProfileData);
+      if (hasFiles) {
+        await updateProfile(formData).unwrap();
+      }
+
+      // 2. Send the rest of the profile data as application/json
+      const payload = {
+        fullName: basicInfo.name,
+        country: basicInfo.country || undefined,
+        city: basicInfo.city || undefined,
+        teachingCategory: basicInfo.teachingCategory,
+        yearOfExperience: Number(basicInfo.yearsOfExperience) || 0,
+        pricePerHour: basicInfo.price ? Number(basicInfo.price) : undefined,
+        sessionDuration: basicInfo.sessionDuration
+          ? Number(basicInfo.sessionDuration)
+          : undefined,
+        bio: basicInfo.bio,
+        languageExpertise: basicInfo.languages.join(", "),
+        aboutMe: basicInfo.aboutYou,
+        teachingSkills: basicInfo.skills,
+        education: finalProfileData.education.map((e) => ({
+          institution: e.school,
+          country: e.country,
+          city: e.city,
+          degree: e.degree,
+          passingYear: Number(e.passingYear) || 2020,
+        })),
+        availability: finalProfileData.availability.days.map((day) => ({
+          dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
+          startTime: finalProfileData.availability.from || "09:00",
+          endTime: finalProfileData.availability.to || "17:00",
+          timezone: "Asia/Dhaka",
+        })),
+      };
+
+      await updateProfile(payload).unwrap();
+      setProfileInfo(finalProfileData);
+    } catch (error) {
+      console.error("Profile update failed", error);
+      throw error;
+    }
   };
 
   const editStep = location.pathname.split("/").pop();
