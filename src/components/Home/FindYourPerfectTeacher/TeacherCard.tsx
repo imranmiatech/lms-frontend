@@ -113,12 +113,12 @@ const TeacherCard = ({ teacher }: TeacherCardProps) => {
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
         <Link to={`/teachers/${teacher.id}`} className="flex-1">
-          <button className="w-full bg-[#0E3128] text-white py-3.5 rounded-full font-medium hover:bg-[#0a231d] transition-colors">
+          <button className="w-full bg-[#0E3128] text-white py-3.5 rounded-full font-medium hover:bg-[#0a231d] transition-colors cursor-pointer">
             Book Now
           </button>
         </Link>
         <Link to={`/teachers/${teacher.id}`} className="flex-1">
-          <button className="w-full bg-[#F3F5F4] text-[#0E3128] py-3.5 rounded-full font-medium hover:bg-[#e8ebea] transition-colors">
+          <button className="w-full bg-[#F3F5F4] text-[#0E3128] py-3.5 rounded-full font-medium hover:bg-[#e8ebea] transition-colors cursor-pointer">
             View Profile
           </button>
         </Link>

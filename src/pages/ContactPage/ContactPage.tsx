@@ -1,11 +1,11 @@
 // src/pages/ContactPage.tsx (updated with API)
 
 import React, { useState, useEffect } from "react";
-import { Mail, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { Mail, MapPin, CheckCircle2 } from "lucide-react";
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import { motion } from "framer-motion";
 import { useSubmitContactMutation } from "@/redux/features/home/contact/contactApi";
-import { toast } from "react-hot-toast"; // or your preferred toast library
+import { toast } from "sonner";
 
 export default function ContactPage(): React.JSX.Element {
   const [formData, setFormData] = useState({
@@ -203,12 +203,12 @@ export default function ContactPage(): React.JSX.Element {
                 <span>support@braens.com</span>
               </div>
 
-              <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
+              {/* <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
                 <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">
                   <Phone className="w-4 h-4 stroke-[2]" />
                 </div>
                 <span>+9190-8687-3345</span>
-              </div>
+              </div> */}
 
               <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
                 <div className="rounded-full flex items-center justify-center text-[#0f3024] shadow-xs">

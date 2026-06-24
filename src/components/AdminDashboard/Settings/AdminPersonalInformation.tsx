@@ -155,7 +155,7 @@ const AdminPersonalInformation: React.FC = () => {
             <span className="font-bold text-gray-900 text-[15.5px] font-sans">
               {fullName}
             </span>
-            <span className="text-xs text-gray-500 font-sans mt-0.5">
+            <span className="text-sm text-gray-500 font-sans mt-0.5">
               Admin
             </span>
           </div>

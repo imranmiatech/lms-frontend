@@ -202,7 +202,7 @@ export default function TeacherListPage() {
               priceRange !== "All Prices") && (
               <button
                 onClick={clearFilters}
-                className="flex items-center gap-1 text-gray-500 hover:text-gray-700 transition-colors shrink-0"
+                className="flex items-center gap-1 text-gray-500 hover:text-gray-700 transition-colors shrink-0 cursor-pointer"
               >
                 <X size={18} />
                 <span className="text-sm">Clear</span>
@@ -245,7 +245,7 @@ export default function TeacherListPage() {
               No teachers found matching your criteria.
             </p>
             <button
-              className="mt-4 text-green-700 underline"
+              className="mt-4 text-green-700 underline cursor-pointer"
               onClick={clearFilters}
             >
               Clear filters

@@ -69,6 +69,7 @@ export default function UpcomingGroupClasses() {
     null,
   );
   const [enrolledCourseIds] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState<number>(12);
 
   // Fetch upcoming courses directly
   const {
@@ -146,18 +147,19 @@ export default function UpcomingGroupClasses() {
     },
   };
 
-  const cardItemVariants = {
-    hidden: { opacity: 0, y: 24, scale: 0.98 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
+  // const cardItemVariants = {
+  //   hidden: { opacity: 0, y: 24, scale: 0.98 },
+  //   visible: {
+  //     opacity: 1,
+  //     y: 0,
+  //     scale: 1,
+  //     transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
+  //   },
+  // };
 
   return (
     <motion.section
+      id="upcoming-group-classes"
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.2 }}
@@ -230,7 +232,7 @@ export default function UpcomingGroupClasses() {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-2 bg-[#0f4d3a] text-white rounded-xl hover:bg-[#0a3c2e] transition-colors"
+              className="px-6 py-2 bg-[#0f4d3a] text-white rounded-xl hover:bg-[#0a3c2e] transition-colors cursor-pointer"
             >
               Retry
             </button>
@@ -238,26 +240,45 @@ export default function UpcomingGroupClasses() {
         ) : courses.length === 0 ? (
           <EmptyState />
         ) : (
-          <motion.div
-            variants={cardsContainerVariants}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
-          >
-            {courses.map((course) => (
-              <motion.div
-                key={course.id}
-                variants={cardItemVariants}
-                whileHover={{ y: -2 }}
-              >
-                <CourseCard
-                  course={course}
-                  isActive={selectedCourseId === course.id}
-                  isEnrolled={isEnrolled(course.id)}
-                  onSelect={() => setSelectedCourseId(course.id)}
-                  onEnroll={() => handleTriggerEnrollAction(course)}
-                />
-              </motion.div>
-            ))}
-          </motion.div>
+          <>
+            <motion.div
+              variants={cardsContainerVariants}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch"
+            >
+              {courses.slice(0, visibleCount).map((course, index) => (
+                <motion.div
+                  key={course.id}
+                  initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    duration: 0.4,
+                    ease: [0.16, 1, 0.3, 1],
+                    delay: index < 12 ? index * 0.05 : (index - 12) * 0.05,
+                  }}
+                  whileHover={{ y: -2 }}
+                >
+                  <CourseCard
+                    course={course}
+                    isActive={selectedCourseId === course.id}
+                    isEnrolled={isEnrolled(course.id)}
+                    onSelect={() => setSelectedCourseId(course.id)}
+                    onEnroll={() => handleTriggerEnrollAction(course)}
+                  />
+                </motion.div>
+              ))}
+            </motion.div>
+            
+            {courses.length > visibleCount && (
+              <div className="flex justify-center mt-12">
+                <button
+                  onClick={() => setVisibleCount((prev) => prev + 6)}
+                  className="bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white px-8 py-3.5 rounded-xl font-semibold text-[15px] transition shadow-md cursor-pointer"
+                >
+                  View All Group Classes
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

@@ -59,7 +59,7 @@ const PlatformSettings: React.FC = () => {
         <div className="space-y-5">
           
           {/* Site Name */}
-          <div className="space-y-2">
+          {/* <div className="space-y-2">
             <label className="text-[13px] font-semibold text-gray-600 font-sans">
               Platform, Site Name
             </label>
@@ -71,7 +71,7 @@ const PlatformSettings: React.FC = () => {
               onChange={handleChange}
               className="w-full bg-[#EAECEF]/65 border border-transparent rounded-xl px-4 py-3 text-[14px] text-gray-700 font-sans placeholder-gray-400 focus:outline-none focus:border-[#124E66] focus:bg-white transition-all disabled:cursor-not-allowed"
             />
-          </div>
+          </div> */}
 
           {/* Contact Email & Location Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

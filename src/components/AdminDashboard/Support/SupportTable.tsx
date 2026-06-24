@@ -278,7 +278,7 @@ const SupportTable: React.FC = () => {
                       setStatusFilter(status);
                       setCurrentPage(1);
                     }}
-                    className={`px-3 py-1.5 rounded-md text-xs font-semibold font-sans transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-md text-sm font-semibold font-sans transition-all cursor-pointer ${
                       statusFilter === status
                         ? "bg-white text-gray-900 shadow-sm"
                         : "text-gray-500 hover:text-gray-800"
@@ -296,7 +296,7 @@ const SupportTable: React.FC = () => {
             {isFilterActive && (
               <button
                 onClick={handleResetFilters}
-                className="px-4 py-2.5 text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 font-semibold transition-colors cursor-pointer font-sans"
+                className="px-4 py-2.5 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 font-semibold transition-colors cursor-pointer font-sans"
               >
                 Reset
               </button>
@@ -325,13 +325,13 @@ const SupportTable: React.FC = () => {
             <h4 className="font-semibold text-rose-900 font-sans text-sm">
               Failed to Load Support Tickets
             </h4>
-            <p className="text-rose-700 font-sans text-xs">
+            <p className="text-rose-700 font-sans text-sm">
               An error occurred while communicating with the server. Please
               check your connection and try again.
             </p>
             <button
               onClick={() => refetch()}
-              className="mt-2 text-xs font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
+              className="mt-2 text-sm font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
             >
               Retry Connection
             </button>
@@ -385,7 +385,7 @@ const SupportTable: React.FC = () => {
                             <span className="font-semibold text-gray-700">
                               No support tickets found
                             </span>
-                            <span className="text-xs text-gray-400 max-w-xs">
+                            <span className="text-sm text-gray-400 max-w-xs">
                               There are no support tickets matching the selected
                               search criteria or status.
                             </span>
@@ -421,7 +421,7 @@ const SupportTable: React.FC = () => {
                               <span className="font-semibold text-gray-900 text-[14px] leading-tight">
                                 {item.user.name}
                               </span>
-                              <span className="text-xs text-gray-500 mt-0.5">
+                              <span className="text-sm text-gray-500 mt-0.5">
                                 {item.user.email}
                               </span>
                               {item.user.phone && (
@@ -448,7 +448,7 @@ const SupportTable: React.FC = () => {
                               <span className="text-sm font-medium text-gray-900">
                                 {item.createdDateLabel}
                               </span>
-                              <span className="text-xs text-gray-400 mt-0.5">
+                              <span className="text-sm text-gray-400 mt-0.5">
                                 {item.createdTimeLabel}
                               </span>
                             </div>
@@ -478,7 +478,7 @@ const SupportTable: React.FC = () => {
                                       : item.ticketId,
                                   )
                                 }
-                                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-[#E4E7EC] rounded-lg shadow-[0px_1px_2px_rgba(16,24,40,0.05)] hover:bg-gray-50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
+                                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white border border-[#E4E7EC] rounded-lg shadow-[0px_1px_2px_rgba(16,24,40,0.05)] hover:bg-gray-50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
                               >
                                 <div className="flex items-center gap-1.5">
                                   <span
@@ -504,7 +504,7 @@ const SupportTable: React.FC = () => {
                                       onClick={() =>
                                         handleStatusChange(item.ticketId, st)
                                       }
-                                      className={`w-full flex items-center gap-2 px-2 py-1.5 text-left text-xs font-semibold rounded-md hover:bg-gray-50 transition-colors cursor-pointer ${
+                                      className={`w-full flex items-center gap-2 px-2 py-1.5 text-left text-sm font-semibold rounded-md hover:bg-gray-50 transition-colors cursor-pointer ${
                                         item.status === st
                                           ? "text-[#124E66] bg-[#ECFDF5]"
                                           : "text-gray-700"
@@ -611,21 +611,21 @@ const SupportTable: React.FC = () => {
             {/* Header / Ticket Code & Date */}
             <div className="flex justify-between items-start border-b border-gray-100 pb-4 pr-8">
               <div>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                   {selectedTicket.ticketCode}
                 </span>
                 <h2 className="text-xl font-bold text-gray-900 mt-2">
                   Support Request
                 </h2>
               </div>
-              <div className="text-right text-xs text-gray-500 font-sans">
+              <div className="text-right text-sm text-gray-500 font-sans">
                 <div>{selectedTicket.createdDateLabel}</div>
                 <div>{selectedTicket.createdTimeLabel}</div>
               </div>
             </div>
 
             {/* User details */}
-            <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-2xl text-xs text-gray-600 border border-gray-100 font-sans">
+            <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-2xl text-sm text-gray-600 border border-gray-100 font-sans">
               <div>
                 <span className="block font-semibold text-gray-400 uppercase tracking-wide">
                   Customer

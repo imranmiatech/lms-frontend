@@ -45,25 +45,25 @@ const StudentAndTeacherManagementTable: React.FC<
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="bg-[#F8F9FA] border-b border-gray-100">
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     {userType} Name
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Subject
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Student
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Rating
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Status
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Joined
                   </th>
-                  <th className="px-6 py-4 text-xs sm:text-sm font-semibold text-[#475467] font-sans">
+                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Action
                   </th>
                 </tr>
@@ -153,7 +153,7 @@ const StudentAndTeacherManagementTable: React.FC<
                               <span className="font-semibold text-gray-900 text-sm sm:text-[15px] font-sans leading-tight">
                                 {user.name}
                               </span>
-                              <span className="text-xs text-gray-500 font-sans mt-0.5">
+                              <span className="text-sm text-gray-500 font-sans mt-0.5">
                                 {user.email}
                               </span>
                             </div>
@@ -187,7 +187,7 @@ const StudentAndTeacherManagementTable: React.FC<
                         {/* Status Badge */}
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-1 text-xs font-semibold rounded-full border ${statusBadgeClass} font-sans`}
+                            className={`inline-flex items-center px-2.5 py-1 text-sm font-semibold rounded-full border ${statusBadgeClass} font-sans`}
                           >
                             {user.status}
                           </span>
