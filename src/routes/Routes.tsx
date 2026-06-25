@@ -6,6 +6,7 @@ import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
+import VerifyOtp from "@/pages/VerifyOtp";
 
 import AdminLayout from "@/Layout/AdminLayout";
 import AdminDashboardPage from "@/pages/Admin/AdminDashboardPage";
@@ -70,6 +71,7 @@ import AllNotification from "@/components/AdminDashboard/Shared/AllNotification"
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsConditions from "@/pages/TermsConditions";
 import AllNotificationsPage from "@/pages/AllNotificationsPage";
+import SubscribtionTable from "@/components/AdminDashboard/Subscribtion/SubscribtionTable";
 
 const router = createBrowserRouter([
   {
@@ -102,6 +104,10 @@ const router = createBrowserRouter([
         element: <ForgotPassword />,
       },
       {
+        path: "/verify-otp",
+        element: <VerifyOtp />,
+      },
+      {
         path: "/reset-password",
         element: <ResetPassword />,
       },
@@ -125,8 +131,16 @@ const router = createBrowserRouter([
         path: "/course-details/:courseId",
         element: <CourseDetailsPage />,
       },
+      // {
+      //   path: "/payment/success",
+      //   element: <PaymentSuccess />,
+      // },
+      // {
+      //   path: "/payment/success",
+      //   element: <PaymentSuccess />,
+      // },
       {
-        path: "/payment/success",
+        path: "/payment/checkout/success",
         element: <PaymentSuccess />,
       },
       {
@@ -183,6 +197,7 @@ const router = createBrowserRouter([
       { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
       { path: "all-notifications", element: <AllNotification /> },
+      { path: "subscribtion", element: <SubscribtionTable /> },
     ],
   },
 

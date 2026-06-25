@@ -49,7 +49,17 @@ const baseQueryWithErrorHandler: typeof rawBaseQuery = async (
         result.error.status === 404 &&
         (result.error.data as ApiErrorData)?.message === "Profile not found";
 
-      if (isUnauthorized || isProfileNotFound) {
+      // Don't redirect on auth endpoints — those 401s mean wrong credentials,
+      // not an expired session. Only redirect for authenticated/protected routes.
+      const requestUrl = typeof args === "string" ? args : args?.url ?? "";
+      const isAuthEndpoint = [
+        "/auth/login",
+        "/auth/register",
+        "/auth/forgot-password",
+        "/auth/reset-password",
+      ].some((path) => requestUrl.includes(path));
+
+      if (!isAuthEndpoint && (isUnauthorized || isProfileNotFound)) {
         Cookies.remove("token");
         if (typeof window !== "undefined") {
           window.location.href = "/login";
@@ -93,6 +103,7 @@ export const baseApi = createApi({
     "Notifications",
     "Payment",
     "StudentLessons",
+    "Subscriptions",
   ],
   endpoints: () => ({}),
 });

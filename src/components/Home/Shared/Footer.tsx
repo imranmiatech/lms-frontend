@@ -1,9 +1,27 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import brandLogo from "@/assets/daanklerk/icon/logo.png";
 import footerBackground from "@/assets/footer/footerimg.png";
+import { useSubscribeNewsletterMutation } from "@/redux/features/admin/adminSubscribtion/adminSubscribtionApi";
+import { toast } from "sonner";
 
 const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [subscribeNewsletter, { isLoading }] = useSubscribeNewsletterMutation();
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+
+    try {
+      await subscribeNewsletter({ email }).unwrap();
+      toast.success("Thank you for subscribing!");
+      setEmail("");
+    } catch (err: any) {
+      toast.error(err?.data?.message || "Failed to subscribe. Please try again.");
+    }
+  };
   return (
     <motion.footer
       className="relative overflow-hidden bg-[#111111]"
@@ -117,18 +135,22 @@ const Footer = () => {
               Stay up to date
             </h4>
             
-            <form className="relative bg-white rounded-[8px] p-1.5 flex items-center shadow-sm w-full max-w-[360px] mb-10 border border-gray-200">
+            <form onSubmit={handleSubscribe} className="relative bg-white rounded-[8px] p-1.5 flex items-center shadow-sm w-full max-w-[360px] mb-10 border border-gray-200">
               <input
                 type="email"
                 placeholder="Enter your email"
                 className="flex-1 min-w-0 bg-transparent border-none outline-none px-2 sm:px-3 text-[#111111] text-[14px] placeholder:text-[#9CA3AF]"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isLoading}
               />
               <button
                 type="submit"
-                className="bg-[#0B231B] hover:bg-[#0A261D] text-white text-[14px] font-medium px-4 sm:px-6 py-2 rounded-[6px] transition-colors shrink-0"
+                disabled={isLoading}
+                className="bg-[#0B231B] hover:bg-[#0A261D] text-white text-[14px] font-medium px-4 sm:px-6 py-2 rounded-[6px] transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
               >
-                Subscribe
+                {isLoading ? "Subscribing..." : "Subscribe"}
               </button>
             </form>
 
