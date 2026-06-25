@@ -153,6 +153,23 @@ export const authApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["User"],
     }),
+    forgotPassword: builder.mutation<{ success: boolean; message: string }, { email: string }>({
+      query: (body) => ({
+        url: "/auth/forgot-password",
+        method: "POST",
+        body,
+      }),
+    }),
+    resetPassword: builder.mutation<
+      { success: boolean; message: string },
+      { email: string; otp: string; newPassword: string }
+    >({
+      query: (body) => ({
+        url: "/auth/reset-password",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -163,4 +180,6 @@ export const {
   useGetMyProfileQuery,        // ← add this
   useUpdateMyProfileMutation,  // ← add this
   useDeleteMyAccountMutation,  // ← add this
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
 } = authApi;

@@ -29,6 +29,7 @@ const Layout: React.FC = () => {
     "/login",
     "/signup",
     "/forgot-password",
+    "/verify-otp",
     "/reset-password",
     "/teacher-setup",
   ];
