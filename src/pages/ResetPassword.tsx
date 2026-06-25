@@ -1,17 +1,54 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import resetImg from "@/assets/auth/resetpassword/resetimg.png";
 import { EyeOff, Eye } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
+import { useResetPasswordMutation } from "@/redux/features/auth/authApi";
+import { toast } from "sonner";
 
 const ResetPassword = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const navigate = useNavigate();
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleResetPassword = (e: React.FormEvent) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { email?: string; otp?: string } | null;
+  const email = state?.email;
+  const otp = state?.otp;
+
+  const [resetPassword, { isLoading }] = useResetPasswordMutation();
+
+  // Guard: if email/otp not in state, redirect to forgot-password
+  useEffect(() => {
+    if (!email || !otp) {
+      navigate("/forgot-password", { replace: true });
+    }
+  }, [email, otp, navigate]);
+
+  const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    navigate("/");
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    try {
+      const res = await resetPassword({
+        email: email!,
+        otp: otp!,
+        newPassword,
+      }).unwrap();
+      toast.success(res.message || "Password reset successful!");
+      navigate("/login");
+    } catch (err: unknown) {
+      const error = err as { data?: { message?: string } };
+      toast.error(error?.data?.message || "Failed to reset password. Please try again.");
+    }
   };
 
   return (
@@ -43,7 +80,10 @@ const ResetPassword = () => {
               <div className="relative">
                 <input 
                   type={showPassword ? "text" : "password"} 
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="********"
+                  required
                   className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
                 <button 
@@ -63,8 +103,11 @@ const ResetPassword = () => {
               </label>
               <div className="relative">
                 <input 
-                  type={showConfirmPassword ? "text" : "password"} 
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="********"
+                  required
                   className="w-full bg-[#EEF2F6] border-none text-[#334155] rounded-[10px] px-4 py-3.5 pr-12 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 placeholder:text-gray-400 text-[15px]"
                 />
                 <button 
@@ -78,8 +121,11 @@ const ResetPassword = () => {
             </div>
 
             {/* Submit Button */}
-            <button className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer">
-              Reset password
+            <button
+              disabled={isLoading}
+              className="w-full bg-[#0B251C] hover:bg-[#081811] text-white py-3.5 rounded-[10px] font-medium text-[15px] transition-colors mt-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Resetting..." : "Reset password"}
             </button>
           </form>
 
@@ -90,3 +136,4 @@ const ResetPassword = () => {
 };
 
 export default ResetPassword;
+
