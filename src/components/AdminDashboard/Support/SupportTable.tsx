@@ -407,7 +407,7 @@ const SupportTable: React.FC = () => {
                                 {item.ticketCode}
                               </span>
                               <span
-                                className="text-[10px] text-gray-400 font-mono mt-0.5 select-all"
+                                className="text-[12px] text-gray-400 font-mono mt-0.5 select-all"
                                 title="Click to copy full ID"
                               >
                                 ID: {item.ticketId.substring(0, 8)}...
@@ -425,7 +425,7 @@ const SupportTable: React.FC = () => {
                                 {item.user.email}
                               </span>
                               {item.user.phone && (
-                                <span className="text-[10px] text-gray-400 mt-0.5">
+                                <span className="text-sm text-gray-400 mt-0.5">
                                   {item.user.phone}
                                 </span>
                               )}

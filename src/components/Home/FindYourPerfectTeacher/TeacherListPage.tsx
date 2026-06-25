@@ -1,6 +1,7 @@
 // src/pages/TeacherListPage.tsx
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, X } from "lucide-react";
+import { motion } from "framer-motion";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 import {
   getUniqueSubjects,
@@ -13,14 +14,12 @@ export default function TeacherListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("All Subjects");
   const [priceRange, setPriceRange] = useState("All Prices");
-  const [currentPage] = useState(1);
-  const itemsPerPage = 6;
 
   const {
     data: tutorsData,
     isLoading,
     isError,
-  } = useGetTutorsQuery({ page: currentPage, limit: itemsPerPage });
+  } = useGetTutorsQuery({ page: 1, limit: 100 });
 
   const subjects = tutorsData?.data
     ? getUniqueSubjects(tutorsData.data)
@@ -66,13 +65,22 @@ export default function TeacherListPage() {
     return teachers;
   }, [tutorsData?.data, searchTerm, selectedSubject, priceRange]);
 
+  const [visibleCount, setVisibleCount] = useState(15);
+
+  // Reset visibleCount to 15 when search/filters change
+  useEffect(() => {
+    setVisibleCount(15);
+  }, [searchTerm, selectedSubject, priceRange]);
+
+  const visibleTeachers = filteredTeachers.slice(0, visibleCount);
+
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedSubject("All Subjects");
     setPriceRange("All Prices");
   };
 
-  if (isLoading && currentPage === 1) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-[#f3f4f6] pt-32 pb-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto">
@@ -223,17 +231,35 @@ export default function TeacherListPage() {
 
         {/* Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
-          {filteredTeachers.map((teacher, index) => (
-            <MotionWrapper
+          {visibleTeachers.map((teacher) => (
+            <motion.div
               key={teacher.id}
-              direction="up"
-              delay={0.2 + (index % 10) * 0.05}
+              layout
+              initial={{ opacity: 0, y: 32, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.97 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              whileHover={{ y: -5 }}
               className="h-full"
             >
               <TeacherCard teacher={teacher} />
-            </MotionWrapper>
+            </motion.div>
           ))}
         </div>
+
+        {visibleCount < filteredTeachers.length && (
+          <div className="flex justify-center mt-12 pb-6">
+            <motion.button
+              onClick={() => setVisibleCount((prev) => prev + 6)}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              className="px-8 py-3.5 bg-[#133E2B] hover:bg-[#0d2e20] text-white font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 cursor-pointer text-center"
+            >
+              View More Teachers ({filteredTeachers.length - visibleCount} remaining)
+            </motion.button>
+          </div>
+        )}
 
         {filteredTeachers.length === 0 && (
           <MotionWrapper

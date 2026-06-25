@@ -71,6 +71,7 @@ import AllNotification from "@/components/AdminDashboard/Shared/AllNotification"
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsConditions from "@/pages/TermsConditions";
 import AllNotificationsPage from "@/pages/AllNotificationsPage";
+import SubscribtionTable from "@/components/AdminDashboard/Subscribtion/SubscribtionTable";
 
 const router = createBrowserRouter([
   {
@@ -130,8 +131,16 @@ const router = createBrowserRouter([
         path: "/course-details/:courseId",
         element: <CourseDetailsPage />,
       },
+      // {
+      //   path: "/payment/success",
+      //   element: <PaymentSuccess />,
+      // },
+      // {
+      //   path: "/payment/success",
+      //   element: <PaymentSuccess />,
+      // },
       {
-        path: "/payment/success",
+        path: "/payment/checkout/success",
         element: <PaymentSuccess />,
       },
       {
@@ -188,6 +197,7 @@ const router = createBrowserRouter([
       { path: "support", element: <SupportPage /> },
       { path: "settings", element: <SettingsPage /> },
       { path: "all-notifications", element: <AllNotification /> },
+      { path: "subscribtion", element: <SubscribtionTable /> },
     ],
   },
 
