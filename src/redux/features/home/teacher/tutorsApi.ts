@@ -30,25 +30,21 @@ export const tutorsApi = baseApi.injectEndpoints({
       providesTags: ["Tutors"],
     }),
 
+    // getTutorById: builder.query<TeacherDetailsResponse, string>({
+    //   query: (id) => ({
+    //     url: `/users/${id}`,
+    //     method: "GET",
+    //   }),
+    //   providesTags: (_result, _error, id) => [{ type: "Tutors", id }],
+    // }),
     getTutorById: builder.query<TeacherDetailsResponse, string>({
       query: (id) => ({
-        url: `/users/${id}`,
+        url: `/profile/tutor/${id}`,
         method: "GET",
       }),
       providesTags: (_result, _error, id) => [{ type: "Tutors", id }],
     }),
 
-    // createCheckoutSession: builder.mutation<
-    //   CreateCheckoutSessionResponse,
-    //   CreateCheckoutSessionRequest
-    // >({
-    //   query: (body) => ({
-    //     url: "/payment/create-checkout-session",
-    //     method: "POST",
-    //     body,
-    //   }),
-    //   invalidatesTags: ["Tutors"],
-    // }),
     createCheckoutSession: builder.mutation<
       CreateCheckoutSessionResponse,
       CreateCheckoutSessionRequest

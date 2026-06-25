@@ -15,7 +15,13 @@ export default function HeroSection() {
           {/* LEFT SIDE */}
           <MotionWrapper direction="up" delay={0.1} className="space-y-8">
             <h3 className="text-lg font-medium  text-[#FDFCFC]">Use Them!</h3>
-
+            <h1 className="text-white font-semibold leading-[120%] tracking-[0.768px] text-[40px] md:text-[52px] lg:text-[64px] self-stretch">
+              Learn Live From
+              <br />
+              <span className="relative inline-block text-[#FEFAF5]">
+                Real Experts
+              </span>
+            </h1>
             <p className="text-white/80 text-[17px] leading-relaxed max-w-[460px]">
               Book private lessons or join live group classes from experienced
               teachers worldwide.

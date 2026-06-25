@@ -52,15 +52,58 @@ export interface GetTutorsQueryParams {
   search?: string;
 }
 
+export interface EducationItem {
+  id: string;
+  profileId: string;
+  institution: string;
+  country: string;
+  city: string;
+  degree: string;
+  passingYear: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AvailabilityItem {
+  id: string;
+  profileId: string;
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  timezone: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface TeacherDetailsResponse {
   id: string;
-  fullName: string;
-  email: string;
+  userId: string;
+  country: string | null;
+  city: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  yearOfExperience: number | null;
+  pricePerHour: number | null;
+  languageExpertise: string | null;
+  aboutMe: string | null;
+  teachingCategory: string | null;
+  teachingSkills: string[];
+  sessionDuration: number;
+  videoUrl: string | null;
+  applicationStatus: "PENDING" | "APPROVED" | "REJECTED";
   createdAt: string;
-  isEmailVerified: boolean;
-  role: string;
   updatedAt: string;
-  profile: TeacherProfile;
+  averageRating: number | null;
+  totalReviews: number;
+  completedCoursesCount: number;
+  education?: EducationItem[];
+  availability?: AvailabilityItem[];
+  user?: {
+    id: string;
+    email: string;
+    fullName: string;
+    role: string;
+  };
 }
 
 export interface CreateCheckoutSessionRequest {
