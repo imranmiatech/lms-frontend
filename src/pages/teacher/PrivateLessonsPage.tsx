@@ -11,7 +11,7 @@ export default function PrivateLessonsPage() {
         <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 md:mb-8 gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl md:text-[28px] font-medium text-gray-900 leading-tight">
-              Private Lessons
+              Private Course
             </h1>
             <p className="text-[12px] sm:text-[13px] md:text-[14px] text-gray-500 mt-1">
               Manage all your 1-on-1 sessions

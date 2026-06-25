@@ -1,5 +1,3 @@
-// TeacherDashboardPage.tsx
-
 import { useNavigate } from "react-router-dom";
 import { Plus, BookOpen, DollarSign, Users, Calendar } from "lucide-react";
 import StatsCard from "../../components/TeacherDashboard/dashboard/StatsCard";
@@ -7,6 +5,8 @@ import UpcomingLessonItem from "../../components/TeacherDashboard/dashboard/Upco
 import WeeklyLessonsChart from "../../components/TeacherDashboard/dashboard/WeeklyLessonsChart";
 import RevenueChart from "../../components/TeacherDashboard/dashboard/RevenueChart";
 import RecentActivityItem from "../../components/TeacherDashboard/dashboard/RecentActivityItem";
+import { useAppDispatch } from "@/redux/hooks/redux-hook";
+import { resetCourseForm } from "@/redux/features/TeacherDashApi/Createcourse/courseFormSlice";
 
 import {
   useGetTutorCardsQuery,
@@ -16,8 +16,6 @@ import {
   useGetTutorRecentActivityQuery,
   useGetTutorWelcomeQuery,
 } from "@/redux/features/TeacherDashApi/Dashboard/dashboardApi";
-
-// ── Skeleton loaders ──────────────────────────────────────────────────────────
 
 function SkeletonCard() {
   return (
@@ -38,12 +36,10 @@ function SkeletonBlock({ height = 200 }: { height?: number }) {
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
-
 export default function TeacherDashboardPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
-  // Individual API calls — each section loads independently
   const { data: welcome, isLoading: welcomeLoading } =
     useGetTutorWelcomeQuery();
 
@@ -65,12 +61,16 @@ export default function TeacherDashboardPage() {
   const { data: recentActivityData, isLoading: activityLoading } =
     useGetTutorRecentActivityQuery();
 
-  // Safe fallbacks
   const upcomingLessons = (upcomingLessonsData ?? []).slice(0, 3);
   const weeklyLessons = weeklyLessonsData ?? [];
   const recentActivity = recentActivityData ?? [];
 
-  // ── Stats cards from cards API ────────────────────────────────────────────
+  // ── Reset course form state before navigating to create course ──────────
+  const handleCreateCourse = () => {
+    dispatch(resetCourseForm());
+    navigate("/teacher/create-course/basic-info?from=dashboard");
+  };
+
   const statsCards = cards
     ? [
         {
@@ -120,7 +120,6 @@ export default function TeacherDashboardPage() {
       ]
     : [];
 
-  // ── Revenue total ─────────────────────────────────────────────────────────
   const revenueTotal = (revenueOverview?.data ?? []).reduce(
     (sum, d) => sum + d.amount,
     0,
@@ -171,9 +170,7 @@ export default function TeacherDashboardPage() {
               </div>
             </div>
             <button
-              onClick={() =>
-                navigate("/teacher/create-course/basic-info?from=dashboard")
-              }
+              onClick={handleCreateCourse}
               className="flex items-center cursor-pointer gap-1.5 shrink-0 bg-[#1B2E2B] text-white px-3 py-2 text-[12px] sm:px-4 sm:py-2.5 sm:text-[13px] md:px-5 md:py-3 md:text-[14px] rounded-xl font-semibold hover:bg-[#243d39] transition-all duration-200 hover:scale-[1.03] active:scale-[0.97]"
             >
               Create Course <Plus size={14} className="sm:w-4 sm:h-4" />
@@ -218,9 +215,7 @@ export default function TeacherDashboardPage() {
             </div>
             <div className="mt-3">
               <button
-                onClick={() =>
-                  navigate("/teacher/create-course/basic-info?from=dashboard")
-                }
+                onClick={handleCreateCourse}
                 className="flex items-center cursor-pointer gap-1.5 bg-[#1B2E2B] text-white px-3.5 py-2 sm:px-5 sm:py-2.5 text-[12px] sm:text-[14px] rounded-xl font-semibold hover:bg-[#243d39] transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] w-fit shadow-sm"
               >
                 Create Course <Plus size={14} className="sm:w-4 sm:h-4" />
@@ -244,7 +239,6 @@ export default function TeacherDashboardPage() {
 
         {/* ── Upcoming Lessons + Weekly Chart ─────────────────────────────── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
-          {/* Upcoming Lessons */}
           <div className="w-full lg:w-[50%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-center justify-between mb-4 sm:mb-5">
               <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
@@ -269,7 +263,6 @@ export default function TeacherDashboardPage() {
             </div>
           </div>
 
-          {/* Weekly Lessons Chart */}
           <div className="w-full lg:w-[50%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900 mb-4 sm:mb-5">
               Weekly Lessons
@@ -284,7 +277,6 @@ export default function TeacherDashboardPage() {
 
         {/* ── Revenue Overview + Recent Activity ──────────────────────────── */}
         <div className="flex flex-col lg:flex-row gap-4 lg:gap-5">
-          {/* Revenue Chart */}
           <div className="w-full lg:w-[60%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <div className="flex items-start justify-between mb-1">
               <div>
@@ -311,7 +303,6 @@ export default function TeacherDashboardPage() {
             )}
           </div>
 
-          {/* Recent Activity */}
           <div className="w-full lg:w-[40%] bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-100">
             <h3 className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900 mb-4 sm:mb-5">
               Recent Activity

@@ -20,6 +20,19 @@ import toast from "react-hot-toast";
 import type { RootState } from "@/redux/store";
 import type { CurriculumItem } from "../../../../redux/features/TeacherDashApi/Createcourse/courseTypes";
 
+// ─── Helpers ───────────────────────────────────────────────────────────────
+
+/**
+ * ISO string বা plain date যাই হোক → "YYYY-MM-DD" return করে।
+ * API-র date field এই format expect করে।
+ */
+const toPlainDate = (dateStr: string, fallback: string): string => {
+  if (!dateStr) return fallback;
+  // "2026-07-06T00:00:00.000Z" → "2026-07-06"
+  // "2026-07-06" → "2026-07-06" (unchanged)
+  return dateStr.substring(0, 10);
+};
+
 // ─── NumberInput ───────────────────────────────────────────────────────────
 
 interface NumberInputProps {
@@ -58,8 +71,9 @@ const NumberInput: React.FC<NumberInputProps> = ({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         onWheel={(e) => e.currentTarget.blur()}
-        className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${prefix ? "pl-0" : "pl-4"
-          }`}
+        className={`w-full py-2.5 pr-2 text-sm text-gray-900 focus:outline-none bg-transparent ${
+          prefix ? "pl-0" : "pl-4"
+        }`}
       />
     </div>
   </div>
@@ -76,18 +90,18 @@ const PricingCapacityForm: React.FC = () => {
   const saved = useAppSelector((state: RootState) => state.courseForm);
 
   const [pricePerStudent, setPricePerStudent] = useState<number>(
-    saved.pricePerStudent || 210
+    saved.pricePerStudent || 210,
   );
   const [maximumStudent, setMaximumStudent] = useState<number>(
-    saved.maxStudent || 20
+    saved.maxStudent || 20,
   );
   const [minimumStudent, setMinimumStudent] = useState<number>(
-    saved.minStudent || 5
+    saved.minStudent || 5,
   );
   const [enrolmentDeadline, setEnrolmentDeadline] = useState<string>(
     saved.enrollmentDeadline
       ? saved.enrollmentDeadline.split("T")[0]
-      : "2026-05-31"
+      : "2026-05-31",
   );
 
   const [createCourse, { isLoading: isCreating }] = useCreateCourseMutation();
@@ -96,14 +110,10 @@ const PricingCapacityForm: React.FC = () => {
   const isLoading = isCreating || isUpdating;
 
   const handleNext = async (): Promise<void> => {
-    console.log("🚀 handleNext fired");
-    console.log("saved.curriculums →", saved.curriculums);
-
     // ── 0. Validate ───────────────────────────────────────────────────────
     const validLessons = (saved.curriculums || []).filter(
-      (item) => item.title.trim() !== ""
+      (item) => item.title.trim() !== "",
     );
-    console.log("validLessons →", validLessons);
 
     if (validLessons.length === 0) {
       toast.error("Go back to Lessons and add at least one lesson title.");
@@ -119,16 +129,26 @@ const PricingCapacityForm: React.FC = () => {
         enrollmentDeadline: enrolmentDeadline
           ? new Date(enrolmentDeadline).toISOString()
           : "",
-      })
+      }),
     );
 
-    // ── 2. Build JSON Payload ─────────────────────────────────────────────
-    const todayIso = new Date().toISOString();
+    // ── 2. Build payload ──────────────────────────────────────────────────
+    const todayPlain = new Date().toISOString().substring(0, 10); // "YYYY-MM-DD"
+
+    // curriculumItems: date must be "YYYY-MM-DD", time must be "HH:MM"
     const curriculumItemsPayload = validLessons.map((item) => ({
       title: item.title,
-      date: item.date || todayIso,
+      date: toPlainDate(item.date, todayPlain), // ← ISO → plain date fix
       time: item.time || "14:00",
     }));
+
+    // startDate: API expects "YYYY-MM-DD"
+    const startDatePlain = toPlainDate(saved.startDate, todayPlain);
+
+    // enrollmentDeadline: API expects "YYYY-MM-DD"
+    const enrollmentDeadlinePlain = enrolmentDeadline
+      ? enrolmentDeadline.substring(0, 10)
+      : todayPlain;
 
     const payload = {
       title: saved.title || "Untitled Course",
@@ -145,42 +165,40 @@ const PricingCapacityForm: React.FC = () => {
       classDuration: Number(saved.classDuration || 45),
       time: saved.time || "14:00",
       courseDuration: Number(saved.courseDuration || 8),
-      startDate: saved.startDate || todayIso,
-      enrollmentDeadline: enrolmentDeadline
-        ? new Date(enrolmentDeadline).toISOString()
-        : todayIso,
+      startDate: startDatePlain, // ← "YYYY-MM-DD"
+      enrollmentDeadline: enrollmentDeadlinePlain, // ← "YYYY-MM-DD"
       language: saved.language || "English",
       timeZone: saved.timeZone || "UTC-5 (EST)",
       image: saved.image || "",
     };
 
-    console.log("📦 Submitting Course JSON Payload:", payload);
-
     // ── 3. Call API ───────────────────────────────────────────────────────
     try {
       if (saved.courseId) {
-        // UPDATE
+        // UPDATE existing course
         const res = await updateCourse({
           id: saved.courseId,
           body: payload,
         }).unwrap();
 
-        // Sync server-returned curriculum item IDs back to Redux
         if (res.data.curriculumItems && res.data.curriculumItems.length > 0) {
-          dispatch(updateCurriculums(res.data.curriculumItems as CurriculumItem[]));
+          dispatch(
+            updateCurriculums(res.data.curriculumItems as CurriculumItem[]),
+          );
         }
 
         toast.success("Course updated!");
         navigate(`/teacher/edit-course/${saved.courseId}/publish` + search);
       } else {
-        // CREATE
+        // CREATE new course
         const res = await createCourse(payload).unwrap();
 
         dispatch(setCourseId(res.data.id));
 
-        // Sync server-returned curriculum item IDs back to Redux
         if (res.data.curriculumItems && res.data.curriculumItems.length > 0) {
-          dispatch(updateCurriculums(res.data.curriculumItems as CurriculumItem[]));
+          dispatch(
+            updateCurriculums(res.data.curriculumItems as CurriculumItem[]),
+          );
         }
 
         toast.success("Course created!");

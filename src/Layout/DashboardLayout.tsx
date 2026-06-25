@@ -26,7 +26,7 @@ const TEACHER_LINKS: SidebarLink[] = [
     icon: <LayoutDashboard size={20} />,
   },
   {
-    label: "Private Lessons",
+    label: "Private Course",
     path: "/teacher/private-lessons",
     icon: <BookOpen size={20} />,
   },
@@ -70,7 +70,7 @@ const STUDENT_LINKS: SidebarLink[] = [
     icon: <BookOpen size={20} />,
   },
   {
-    label: "Private Lessons",
+    label: "Private Course",
     path: "/student/private-lessons",
     icon: <BookOpen size={20} />,
   },
