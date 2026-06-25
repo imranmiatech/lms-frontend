@@ -211,7 +211,8 @@ export default function ClassesCoursesPage() {
                     transition={{ type: "spring", stiffness: 400, damping: 17 }}
                     className="px-8 py-3.5 bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 cursor-pointer text-center"
                   >
-                    View More Courses ({courses.length - visibleCount} remaining)
+                    View More Courses ({courses.length - visibleCount}{" "}
+                    remaining)
                   </motion.button>
                 </div>
               )}
@@ -287,7 +288,7 @@ export default function ClassesCoursesPage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  Contact with us
+                  Contact Us
                 </motion.button>
               </Link>
             </motion.div>
@@ -304,4 +305,3 @@ export default function ClassesCoursesPage() {
     </motion.div>
   );
 }
-

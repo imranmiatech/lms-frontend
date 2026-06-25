@@ -12,7 +12,11 @@ const HowItWorks = () => {
     <section className="bg-transparent text-white py-24 px-6 relative z-10 overflow-hidden">
       <div className="max-w-[1200px] mx-auto">
         {/* Header */}
-        <MotionWrapper direction="up" delay={0.1} className="text-center space-y-3 mb-20 lg:mb-28">
+        <MotionWrapper
+          direction="up"
+          delay={0.1}
+          className="text-center space-y-3 mb-20 lg:mb-28"
+        >
           <h2 className="text-[36px] md:text-[42px] font-bold text-white tracking-wide">
             How It Works
           </h2>
@@ -24,7 +28,11 @@ const HowItWorks = () => {
         {/* For Students */}
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image */}
-          <MotionWrapper direction="right" delay={0.2} className="flex justify-center lg:justify-start">
+          <MotionWrapper
+            direction="right"
+            delay={0.2}
+            className="flex justify-center lg:justify-start"
+          >
             <img
               src={img1}
               alt="For Students"
@@ -45,7 +53,11 @@ const HowItWorks = () => {
 
             <div className="space-y-8">
               {/* Feature 1 */}
-              <MotionWrapper direction="up" delay={0.4} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.4}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={searchLogo}
                   alt="Find a Teacher"
@@ -56,13 +68,17 @@ const HowItWorks = () => {
                     Find a Teacher
                   </h4>
                   <p className="text-gray-400 text-[14px]">
-                    Browse expert teachers by subject and availability
+                    Show your talent, start your journey, earn money.
                   </p>
                 </div>
               </MotionWrapper>
 
               {/* Feature 2 */}
-              <MotionWrapper direction="up" delay={0.5} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.5}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={calenderLogo}
                   alt="Book a Lesson"
@@ -79,7 +95,11 @@ const HowItWorks = () => {
               </MotionWrapper>
 
               {/* Feature 3 */}
-              <MotionWrapper direction="up" delay={0.6} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.6}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={videoLogo}
                   alt="Join Live Session"
@@ -107,13 +127,17 @@ const HowItWorks = () => {
                 For Teachers
               </h3>
               <p className="text-gray-400 text-[15px]">
-                Browse expert teachers by subject and availability
+                Show your talent, start your journey, earn money.
               </p>
             </MotionWrapper>
 
             <div className="space-y-8">
               {/* Feature 1 */}
-              <MotionWrapper direction="up" delay={0.3} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.3}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={createProfileLogo}
                   alt="Create Profile"
@@ -130,7 +154,11 @@ const HowItWorks = () => {
               </MotionWrapper>
 
               {/* Feature 2 */}
-              <MotionWrapper direction="up" delay={0.4} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.4}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={scheduleLogo}
                   alt="Set Schedule"
@@ -147,7 +175,11 @@ const HowItWorks = () => {
               </MotionWrapper>
 
               {/* Feature 3 */}
-              <MotionWrapper direction="up" delay={0.5} className="flex items-start gap-5">
+              <MotionWrapper
+                direction="up"
+                delay={0.5}
+                className="flex items-start gap-5"
+              >
                 <img
                   src={videoLogo}
                   alt="Earn Teaching Online"
@@ -166,7 +198,11 @@ const HowItWorks = () => {
           </div>
 
           {/* Image */}
-          <MotionWrapper direction="left" delay={0.4} className="flex justify-center lg:justify-end order-1 lg:order-2">
+          <MotionWrapper
+            direction="left"
+            delay={0.4}
+            className="flex justify-center lg:justify-end order-1 lg:order-2"
+          >
             <img
               src={img2}
               alt="For Teachers"

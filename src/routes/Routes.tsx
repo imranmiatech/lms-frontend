@@ -135,10 +135,10 @@ const router = createBrowserRouter([
       //   path: "/payment/success",
       //   element: <PaymentSuccess />,
       // },
-      // {
-      //   path: "/payment/success",
-      //   element: <PaymentSuccess />,
-      // },
+      {
+        path: "/payment/success",
+        element: <PaymentSuccess />,
+      },
       {
         path: "/payment/checkout/success",
         element: <PaymentSuccess />,
