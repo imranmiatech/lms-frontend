@@ -9,6 +9,7 @@ import EnrollModal from "./EnrollModal";
 import { useCourseData } from "@/redux/features/home/course/useCourseData";
 import { UICourse } from "@/redux/features/home/course/courseTypes";
 import { Link } from "react-router-dom";
+import ctaBg from "@/assets/fa2dbce137bf82ba7e694bdef70d4441ef409789.jpg";
 
 export default function ClassesCoursesPage() {
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
@@ -255,19 +256,24 @@ export default function ClassesCoursesPage() {
           <motion.div
             whileHover={{ y: -2 }}
             transition={{ duration: 0.2 }}
-            className="relative overflow-hidden rounded-[40px] bg-gradient-to-br from-[#2e7a40] via-[#1c662e] to-[#0e4f1f] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8"
+            style={{
+              backgroundImage: `url(${ctaBg})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+            className="relative overflow-hidden rounded-[40px] border border-emerald-950/10 py-16 px-6 sm:px-12 text-center shadow-xl space-y-6 sm:space-y-8"
           >
             <motion.div
               variants={sectionVariants}
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.5 }}
-              className="relative z-10 max-w-2xl mx-auto space-y-3"
+              className="relative z-10 max-w-2xl mx-auto space-y-4"
             >
-              <h2 className="text-3xl sm:text-4xl md:text-[38px] font-extrabold text-white tracking-tight leading-none">
+              <h2 className="text-[32px] sm:text-[40px] font-medium text-white tracking-tight leading-tight">
                 Can't Find the Right Course?
               </h2>
-              <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-xl mx-auto font-medium">
+              <p className="text-[15px] sm:text-[16px] text-white/90 leading-relaxed max-w-xl mx-auto">
                 Request a custom group class or suggest a new topic you'd like
                 to learn
               </p>
@@ -278,16 +284,16 @@ export default function ClassesCoursesPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.7 }}
               transition={{ delay: 0.1, duration: 0.4 }}
-              className="relative z-10 flex items-center justify-center"
+              className="relative z-10 flex items-center justify-center pt-2"
             >
               <Link to="/contact">
                 <motion.button
                   id="cta-contact-us-btn"
-                  className="px-8 py-3.5 bg-[#ccf347] hover:bg-[#bde838] text-[#0c4030] font-bold text-[15px] rounded-xl tracking-tight shadow-md hover:shadow-emerald-950/20 active:scale-98 transition duration-150 cursor-pointer text-center"
+                  className="px-10 py-3.5 bg-[#d4fc46] hover:bg-[#c3ec33] text-[#0e3128] font-medium text-[15px] rounded-xl shadow-md transition-colors cursor-pointer text-center"
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  Contact with us
+                  Contact us
                 </motion.button>
               </Link>
             </motion.div>
