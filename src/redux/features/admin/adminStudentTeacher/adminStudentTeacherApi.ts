@@ -3,6 +3,7 @@ import {
   GetTutorsResponse,
   GetStudentsResponse,
   GetTutorsParams,
+  GetStudentsParams,
   GetTutorProfileDetailResponse,
   UpdateTutorStatusResponse,
 } from "./adminStudentTeacherType";
@@ -24,10 +25,11 @@ export const adminStudentTeacherApi = baseApi.injectEndpoints({
           : [{ type: "Tutors", id: "LIST" }],
     }),
 
-    getStudents: builder.query<GetStudentsResponse, void>({
-      query: () => ({
+    getStudents: builder.query<GetStudentsResponse, GetStudentsParams | void>({
+      query: (params) => ({
         url: "/admindashboard/students",
         method: "GET",
+        params: params || undefined,
       }),
       providesTags: (result) =>
         result

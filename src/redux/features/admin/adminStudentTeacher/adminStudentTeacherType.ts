@@ -22,10 +22,37 @@ export interface UserAccount {
   createdAt: string;
   updatedAt: string;
   profile: UserProfile | null;
+  enrollment?: number;
+  enrollmentCount?: number;
+  completed?: number;
+  completedCount?: number;
+  totalSpending?: number;
+  totalSpendingLabel?: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  from: number;
+  to: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+  showingLabel?: string;
 }
 
 export interface GetTutorsParams {
   status?: string; // e.g. "all", "pending", "approved", "rejected"
+  page?: number;
+  limit?: number;
+  search?: string;
+}
+
+export interface GetStudentsParams {
+  page?: number;
+  limit?: number;
+  search?: string;
 }
 
 export interface GetTutorsResponse {
@@ -34,11 +61,13 @@ export interface GetTutorsResponse {
     status: string;
   };
   data: UserAccount[];
+  meta?: PaginationMeta;
 }
 
 export interface GetStudentsResponse {
   success: boolean;
   data: UserAccount[];
+  meta?: PaginationMeta;
 }
 
 export interface EducationItem {

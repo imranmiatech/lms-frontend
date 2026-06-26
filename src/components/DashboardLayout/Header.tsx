@@ -495,9 +495,9 @@ export default function Header({
             >
               {/* User info */}
               <div className="px-3 py-2 border-b border-gray-100 mb-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                {/* <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   Signed in as
-                </p>
+                </p> */}
                 <p className="text-sm font-bold text-gray-800 truncate mt-0.5">
                   {user.name}
                 </p>

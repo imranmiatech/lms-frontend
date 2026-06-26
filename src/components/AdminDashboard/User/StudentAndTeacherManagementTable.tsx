@@ -6,12 +6,15 @@ export interface UserItem {
   profileId: string;
   name: string;
   email: string;
-  subject: string;
-  student: string; // e.g. "40" or "-"
-  rating: string; // e.g. "4.0" or "-"
+  subject?: string;
+  student?: string; // e.g. "40" or "-"
+  rating?: string; // e.g. "4.0" or "-"
   status: "Active" | "Pending" | "Suspended";
   joined: string;
   image: string;
+  enrollment?: number;
+  completed?: number;
+  totalSpendingLabel?: string;
 }
 
 interface StudentAndTeacherManagementTableProps {
@@ -48,15 +51,31 @@ const StudentAndTeacherManagementTable: React.FC<
                   <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     {userType} Name
                   </th>
-                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
-                    Subject
-                  </th>
-                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
-                    Student
-                  </th>
-                  <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
-                    Rating
-                  </th>
+                  {userType === "Teacher" ? (
+                    <>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Subject
+                      </th>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Student
+                      </th>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Rating
+                      </th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Enrollment
+                      </th>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Completed
+                      </th>
+                      <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
+                        Total Spending
+                      </th>
+                    </>
+                  )}
                   <th className="px-6 py-4 text-sm sm:text-sm font-semibold text-[#475467] font-sans">
                     Status
                   </th>
@@ -160,29 +179,50 @@ const StudentAndTeacherManagementTable: React.FC<
                           </div>
                         </td>
 
-                        {/* Subject */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
-                          {user.subject}
-                        </td>
+                        {userType === "Teacher" ? (
+                          <>
+                            {/* Subject */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              {user.subject}
+                            </td>
 
-                        {/* Student */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans text-center">
-                          {user.student}
-                        </td>
+                            {/* Student */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              {user.student}
+                            </td>
 
-                        {/* Rating */}
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
-                          <div className="flex items-center gap-1">
-                            <Star
-                              className={`w-4 h-4 ${
-                                user.rating === "-"
-                                  ? "text-gray-300"
-                                  : "text-[#E27E36] fill-[#E27E36]"
-                              }`}
-                            />
-                            <span>{user.rating}</span>
-                          </div>
-                        </td>
+                            {/* Rating */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              <div className="flex items-center gap-1">
+                                <Star
+                                  className={`w-4 h-4 ${
+                                    user.rating === "-"
+                                      ? "text-gray-300"
+                                      : "text-[#E27E36] fill-[#E27E36]"
+                                  }`}
+                                />
+                                <span>{user.rating}</span>
+                              </div>
+                            </td>
+                          </>
+                        ) : (
+                          <>
+                            {/* Enrollment */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              {user.enrollment ?? 0}
+                            </td>
+
+                            {/* Completed */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              {user.completed ?? 0}
+                            </td>
+
+                            {/* Total Spending */}
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
+                              {user.totalSpendingLabel ?? "$0"}
+                            </td>
+                          </>
+                        )}
 
                         {/* Status Badge */}
                         <td className="px-6 py-4 whitespace-nowrap">
