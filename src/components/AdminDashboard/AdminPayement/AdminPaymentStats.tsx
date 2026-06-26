@@ -1,23 +1,25 @@
 import React from "react";
 import { TrendingUp, CreditCard, Wallet } from "lucide-react";
+import { FaSackDollar } from "react-icons/fa6";
+
 import { useGetPaymentOverviewQuery } from "@/redux/features/admin/adminPayment/adminPaymentApi";
 
 // Money Bag SVG matching the drawstring bag in the screenshot
-const MoneyBagIcon = () => (
-  <svg
-    className="w-5 h-5 text-[#059669]"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    viewBox="0 0 24 24"
-  >
-    <path d="M12 2a3 3 0 0 0-3 3c0 .87.37 1.66.97 2.22A6 6 0 0 0 6 13c0 2.25 1.5 4.5 4 5.3V20a2 2 0 1 0 4 0v-1.7c2.5-.8 4-3.05 4-5.3a6 6 0 0 0-3.97-5.78C14.63 6.66 15 5.87 15 5a3 3 0 0 0-3-3z" />
-    <path d="M10 13h4" />
-    <path d="M12 11v4" />
-  </svg>
-);
+// const MoneyBagIcon = () => (
+//   <svg
+//     className="w-5 h-5 text-[#059669]"
+//     fill="none"
+//     stroke="currentColor"
+//     strokeWidth="2"
+//     strokeLinecap="round"
+//     strokeLinejoin="round"
+//     viewBox="0 0 24 24"
+//   >
+//     <path d="M12 2a3 3 0 0 0-3 3c0 .87.37 1.66.97 2.22A6 6 0 0 0 6 13c0 2.25 1.5 4.5 4 5.3V20a2 2 0 1 0 4 0v-1.7c2.5-.8 4-3.05 4-5.3a6 6 0 0 0-3.97-5.78C14.63 6.66 15 5.87 15 5a3 3 0 0 0-3-3z" />
+//     <path d="M10 13h4" />
+//     <path d="M12 11v4" />
+//   </svg>
+// );
 
 const AdminPaymentStats: React.FC = () => {
   const { data, isLoading } = useGetPaymentOverviewQuery({ page: 1, limit: 1 });
@@ -28,7 +30,7 @@ const AdminPaymentStats: React.FC = () => {
       title: "Total Revenue",
       value: summary?.totalRevenue?.amountLabel || "$0",
       iconBg: "bg-[#ECFDF5]",
-      icon: <MoneyBagIcon />,
+      icon: <FaSackDollar className="w-5 h-5 text-[#059669]" />,
     },
     {
       title: "Commission Revenue",

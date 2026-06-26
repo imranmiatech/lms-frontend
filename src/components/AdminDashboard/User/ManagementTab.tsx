@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Search, ChevronDown } from "lucide-react";
 import Swal from "sweetalert2";
 import StudentAndTeacherManagementTable, {
@@ -25,6 +25,7 @@ const ManagementTab: React.FC = () => {
 
   // Search input state
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   // Modal details state
   const [isViewOpen, setIsViewOpen] = useState(false);
@@ -33,6 +34,18 @@ const ManagementTab: React.FC = () => {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 8;
+
+  // Debounce search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setCurrentPage(1); // Reset to first page on search
+    }, 400);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery]);
 
   // Status parameter mapping based on backend enum requirements: all, PENDING, APPROVED, REJECTED
   const statusParam = useMemo(() => {
@@ -43,13 +56,18 @@ const ManagementTab: React.FC = () => {
     return "all";
   }, [selectedFilter]);
 
-  // RTK Query endpoints
+  // RTK Query endpoints with backend pagination & search
   const {
     data: tutorsData,
     isLoading: isTutorsLoading,
     error: tutorsError,
   } = useGetTutorsAdminQuery(
-    { status: statusParam },
+    {
+      status: statusParam,
+      page: currentPage,
+      limit: itemsPerPage,
+      search: debouncedSearch || undefined,
+    },
     { skip: activeTab !== "Teacher" },
   );
 
@@ -59,7 +77,14 @@ const ManagementTab: React.FC = () => {
     data: studentsData,
     isLoading: isStudentsLoading,
     error: studentsError,
-  } = useGetStudentsQuery(undefined, { skip: activeTab !== "Student" });
+  } = useGetStudentsQuery(
+    {
+      page: currentPage,
+      limit: itemsPerPage,
+      search: debouncedSearch || undefined,
+    },
+    { skip: activeTab !== "Student" },
+  );
 
   const [approveTutor] = useApproveTutorMutation();
   const [rejectTutor] = useRejectTutorMutation();
@@ -67,6 +92,8 @@ const ManagementTab: React.FC = () => {
 
   const currentRawData =
     activeTab === "Teacher" ? tutorsData?.data : studentsData?.data;
+  const currentMeta =
+    activeTab === "Teacher" ? tutorsData?.meta : studentsData?.meta;
   const isLoading =
     activeTab === "Teacher" ? isTutorsLoading : isStudentsLoading;
   const error = activeTab === "Teacher" ? tutorsError : studentsError;
@@ -114,6 +141,9 @@ const ManagementTab: React.FC = () => {
         image:
           user.profile?.avatarUrl ||
           "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
+        enrollment: user.enrollmentCount !== undefined ? user.enrollmentCount : user.enrollment || 0,
+        completed: user.completedCount !== undefined ? user.completedCount : user.completed || 0,
+        totalSpendingLabel: user.totalSpendingLabel || "$0",
       };
     });
   }, [currentRawData, activeTab]);
@@ -237,23 +267,6 @@ const ManagementTab: React.FC = () => {
     });
   };
 
-  // Filter and search logic
-  const filteredUsers = useMemo(() => {
-    return mappedUsers.filter((user) => {
-      // 1. Search Query filter (name, email or subject)
-      const matchesSearch =
-        user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        user.subject.toLowerCase().includes(searchQuery.toLowerCase());
-
-      // 2. Status dropdown filter
-      const matchesStatus =
-        selectedFilter === "All" || user.status === selectedFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [mappedUsers, searchQuery, selectedFilter]);
-
   // Reset pagination on tab change or filter change
   const handleTabChange = (tab: "Teacher" | "Student") => {
     setActiveTab(tab);
@@ -271,16 +284,10 @@ const ManagementTab: React.FC = () => {
   };
 
   // Pagination calculation
-  const totalItems = filteredUsers.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedUsers = filteredUsers.slice(
-    startIndex,
-    startIndex + itemsPerPage,
-  );
-
-  const displayStart = totalItems === 0 ? 0 : startIndex + 1;
-  const displayEnd = Math.min(startIndex + itemsPerPage, totalItems);
+  const totalItems = currentMeta?.total || mappedUsers.length;
+  const totalPages = currentMeta?.totalPages || Math.ceil(totalItems / itemsPerPage) || 1;
+  const displayStart = currentMeta?.from || (totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1);
+  const displayEnd = currentMeta?.to || Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
     <div className="w-full space-y-6">
@@ -401,7 +408,7 @@ const ManagementTab: React.FC = () => {
 
       {/* Main Table */}
       <StudentAndTeacherManagementTable
-        users={paginatedUsers}
+        users={mappedUsers}
         isLoading={isLoading}
         error={error}
         onView={handleView}

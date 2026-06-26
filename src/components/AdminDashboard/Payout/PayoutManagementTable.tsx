@@ -85,15 +85,9 @@ const PayoutManagementTable: React.FC = () => {
       normalized === "COMPLETED" ||
       normalized === "SUCCESS"
     ) {
-      return "text-emerald-700 bg-emerald-50 border-emerald-200";
+      return "text-[#137333] bg-[#E6F4EA] border-[#E6F4EA]";
     }
-    if (normalized === "ON_HOLD" || normalized === "HOLD") {
-      return "text-amber-700 bg-amber-50 border-amber-200";
-    }
-    if (normalized === "FAILED") {
-      return "text-rose-700 bg-rose-50 border-rose-200";
-    }
-    return "text-gray-600 bg-gray-50 border-gray-200";
+    return "text-[#B54708] bg-[#FFF9F2] border-[#FFF9F2]";
   };
 
   // Skeleton table rows
@@ -101,32 +95,28 @@ const PayoutManagementTable: React.FC = () => {
     <>
       {[...Array(6)].map((_, idx) => (
         <tr key={idx} className="animate-pulse border-b border-gray-100">
+          {/* Column 1: Teacher (text lines only, no avatar) */}
           <td className="px-6 py-5">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gray-200"></div>
-              <div>
-                <div className="h-4 bg-gray-200 rounded w-28 mb-1.5"></div>
-                <div className="h-3 bg-gray-100 rounded w-36"></div>
-              </div>
+            <div className="flex flex-col">
+              <div className="h-4 bg-gray-200 rounded w-28 mb-1.5"></div>
+              <div className="h-3 bg-gray-100 rounded w-36"></div>
             </div>
           </td>
+          {/* Column 2: Amount */}
           <td className="px-6 py-5">
-            <div className="h-4 bg-gray-200 rounded w-16"></div>
+            <div className="h-4 bg-gray-200 rounded w-12"></div>
           </td>
+          {/* Column 3: Method */}
           <td className="px-6 py-5">
-            <div className="h-4 bg-gray-200 rounded w-16"></div>
+            <div className="h-4 bg-gray-200 rounded w-20"></div>
           </td>
-          <td className="px-6 py-5">
-            <div className="h-4 bg-gray-200 rounded w-16"></div>
-          </td>
+          {/* Column 4: Date */}
           <td className="px-6 py-5">
             <div className="h-4 bg-gray-200 rounded w-24"></div>
           </td>
-          <td className="px-6 py-5">
-            <div className="h-4 bg-gray-200 rounded w-28"></div>
-          </td>
-          <td className="px-6 py-5 text-center">
-            <div className="h-6 bg-gray-200 rounded-full w-20 mx-auto"></div>
+          {/* Column 5: Status (badge) */}
+          <td className="px-6 py-5 text-right">
+            <div className="h-6 bg-gray-200 rounded-full w-20 ml-auto"></div>
           </td>
         </tr>
       ))}
@@ -158,7 +148,7 @@ const PayoutManagementTable: React.FC = () => {
             <div className="relative w-full sm:w-48" ref={statusFilterRef}>
               <button
                 onClick={() => setIsStatusOpen(!isStatusOpen)}
-                className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer font-sans"
+                className="w-full bg-white border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#344054] font-medium flex items-center justify-between hover:bg-gray-50 transition-colors focus:outline-none cursor-pointer font-sans"
               >
                 <span className="truncate">
                   {statusFilter === "all"
@@ -244,44 +234,38 @@ const PayoutManagementTable: React.FC = () => {
 
       {/* Table Container Card */}
       {!error && (
-        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E0E0E0] rounded-[12px] bg-white shadow-[0px_1px_3px_rgba(16,24,40,0.05)]">
           <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
             <div className="xl:col-span-4 w-full h-full">
               <div className="overflow-x-auto h-full flex flex-col">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="bg-[#EAEAEA] border-b border-gray-100">
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                    <tr className="bg-[#EAEAEA] border-b border-[#DCDCDC]">
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
                         Teacher
                       </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                        Gross
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Amount
                       </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                        Commission
-                      </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-right">
-                        Net Payout
-                      </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
                         Method
                       </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap">
-                        Hold / Paid Date
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
+                        Date
                       </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 whitespace-nowrap text-center">
+                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap text-right">
                         Status
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-[#EAEAEA]">
                     {isLoading ? (
                       renderSkeletons()
                     ) : payoutsList.length === 0 ? (
                       <tr>
                         <td
-                          colSpan={7}
-                          className="px-6 py-16 text-center text-gray-500"
+                          colSpan={5}
+                          className="px-6 py-16 text-center text-gray-500 font-sans"
                         >
                           <div className="flex flex-col items-center justify-center space-y-2">
                             <AlertCircle className="w-8 h-8 text-gray-300" />
@@ -299,69 +283,36 @@ const PayoutManagementTable: React.FC = () => {
                       payoutsList.map((payout) => (
                         <tr
                           key={payout.payoutId}
-                          className={`hover:bg-gray-50/50 transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
+                          className={`hover:bg-[#F9FAFB] transition-colors duration-150 ${isFetching ? "opacity-60" : ""}`}
                         >
                           {/* Teacher details */}
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-[#124E66]/10 text-[#124E66] flex items-center justify-center font-bold text-sm shrink-0 select-none">
-                                {payout.teacher.name.charAt(0).toUpperCase()}
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="font-semibold text-gray-900 text-[14px] leading-tight">
-                                  {payout.teacher.name}
-                                </span>
-                                <span className="text-sm text-gray-500 mt-0.5">
-                                  {payout.teacher.email}
-                                </span>
-                              </div>
+                          <td className="px-6 py-5 whitespace-nowrap">
+                            <div className="flex flex-col">
+                              <span className="font-semibold text-gray-900 text-[15px] leading-tight font-sans">
+                                {payout.teacher.name}
+                              </span>
+                              <span className="text-sm text-gray-400 font-sans mt-1">
+                                {payout.teacher.email}
+                              </span>
                             </div>
                           </td>
 
-                          {/* Gross Amount */}
-                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-gray-600">
-                            {payout.grossAmountLabel}
-                          </td>
-
-                          {/* Commission Amount */}
-                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm text-rose-600">
-                            -{payout.commissionAmountLabel}
-                          </td>
-
-                          {/* Net Payout Amount */}
-                          <td className="px-6 py-4 text-right whitespace-nowrap text-sm font-bold text-[#052318]">
+                          <td className="px-6 py-5 text-sm sm:text-[15px] text-[#344054] font-medium font-sans whitespace-nowrap">
                             {payout.amountLabel}
                           </td>
 
-                          {/* Method */}
-                          <td className="px-6 py-4 text-sm text-gray-600 whitespace-nowrap">
+                          <td className="px-6 py-5 text-sm sm:text-[15px] text-[#475467] font-sans whitespace-nowrap">
                             {payout.method}
                           </td>
 
-                          {/* Hold / Paid Date */}
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex flex-col">
-                              <div className="flex items-center gap-1.5 text-sm font-medium text-gray-900">
-                                {/* <Calendar className="w-3.5 h-3.5 text-gray-400" /> */}
-                                <span>{payout.dateLabel}</span>
-                              </div>
-                              {payout.status.toUpperCase() === "ON_HOLD" &&
-                                payout.holdUntil && (
-                                  <span className="text-[12px] text-amber-600 mt-1 flex items-center gap-1">
-                                    {/* <Info className="w-3 h-3" /> */}
-                                    Hold until{" "}
-                                    {new Date(
-                                      payout.holdUntil,
-                                    ).toLocaleDateString()}
-                                  </span>
-                                )}
-                            </div>
+                          <td className="px-6 py-5 text-sm sm:text-[15px] text-[#475467] font-sans whitespace-nowrap">
+                            {payout.dateLabel}
                           </td>
 
                           {/* Status Badge */}
-                          <td className="px-6 py-4 text-center whitespace-nowrap">
+                          <td className="px-6 py-5 text-right whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center px-3 py-1 text-sm font-semibold rounded-full border ${getStatusBadgeStyles(payout.status)}`}
+                              className={`inline-flex items-center px-4 py-1.5 text-sm font-semibold rounded-full border font-sans ${getStatusBadgeStyles(payout.status)}`}
                             >
                               {payout.statusLabel}
                             </span>

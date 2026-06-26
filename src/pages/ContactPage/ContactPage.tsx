@@ -21,7 +21,7 @@ export default function ContactPage(): React.JSX.Element {
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   const [submitContact, { isLoading, isError }] = useSubmitContactMutation();
-  const {data:platformData} = useGetPlatformSettingsQuery();
+  const { data: platformData } = useGetPlatformSettingsQuery();
   console.log(platformData);
 
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -85,7 +85,13 @@ export default function ContactPage(): React.JSX.Element {
         toast.success(response.message || "Message sent successfully!");
 
         // Reset form after submission
-        setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          subject: "",
+          message: "",
+        });
 
         // Auto-hide success message after 10 seconds
         setTimeout(() => {
@@ -158,7 +164,7 @@ export default function ContactPage(): React.JSX.Element {
         </h1>
         <p className="max-w-xl mx-auto text-[#6D7379] text-center text-sm sm:text-base md:text-[18px] font-normal leading-[145%] tracking-[0.09px]">
           Use this form to submit questions, suggest helpful resources, report
-          issues, or recommend topics for AFH Hub.
+          issues, or recommend topics for Braens.
         </p>
       </motion.div>
 
@@ -204,7 +210,9 @@ export default function ContactPage(): React.JSX.Element {
                   <Mail className="w-4 h-4 stroke-[2]" />
                 </div>
                 {/* <span>support@braens.com</span> */}
-                <span>{platformData?.data?.contactEmail || "support@braens.com"}</span>
+                <span>
+                  {platformData?.data?.contactEmail || "support@braens.com"}
+                </span>
               </div>
 
               {/* <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
@@ -219,7 +227,9 @@ export default function ContactPage(): React.JSX.Element {
                   <MapPin className="w-4 h-4 stroke-[2]" />
                 </div>
                 {/* <span>Atlanta, Georgia</span> */}
-                <span>{platformData?.data?.location || "Atlanta, Georgia"}</span>
+                <span>
+                  {platformData?.data?.location || "Atlanta, Georgia"}
+                </span>
               </div>
             </div>
           </motion.div>

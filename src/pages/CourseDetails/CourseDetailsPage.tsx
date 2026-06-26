@@ -19,6 +19,7 @@ import {
 } from "@/redux/features/home/course/courseApi";
 import { transformToUICourse } from "@/redux/features/home/course/courseUtils";
 import EnrollModal from "@/pages/CourseDetails/EnrollModal";
+import TeacherProfileDetails from "@/pages/CourseDetails/TeacherProfileDetails";
 
 export default function CourseDetailsPage(): React.JSX.Element {
   const { courseId } = useParams<{ courseId: string }>();
@@ -27,6 +28,7 @@ export default function CourseDetailsPage(): React.JSX.Element {
     "overview",
   );
   const [showEnrollModal, setShowEnrollModal] = useState(false);
+  const [showTeacherProfileId, setShowTeacherProfileId] = useState<string | null>(null);
 
   // Fetch course data
   const {
@@ -318,8 +320,11 @@ export default function CourseDetailsPage(): React.JSX.Element {
                     </p>
 
                     <div>
-                      <button className="inline-flex items-center text-xs font-bold text-[#FF7A00] hover:text-orange-600 transition tracking-wide cursor-pointer bg-transparent border-none p-0">
-                        View Profile <span className="ml-1 text-sm">→</span>
+                      <button
+                        onClick={() => setShowTeacherProfileId(course.tutorId || course.tutor?.id || null)}
+                        className="inline-flex items-center text-xs font-bold text-[#FF7A00] hover:text-orange-600 transition tracking-wide cursor-pointer bg-transparent border-none p-0"
+                      >
+                        View TeacherProfile <span className="ml-1 text-sm">→</span>
                       </button>
                     </div>
                   </div>
@@ -487,6 +492,14 @@ export default function CourseDetailsPage(): React.JSX.Element {
           onClose={() => setShowEnrollModal(false)}
           onConfirm={handleContinuePayment}
           isEnrolling={isCreatingSession}
+        />
+      )}
+
+      {/* Teacher Profile Details Modal */}
+      {showTeacherProfileId && (
+        <TeacherProfileDetails
+          userId={showTeacherProfileId}
+          onClose={() => setShowTeacherProfileId(null)}
         />
       )}
     </div>
