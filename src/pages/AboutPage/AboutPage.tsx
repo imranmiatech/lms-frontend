@@ -1,14 +1,41 @@
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 
+interface StatItem {
+  displayValue: string;
+  label: string;
+}
+
+const DEFAULT_STATS: StatItem[] = [
+  { displayValue: "0", label: "Active Students" },
+  { displayValue: "0", label: "Expert Teachers" },
+  { displayValue: "0", label: "Countries" },
+  { displayValue: "0", label: "Lessons Completed" },
+];
+
 export default function AboutPage(): React.JSX.Element {
-  const stats = [
-    { value: "10,000+", label: "Active Students" },
-    { value: "500+", label: "Expert Teachers" },
-    { value: "50", label: "Countries" },
-    { value: "100k+", label: "Lessons Completed" },
-  ];
+  const [stats, setStats] = useState<StatItem[]>(DEFAULT_STATS);
+
+  useEffect(() => {
+    fetch("https://api.braens.eu/platform/meta")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.data) {
+          const items = data.data.items;
+          if (Array.isArray(items) && items.length > 0) {
+            setStats(items);
+          } else {
+            // Fallback: extract from object keys
+            const extracted = Object.values(data.data).filter(
+              (val: any) => val && typeof val === "object" && val.displayValue && val.label
+            ) as StatItem[];
+            if (extracted.length > 0) setStats(extracted);
+          }
+        }
+      })
+      .catch((err) => console.error("Failed to fetch platform meta:", err));
+  }, []);
 
   const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -72,10 +99,10 @@ export default function AboutPage(): React.JSX.Element {
             variants={statCardVariants}
             whileHover={{ y: -4, scale: 1.01 }}
             transition={{ duration: 0.2 }}
-            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-6 sm:p-7 lg:p-8 space-y-4 sm:space-y-5 shadow-xs flex flex-col justify-between"
+            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-6 sm:p-7 lg:p-8 space-y-4 sm:space-y-5 shadow-xs flex flex-col items-center justify-center text-center"
           >
             <div className="text-3xl sm:text-[38px] font-black text-[#0f4d3a] tracking-tight leading-none">
-              {stat.value}
+              {stat.displayValue}
             </div>
             <div className="text-sm sm:text-[14.5px] font-semibold text-[#4b5563] tracking-tight">
               {stat.label}
@@ -152,8 +179,7 @@ By welcoming different experience levels and price ranges, we make learning more
             className="bg-[#E9F0FC] border border-[#E9F0FC] rounded-[24px] p-6 sm:p-8 md:p-10 min-h-[220px] flex flex-col justify-center space-y-4 mt-0 md:mt-10 lg:mt-[90px]"
           >
             <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
-              Where Braens makes an impact? 
-              
+              Where Braens makes an impact?
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
               At Braens, we believe live interaction creates a deeper impact

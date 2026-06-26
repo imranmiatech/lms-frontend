@@ -482,29 +482,29 @@ export default function EarningDashboard() {
                   className="hover:bg-gray-50/50 transition-colors"
                 >
                   <td className="px-4 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-[13px] text-gray-800">
-                    {txn.transactionId}
+                    {txn.transactionId ? `${txn.transactionId.substring(0, 8)}...` : "—"}
                   </td>
                   <td className="px-4 sm:px-5 py-3 sm:py-4">
                     <div className="flex items-center gap-2 sm:gap-3">
-                      {txn.student?.image ? (
+                      {txn.studentImage ? (
                         <img
-                          src={txn.student.image}
+                          src={txn.studentImage}
                           className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover"
-                          alt={txn.student?.name ?? "Student"}
+                          alt={txn.studentName ?? "Student"}
                         />
                       ) : (
                         <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
                           <span className="text-[10px] font-bold text-gray-500">
-                            {getInitials(txn.student?.name ?? "NA")}
+                            {getInitials(txn.studentName ?? "NA")}
                           </span>
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="font-light text-gray-900 text-[11px] sm:text-[13px] truncate">
-                          {txn.student?.name ?? "Unknown"}
+                          {txn.studentName ?? "Unknown"}
                         </div>
                         <div className="text-[9px] sm:text-[11px] text-gray-600 truncate">
-                          {txn.student?.email ?? "—"}
+                          {txn.studentEmail ?? "—"}
                         </div>
                       </div>
                     </div>

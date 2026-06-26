@@ -74,16 +74,22 @@ export type TransactionType = "group" | "private";
 export type TransactionStatus = "paid" | "pending" | "failed";
 
 export interface TutorTransaction {
-
     transactionId: string;
-    paymentMethod: PaymentMethod;
-    // 👇 made optional — backend may omit this until real data is returned
-    student?: TransactionStudent;
-    course: TransactionCourse;
+    studentId: string;
+    studentName: string;
+    studentImage: string | null;
+    studentEmail: string;
+    courseId: string;
+    courseTitle: string;
     amount: number;
+    commissionAmount: number;
+    tutorAmount: number;
+    holdUntil: string;
+    paidOutAt: string | null;
     type: TransactionType;
-    date: string; // ISO date string
+    date: string;
     status: TransactionStatus;
+    payoutStatus: string;
 }
 
 export interface PaginationMeta {
