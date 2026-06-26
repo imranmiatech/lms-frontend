@@ -112,9 +112,9 @@ const NavBar: React.FC = () => {
                 <p className="text-sm font-medium leading-none text-gray-900">
                   {user?.name}
                 </p>
-                <p className="text-sm leading-none font-bold text-gray-600">
+                {/* <p className="text-sm leading-none font-bold text-gray-600">
                   {user?.email}
-                </p>
+                </p> */}
                 <p className="text-sm leading-none font-bold text-gray-600 capitalize mt-1">
                   Role: {user?.role}
                 </p>
@@ -130,15 +130,6 @@ const NavBar: React.FC = () => {
               <FiLayout className="mr-2 h-4 w-4" />
               Dashboard
             </DropdownMenuItem>
-
-            {/* <DropdownMenuItem
-              onClick={() => navigate("/profile")}
-              className="cursor-pointer hover:bg-gray-100 rounded-md px-2 py-2 transition-colors"
-            >
-              <FiUser className="mr-2 h-4 w-4" />
-              Profile
-            </DropdownMenuItem> */}
-
             <DropdownMenuSeparator className="bg-gray-200" />
 
             <DropdownMenuItem
@@ -185,7 +176,7 @@ const NavBar: React.FC = () => {
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">
-              <p className="font-semibold text-[#061A14]">{user?.name}</p>
+              {/* <p className="font-semibold text-[#061A14]">{user?.name}</p> */}
               <p className="text-xs text-gray-600">{user?.email}</p>
               <p className="text-xs text-gray-500 capitalize mt-0.5">
                 {user?.role}

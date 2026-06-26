@@ -106,7 +106,7 @@ const GroupClassDetails: React.FC = () => {
         </p>
         <button
           onClick={() => navigate("/admin-dashboard/group-class")}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#124E66] rounded-lg hover:bg-[#0F3F52] transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#132B25] rounded-lg hover:bg-[#0F3F52] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to list
