@@ -7,13 +7,13 @@ import {
   CheckCheck,
   User,
   Settings,
-  LogOut,
+  // LogOut,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useDispatch } from "react-redux";
-import { logOut } from "@/redux/features/auth/authSlice";
+// import { useDispatch } from "react-redux";
+// import { logOut } from "@/redux/features/auth/authSlice";
 import {
   Sheet,
   SheetContent,
@@ -179,7 +179,7 @@ export default function Header({
   const listRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  // const dispatch = useDispatch();
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
@@ -289,11 +289,12 @@ export default function Header({
     }
   };
 
-  const handleLogout = () => {
-    dispatch(logOut());
-    setShowProfileDropdown(false);
-    navigate("/");
-  };
+//  const handleLogout = () => {
+//     dispatch(logOut());
+//     setShowProfileDropdown(false);
+//     navigate("/");
+//   };
+
 
   return (
     <header className="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-5 sm:px-8 sticky top-0 z-10 shrink-0">
@@ -520,7 +521,7 @@ export default function Header({
               </button>
 
               {/* Sign Out */}
-              <button
+              {/* <button
                 onClick={handleLogout}
                 className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all cursor-pointer group text-left"
               >
@@ -528,8 +529,8 @@ export default function Header({
                   size={18}
                   className="text-red-400 group-hover:text-red-600 transition-colors"
                 />
-                <span>Sign Out</span>
-              </button>
+                <span>Sign Outttt</span>
+              </button> */}
             </motion.div>
           )}
         </AnimatePresence>
