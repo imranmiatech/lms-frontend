@@ -98,7 +98,7 @@ export default function GroupClassCard({ data, onJoin }: GroupClassCardProps) {
             className={`w-full md:w-auto text-white rounded-xl px-7 py-6 flex items-center justify-center gap-2 font-medium text-[15px] transition-colors ${
               data.joinAvailable 
                 ? "bg-[#0E3128] hover:bg-[#0a231c]" 
-                : "bg-[#6B837A] hover:bg-[#586c64] cursor-not-allowed"
+                : "bg-gray-400 opacity-70 cursor-not-allowed"
             }`}
           >
             <Video size={18} strokeWidth={2.5} />

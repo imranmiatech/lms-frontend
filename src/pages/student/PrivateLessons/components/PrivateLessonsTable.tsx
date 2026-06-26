@@ -1,9 +1,12 @@
 import { useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, Search, ChevronDown, Loader2 } from "lucide-react";
+import { Eye, Search, ChevronDown, MessageSquare, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import StatusBadge from "@/components/TeacherDashboard/privateLesson/StatusBadge";
 import { useGetStudentPrivateLessonsQuery } from "@/redux/features/studentDashboard/privateLessons/privateLessonsApi";
+import { useCreateConversationMutation } from "@/redux/features/chat/chatApi";
+import { setActiveConversationId } from "@/redux/features/chat/chatSlice";
+import { useAppDispatch } from "@/redux/hooks/redux-hook";
 import type {
   StudentPrivateLesson,
   GetStudentPrivateLessonsParams,
@@ -60,7 +63,8 @@ function SkeletonRow() {
       ))}
       <td className="px-4 py-4">
         <div className="flex gap-2">
-          <div className="h-7 w-16 bg-gray-100 rounded-lg" />
+          <div className="h-7 w-7 bg-gray-100 rounded-lg" />
+          <div className="h-7 w-7 bg-gray-100 rounded-lg" />
         </div>
       </td>
     </tr>
@@ -69,6 +73,10 @@ function SkeletonRow() {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function PrivateLessonsTable() {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
+
   // ── Filter / search state ──
   const [search, setSearch] = useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
@@ -76,7 +84,6 @@ export default function PrivateLessonsTable() {
     useState<NonNullable<GetStudentPrivateLessonsParams["status"]>>("all");
   const [page, setPage] = useState<number>(1);
   const [showFilterDropdown, setShowFilterDropdown] = useState<boolean>(false);
-  const navigate = useNavigate();
 
   // ── Debounce ──
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -106,6 +113,16 @@ export default function PrivateLessonsTable() {
   const [selectedLesson, setSelectedLesson] = useState<StudentPrivateLesson | null>(null);
 
   // ── Handlers ──
+  const handleChatClick = async (tutorId: string) => {
+    try {
+      const conversation = await createConversation(tutorId).unwrap();
+      dispatch(setActiveConversationId(conversation.id));
+      navigate("/student/messages");
+    } catch (err) {
+      console.error("Failed to open chat:", err);
+    }
+  };
+
   const handleStatusSelect = (
     value: NonNullable<GetStudentPrivateLessonsParams["status"]>
   ) => {
@@ -318,6 +335,19 @@ export default function PrivateLessonsTable() {
                           className="cursor-pointer text-gray-400 hover:text-[#185D4B] transition-colors p-1.5 rounded-lg hover:bg-[#EAF4EF]"
                         >
                           <Eye size={16} strokeWidth={1.75} />
+                        </button>
+
+                        <button
+                          title="Message tutor"
+                          onClick={() => handleChatClick(lesson.tutor.id)}
+                          disabled={isCreatingChat}
+                          className="cursor-pointer text-blue-400 hover:text-blue-600 transition-colors p-1.5 rounded-lg hover:bg-blue-50 disabled:opacity-50"
+                        >
+                          {isCreatingChat ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <MessageSquare size={16} strokeWidth={1.75} />
+                          )}
                         </button>
 
                         {lesson.canJoin && (

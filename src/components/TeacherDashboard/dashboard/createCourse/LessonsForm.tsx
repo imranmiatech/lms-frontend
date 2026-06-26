@@ -1,6 +1,6 @@
 // LessonsForm.tsx
 import React, { useRef, useState } from "react";
-import { Trash2, Plus, Calendar, Clock, Loader2 } from "lucide-react";
+import { Trash2, Plus, Loader2 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   useAppDispatch,
@@ -115,8 +115,8 @@ const LessonsForm: React.FC = () => {
   const [lessons, setLessons] = useState<Lesson[]>(buildInitialLessons);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const dateInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
-  const timeInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  // const dateInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  // const timeInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const titleDebounceRefs = useRef<
     Record<string, ReturnType<typeof setTimeout>>
   >({});

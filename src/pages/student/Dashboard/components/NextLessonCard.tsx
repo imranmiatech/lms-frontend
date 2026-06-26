@@ -4,11 +4,13 @@ import { Button } from "@/components/ui/button";
 import LessonCard from "../../components/LessonCard";
 import { useGetStudentDashboardNextLessonQuery } from "@/redux/features/studentDashboard/dashboard/dashboardApi";
 import JoinLessonModal from "../../components/JoinLessonModal";
+import { useNavigate } from "react-router-dom";
 
 export default function NextLessonCard() {
   const { data: nextLessonData, isLoading } = useGetStudentDashboardNextLessonQuery();
   const nextLesson = nextLessonData?.data;
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -16,7 +18,10 @@ export default function NextLessonCard() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-semibold text-[#121417]">Next Lesson</h2>
-        <button className="text-sm font-medium text-[#f97316] hover:underline">
+        <button 
+          onClick={() => navigate("/student/my-lesson")}
+          className="text-sm font-medium text-[#f97316] hover:underline"
+        >
           View all
         </button>
       </div>
