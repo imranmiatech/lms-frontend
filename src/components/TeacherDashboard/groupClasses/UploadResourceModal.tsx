@@ -40,27 +40,26 @@ export default function UploadResourceModal({
       return;
     }
 
-    // Note: Real file upload would require a separate file-upload endpoint
-    // to get a URL back. Here we pass the file name as the URL placeholder.
-    // Replace `url` with the actual uploaded file URL from your storage service.
     const fileSizeKB = file.size / 1024;
     const sizeLabel =
       fileSizeKB >= 1024
         ? `${(fileSizeKB / 1024).toFixed(1)} MB`
         : `${fileSizeKB.toFixed(0)} KB`;
 
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("name", file.name);
+    formData.append("size", sizeLabel);
+
     try {
       await addResource({
         courseId,
-        payload: {
-          name: file.name,
-          url: URL.createObjectURL(file), // Replace with real storage URL
-          size: sizeLabel,
-        },
+        payload: formData,
       }).unwrap();
       setIsSuccess(true);
-    } catch {
-      toast.error("Upload failed. Please try again.");
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast.error(error?.data?.message || "Upload failed. Please try again.");
     }
   };
 
