@@ -1,5 +1,5 @@
 // src/pages/TeacherDetailsPage.tsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   Star,
@@ -33,10 +33,37 @@ export default function TeacherDetailsPage() {
   const [activeTab, setActiveTab] = useState("about");
   const [selectedDuration, setSelectedDuration] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [selectedDate, setSelectedDate] = useState("");
+  const [selectedTime, setSelectedTime] = useState("");
 
   const { data: teacherData, isLoading, isError } = useGetTutorByIdQuery(id!);
   const [createCheckoutSession] = useCreateCheckoutSessionMutation();
   const [createConversation, { isLoading: isCreatingConv }] = useCreateConversationMutation();
+
+  const isSlotBooked = (slot: any) => {
+    if (!slot || !teacherData?.privateBookingAvailability?.bookedSlots) return false;
+    return teacherData.privateBookingAvailability.bookedSlots.some((booked: any) => {
+      if (booked.availabilityId && booked.availabilityId === slot.id) return true;
+      if (booked.startsAt && booked.startsAt === slot.startsAt) return true;
+      if (booked.date === slot.date && booked.startTime === slot.startTime) return true;
+      return false;
+    });
+  };
+
+  // Prepopulate date and time from teacher's availability
+  useEffect(() => {
+    if (teacherData?.availability && teacherData.availability.length > 0) {
+      const firstFreeSlot = teacherData.availability.find((slot: any) => !isSlotBooked(slot));
+      if (firstFreeSlot) {
+        setSelectedDate(firstFreeSlot.date || "");
+        setSelectedTime(firstFreeSlot.startTime || "");
+      } else {
+        const firstSlot = teacherData.availability[0];
+        setSelectedDate(firstSlot.date || "");
+        setSelectedTime(firstSlot.startTime || "");
+      }
+    }
+  }, [teacherData]);
 
   if (isLoading) {
     return (
@@ -76,10 +103,41 @@ export default function TeacherDetailsPage() {
   const teacher = normalizeTeacher(teacherData as any);
   const totalPrice = teacher.price * selectedDuration;
 
+  // Filter slots by selected date and ensure they are not booked
+  const slotsForSelectedDate = teacherData?.availability?.filter(
+    (slot: any) => slot.date === selectedDate && !isSlotBooked(slot)
+  ) || [];
+
+  const handleDateChange = (dateVal: string) => {
+    setSelectedDate(dateVal);
+    const slots = teacherData?.availability?.filter(
+      (slot: any) => slot.date === dateVal && !isSlotBooked(slot)
+    ) || [];
+    if (slots.length > 0) {
+      setSelectedTime(slots[0].startTime || "");
+    } else {
+      setSelectedTime("");
+    }
+  };
+
   // Handle booking with payment
   const handleBookLesson = async () => {
     if (!id) {
       toast.error("Teacher ID not found");
+      return;
+    }
+
+    if (!selectedDate || !selectedTime) {
+      toast.error("Please select a date and time slot");
+      return;
+    }
+
+    const selectedSlot = teacherData?.availability?.find(
+      (slot: any) => slot.date === selectedDate && slot.startTime === selectedTime
+    );
+
+    if (!selectedSlot) {
+      toast.error("The selected slot is invalid or unavailable");
       return;
     }
 
@@ -88,6 +146,11 @@ export default function TeacherDetailsPage() {
       const response = await createCheckoutSession({
         tutorId: id,
         sessionCount: selectedDuration,
+        scheduledDate: selectedSlot.date || selectedDate,
+        scheduledTime: selectedSlot.startTime || selectedTime,
+        availabilityId: selectedSlot.id,
+        startsAt: selectedSlot.startsAt,
+        endsAt: selectedSlot.endsAt,
       }).unwrap();
 
       if (response.success && response.data?.url) {
@@ -141,6 +204,17 @@ export default function TeacherDetailsPage() {
   const location =
     [teacher.city, teacher.country].filter(Boolean).join(", ") ||
     "Location not specified";
+
+  const selectedSlot = teacherData?.availability?.find(
+    (slot: any) => slot.date === selectedDate && slot.startTime === selectedTime
+  );
+
+  const isBookingDisabled =
+    isProcessing ||
+    !selectedDate ||
+    !selectedTime ||
+    !selectedSlot ||
+    isSlotBooked(selectedSlot);
 
   return (
     <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
@@ -255,6 +329,44 @@ export default function TeacherDetailsPage() {
                   </div>
                 </div>
 
+                {/* Select Date */}
+                <div className="mb-4">
+                  <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
+                    Select Date
+                  </label>
+                  <input
+                    type="date"
+                    value={selectedDate}
+                    onChange={(e) => handleDateChange(e.target.value)}
+                    className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#101828] focus:outline-none focus:border-[#0B2117] transition-colors font-sans cursor-pointer"
+                  />
+                </div>
+
+                {/* Select Available Time */}
+                <div className="mb-4">
+                  <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
+                    Select Available Time
+                  </label>
+                  <select
+                    value={selectedTime}
+                    onChange={(e) => setSelectedTime(e.target.value)}
+                    className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#101828] focus:outline-none focus:border-[#0B2117] transition-colors font-sans cursor-pointer"
+                  >
+                    {slotsForSelectedDate.length > 0 ? (
+                      slotsForSelectedDate.map((slot: any) => (
+                        <option key={slot.id} value={slot.startTime}>
+                          {slot.startTime}
+                        </option>
+                      ))
+                    ) : (
+                      <option value="">No times available</option>
+                    )}
+                  </select>
+                  <p className="text-[12px] text-gray-400 mt-1.5 font-sans leading-normal">
+                    Times are loaded from the tutor's free slots for the selected date.
+                  </p>
+                </div>
+
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-[#4B5563] text-[14px]">
                     Total Price
@@ -266,10 +378,10 @@ export default function TeacherDetailsPage() {
 
                 <button
                   onClick={handleBookLesson}
-                  disabled={isProcessing}
+                  disabled={isBookingDisabled}
                   className={`w-full text-white py-3.5 rounded-[12px] font-medium text-[15.5px] transition ${
-                    isProcessing
-                      ? "bg-gray-400 cursor-not-allowed"
+                    isBookingDisabled
+                      ? "bg-gray-400 cursor-not-allowed opacity-50"
                       : "bg-[#0B2117] hover:bg-[#0A1A12] cursor-pointer"
                   }`}
                 >
@@ -297,6 +409,12 @@ export default function TeacherDetailsPage() {
                       </svg>
                       Processing...
                     </span>
+                  ) : !selectedDate || !selectedTime ? (
+                    "Select Date & Time"
+                  ) : !selectedSlot ? (
+                    "Outside Tutor Availability"
+                  ) : isSlotBooked(selectedSlot) ? (
+                    "Tutor Already Booked"
                   ) : (
                     "Book Lesson Confirm"
                   )}

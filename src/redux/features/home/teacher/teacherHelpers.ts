@@ -22,6 +22,7 @@ export interface NormalizedTeacher {
   videoUrl: string | null;
   averageRating: number | null;
   totalReviews: number;
+  availability: any[];
 }
 
 export const normalizeTeacher = (teacher: any): NormalizedTeacher => {
@@ -62,6 +63,7 @@ export const normalizeTeacher = (teacher: any): NormalizedTeacher => {
     videoUrl: profile.videoUrl || null,
     averageRating: profile.averageRating,
     totalReviews: profile.totalReviews,
+    availability: teacher?.availability || [],
   };
 };
 
