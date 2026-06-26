@@ -37,10 +37,11 @@ export default function UpcomingLessons({ lessons, isLoading }: UpcomingLessonsP
             actionButton={
               <Button
                 onClick={() => setSelectedLesson(lesson)}
+                disabled={!lesson.joinAvailable}
                 className={`w-full sm:w-auto text-white rounded-xl px-6 py-5 flex items-center gap-2 shadow-sm font-medium transition-colors ${
                   lesson.joinAvailable
                     ? "bg-[#0E3128] hover:bg-[#0a231c]"
-                    : "bg-[#6B837A] hover:bg-[#586c64]"
+                    : "bg-gray-400 cursor-not-allowed opacity-70"
                 }`}
               >
                 <Video size={18} strokeWidth={2.5} />

@@ -8,6 +8,7 @@ import type {
   StudentPrivateLesson,
   GetStudentPrivateLessonsParams,
 } from "@/redux/features/studentDashboard/privateLessons/privateLessonsTypes";
+import PrivateLessonDetailsModal from "./PrivateLessonDetailsModal";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const STATUS_FILTER_OPTIONS: {
@@ -101,6 +102,9 @@ export default function PrivateLessonsTable() {
   const meta = data?.meta;
   const showPagination = meta && meta.totalPages > 1;
 
+  // ── Modal State ──
+  const [selectedLesson, setSelectedLesson] = useState<StudentPrivateLesson | null>(null);
+
   // ── Handlers ──
   const handleStatusSelect = (
     value: NonNullable<GetStudentPrivateLessonsParams["status"]>
@@ -112,6 +116,10 @@ export default function PrivateLessonsTable() {
 
   const handleJoinClick = (lesson: StudentPrivateLesson) => {
     navigate(`/student/private-lessons/${lesson.paymentId}/preview`);
+  };
+
+  const handleViewDetails = (lesson: StudentPrivateLesson) => {
+    setSelectedLesson(lesson);
   };
 
   return (
@@ -305,6 +313,7 @@ export default function PrivateLessonsTable() {
                     <td className="px-4 py-3 sm:py-4">
                       <div className="flex items-center gap-2">
                         <button
+                          onClick={() => handleViewDetails(lesson)}
                           title="View Details"
                           className="cursor-pointer text-gray-400 hover:text-[#185D4B] transition-colors p-1.5 rounded-lg hover:bg-[#EAF4EF]"
                         >
@@ -355,6 +364,13 @@ export default function PrivateLessonsTable() {
           </div>
         </div>
       )}
+
+      {/* ── Details Modal ── */}
+      <PrivateLessonDetailsModal
+        lesson={selectedLesson}
+        open={!!selectedLesson}
+        onOpenChange={(open) => !open && setSelectedLesson(null)}
+      />
     </div>
   );
 }
