@@ -1,34 +1,27 @@
-import clientImg from "@/assets/landingPage/testimonial/client.jpg";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Star } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 
-const testimonials = [
-  {
-    id: 1,
-    name: "Michael Lee",
-    role: "Founder, BrandLift",
-    image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&auto=format&fit=crop",
-    review:
-      "Again a very valuable meeting, we are currently in validation stages of two new concepts and she was Again a very valuable meeting, we are currently in validation stages of two new concepts and she was",
-  },
-  {
-    id: 2,
-    name: "Sarah Johnson",
-    role: "Students of WA University",
-    image: clientImg,
-    featured: true,
-  },
-  {
-    id: 3,
-    name: "Emily Davis",
-    role: "Product Manager",
-    image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=300&auto=format&fit=crop",
-    review:
-      "To-the-point, actionable in his advice and extremely friendly. A blinder of a session! I will definitely come back again. we are currently in validation stages of two new concepts and she was",
-  },
-];
+interface Review {
+  id: string;
+  tutorId: string;
+  tutorProfileId: string;
+  reviewerId: string;
+  reviewerName: string;
+  reviewerImage: string | null;
+  name: string;
+  image: string | null;
+  reviewer: {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+  };
+  rating: number;
+  comment: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 const QuoteIcon = () => (
   <svg
@@ -46,11 +39,54 @@ const QuoteIcon = () => (
 );
 
 const TestimonialSection = () => {
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchReviews = async () => {
+      try {
+        const response = await fetch("https://api.braens.eu/student-lessons/reviews");
+        const data = await response.json();
+        if (data?.success && data?.data?.reviews) {
+          setReviews(data.data.reviews);
+        }
+      } catch (error) {
+        console.error("Failed to fetch reviews:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchReviews();
+  }, []);
+
+  // Use static fallbacks if the API doesn't return enough reviews for a good marquee
+  const displayReviews = reviews.length > 0 ? reviews : [];
+
+  // Duplicate items for seamless marquee
+  const marqueeItems = [...displayReviews, ...displayReviews, ...displayReviews, ...displayReviews];
+
   return (
-    <section className="bg-white py-24 px-6 relative z-10 overflow-hidden">
-      <div className="max-w-[1200px] mx-auto">
+    <section className="bg-white py-24 px-0 relative z-10 overflow-hidden">
+      <style>
+        {`
+          @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+          }
+          .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 40s linear infinite;
+          }
+          .animate-marquee:hover {
+            animation-play-state: paused;
+          }
+        `}
+      </style>
+      <div className="max-w-[1200px] mx-auto px-6 mb-12">
         {/* Heading */}
-        <MotionWrapper direction="up" delay={0.1} className="text-center mb-16 lg:mb-20">
+        <MotionWrapper direction="up" delay={0.1} className="text-center">
           <h2 className="text-[36px] md:text-[42px] font-bold text-[#061A14] tracking-wide">
             Client Success Stories
           </h2>
@@ -58,108 +94,70 @@ const TestimonialSection = () => {
             Hear from those who’ve experienced our craft firsthand
           </p>
         </MotionWrapper>
-
-        {/* Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-          {/* Left Card */}
-          <MotionWrapper direction="up" delay={0.2} className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-            <div>
-              <div className="mb-4">
-                <QuoteIcon />
-              </div>
-
-              <p className="text-[#3B4149] text-[14px] leading-relaxed line-clamp-4">
-                {testimonials[0].review}
-              </p>
-
-              <div className="flex gap-1 mt-4">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    className="w-[18px] h-[18px] text-[#ED8A37] fill-[#ED8A37]"
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 mt-auto">
-              <img
-                src={testimonials[0].image}
-                alt={testimonials[0].name}
-                className="w-[52px] h-[52px] rounded-full object-cover"
-              />
-              <div className="flex flex-col">
-                <h4 className="font-semibold text-[18px] text-black leading-tight">
-                  {testimonials[0].name}
-                </h4>
-                <p className="text-[13px] text-gray-500 mt-0.5">
-                  {testimonials[0].role}
-                </p>
-              </div>
-            </div>
-          </MotionWrapper>
-
-          {/* Center Featured Card */}
-          <MotionWrapper direction="up" delay={0.4} className="relative rounded-[32px] overflow-hidden shadow-xl h-[400px] flex group">
-            <img
-              src={testimonials[1].image}
-              alt={testimonials[1].name}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-            />
-
-            {/* Overlay Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#01141E]/90 via-[#01141E]/20 to-transparent"></div>
-
-            {/* Content */}
-            <div className="relative z-10 flex flex-col justify-end p-8 lg:p-10 w-full">
-              <h3 className="text-[22px] font-semibold text-white leading-tight">
-                {testimonials[1].name}
-              </h3>
-              <p className="text-[14px] text-gray-300 mt-1">
-                {testimonials[1].role}
-              </p>
-            </div>
-          </MotionWrapper>
-
-          {/* Right Card */}
-          <MotionWrapper direction="up" delay={0.6} className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] shadow-[0_8px_30px_rgba(0,0,0,0.04)]">
-            <div>
-              <div className="mb-4">
-                <QuoteIcon />
-              </div>
-
-              <p className="text-[#3B4149] text-[14px] leading-relaxed line-clamp-4">
-                {testimonials[2].review}
-              </p>
-
-              <div className="flex gap-1 mt-4">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star
-                    key={i}
-                    className="w-[18px] h-[18px] text-[#ED8A37] fill-[#ED8A37]"
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 mt-auto">
-              <img
-                src={testimonials[2].image}
-                alt={testimonials[2].name}
-                className="w-[52px] h-[52px] rounded-full object-cover"
-              />
-              <div className="flex flex-col">
-                <h4 className="font-semibold text-[18px] text-black leading-tight">
-                  {testimonials[2].name}
-                </h4>
-                <p className="text-[13px] text-gray-500 mt-0.5">
-                  {testimonials[2].role}
-                </p>
-              </div>
-            </div>
-          </MotionWrapper>
-        </div>
       </div>
+
+      {isLoading ? (
+        <div className="flex justify-center items-center h-[400px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#061A14]"></div>
+        </div>
+      ) : displayReviews.length > 0 ? (
+        <div className="w-full overflow-hidden flex justify-center">
+          <div className="animate-marquee gap-8 px-4 py-4">
+            {marqueeItems.map((review, index) => (
+              <div
+                key={`${review.id}-${index}`}
+                onClick={() => navigate(`/teachers/${review.tutorId}`)}
+                className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] w-[320px] lg:w-[360px] shrink-0 shadow-[0_8px_30px_rgba(0,0,0,0.04)] cursor-pointer hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-shadow"
+              >
+                <div>
+                  <div className="mb-4">
+                    <QuoteIcon />
+                  </div>
+
+                  <p className="text-[#3B4149] text-[14px] leading-relaxed line-clamp-4">
+                    {review.comment}
+                  </p>
+
+                  <div className="flex gap-1 mt-4">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        className={`w-[18px] h-[18px] ${
+                          star <= review.rating
+                            ? "text-[#ED8A37] fill-[#ED8A37]"
+                            : "text-gray-300 fill-transparent"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 mt-auto">
+                  <img
+                    src={
+                      review.reviewerImage ||
+                      review.reviewer?.avatarUrl ||
+                      `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                        review.reviewerName || review.name || "User"
+                      )}&background=ED8A37&color=fff`
+                    }
+                    alt={review.reviewerName || review.name}
+                    className="w-[52px] h-[52px] rounded-full object-cover"
+                  />
+                  <div className="flex flex-col">
+                    <h4 className="font-semibold text-[18px] text-black leading-tight">
+                      {review.reviewerName || review.name}
+                    </h4>
+                    <p className="text-[13px] text-gray-500 mt-0.5">Student</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="text-center text-gray-500 mt-10">No success stories found.</div>
+      )}
     </section>
   );
 };

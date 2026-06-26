@@ -12,21 +12,13 @@ const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoPro
   const [skillInput, setSkillInput] = useState("");
 
   const editorRef = useRef<HTMLDivElement>(null);
-  const ABOUT_PLACEHOLDER = `Hi! I'm David, a full-stack developer with over 10 years of experience in the tech industry. I've worked at companies like Google and Microsoft, and I'm passionate about teaching others to code. I specialize in JavaScript, React, Node.js, and Python. My teaching style is hands-on and project-based - we'll build real applications together while learning fundamental concepts. Whether you're a complete beginner or looking to level up your skills, I'll create a personalized learning plan tailored to your goals and pace.`;
 
   useEffect(() => {
     if (editorRef.current) {
       if (formData.aboutMe) {
         editorRef.current.innerHTML = formData.aboutMe;
       } else {
-        editorRef.current.innerHTML = `
-          <p style="color:#6B7280;font-size:14.5px;line-height:1.7;">${ABOUT_PLACEHOLDER}</p>
-          <ul style="list-style:disc;padding-left:1.25rem;margin-top:1rem;color:#6B7280;font-size:14.5px;line-height:1.7;">
-            <li>Project-based learning with real-world applications</li>
-            <li>Step-by-step explanations with visual diagrams</li>
-            <li>Code reviews and best practices feedback</li>
-          </ul>
-        `;
+        editorRef.current.innerHTML = "";
       }
     }
   }, []);
@@ -329,19 +321,19 @@ const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoPro
             <div className="bg-[#F3F4F6] border-b border-[#E5E7EB] px-4 py-2 flex items-center gap-4 text-[#4B5563] flex-wrap">
               <div className="flex gap-3 text-[13px] font-bold">
                 <button
-                  onClick={() => applyHeading("h1")}
+                  onMouseDown={(e) => { e.preventDefault(); applyHeading("h1"); }}
                   className="hover:text-black"
                 >
                   H1
                 </button>
                 <button
-                  onClick={() => applyHeading("h2")}
+                  onMouseDown={(e) => { e.preventDefault(); applyHeading("h2"); }}
                   className="hover:text-black"
                 >
                   H2
                 </button>
                 <button
-                  onClick={() => applyHeading("h3")}
+                  onMouseDown={(e) => { e.preventDefault(); applyHeading("h3"); }}
                   className="hover:text-black"
                 >
                   H3
@@ -350,19 +342,19 @@ const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoPro
               <div className="w-[1px] h-5 bg-gray-300"></div>
               <div className="flex gap-3 text-[14px]">
                 <button
-                  onClick={() => execCmd("bold")}
+                  onMouseDown={(e) => { e.preventDefault(); execCmd("bold"); }}
                   className="font-bold hover:text-black"
                 >
                   B
                 </button>
                 <button
-                  onClick={() => execCmd("italic")}
+                  onMouseDown={(e) => { e.preventDefault(); execCmd("italic"); }}
                   className="italic hover:text-black font-serif"
                 >
                   I
                 </button>
                 <button
-                  onClick={() => execCmd("underline")}
+                  onMouseDown={(e) => { e.preventDefault(); execCmd("underline"); }}
                   className="underline hover:text-black"
                 >
                   U
@@ -371,7 +363,7 @@ const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoPro
               <div className="w-[1px] h-5 bg-gray-300"></div>
               <div className="flex gap-3">
                 <button
-                  onClick={() => execCmd("insertUnorderedList")}
+                  onMouseDown={(e) => { e.preventDefault(); execCmd("insertUnorderedList"); }}
                   className="hover:text-black"
                 >
                   <svg
@@ -393,7 +385,7 @@ const StepOneBasicInfo = ({ formData, setFormData, onNext }: StepOneBasicInfoPro
                   </svg>
                 </button>
                 <button
-                  onClick={() => execCmd("insertOrderedList")}
+                  onMouseDown={(e) => { e.preventDefault(); execCmd("insertOrderedList"); }}
                   className="hover:text-black"
                 >
                   <svg

@@ -16,46 +16,27 @@ const TeacherProfileSetup = () => {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
-    teachingCategory: "Programming",
-    yearOfExperience: 3,
-    bio: "Senior Software Engineer & Programming Instructor",
-    pricePerHour: 49,
-    country: "United States",
-    city: "New York",
-    languages: ["English"],
+    teachingCategory: "",
+    yearOfExperience: 0,
+    bio: "",
+    pricePerHour: 0,
+    country: "",
+    city: "",
+    languages: [] as string[],
     aboutMe: "",
-    teachingSkills: [
-      "JavaScript & ES6+",
-      "Node.js & Express",
-      "Database Design (SQL & NoSQL)",
-    ],
+    teachingSkills: [] as string[],
     photoUrl: "",
     introVideoFile: null as File | null,
-    education: [
-      {
-        school: "National University of USA",
-        country: "USA",
-        city: "Los Angeles",
-        degree: "Bachelor of Philosophy",
-        passingYear: "2022",
-      },
-      {
-        school: "National University of USA",
-        country: "USA",
-        city: "Los Angeles",
-        degree: "Masters of Philosophy",
-        passingYear: "2024",
-      },
-    ] as {
+    education: [] as {
       school: string;
       country: string;
       city: string;
       degree: string;
       passingYear: string;
     }[],
-    availabilityDays: ["Saturday", "Friday"],
-    startTime: "12:00 pm",
-    endTime: "2:00 pm",
+    availabilityDays: [] as string[],
+    startTime: "",
+    endTime: "",
   });
 
   // Pre-populate name and email if user object is available
