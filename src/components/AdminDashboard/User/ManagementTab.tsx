@@ -290,7 +290,7 @@ const ManagementTab: React.FC = () => {
   const displayEnd = currentMeta?.to || Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-6 mt-6 sm:mt-5 lg:mt-0">
       {/* Top Tabs container */}
       <div className="flex bg-white p-1 rounded-[12px] border border-[#F2F4F7] w-fit shadow-sm">
         <button

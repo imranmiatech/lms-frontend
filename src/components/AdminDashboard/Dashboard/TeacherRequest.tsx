@@ -232,7 +232,7 @@ const TeacherRequest: React.FC = () => {
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="bg-[#EAEAEA] border-b border-gray-100">
-                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">
+                    <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans whitespace-nowrap ">
                       Teacher Name
                     </th>
                     <th className="px-6 py-4 text-sm font-semibold text-[#475467] font-sans">

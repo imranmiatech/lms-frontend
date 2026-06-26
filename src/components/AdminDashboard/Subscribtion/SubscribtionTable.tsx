@@ -98,7 +98,7 @@ const SubscribtionTable: React.FC = () => {
   }
 
   return (
-    <div className="w-full space-y-6 relative">
+    <div className="w-full space-y-6 mt-6 sm:mt-5 lg:mt-0  relative">
       {/* Title Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>

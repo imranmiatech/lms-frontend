@@ -50,10 +50,56 @@ export default function TeacherDetailsPage() {
     });
   };
 
+  const convertTo24Hour = (timeStr: string): string => {
+    if (!timeStr) return "";
+    const match = timeStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+    if (!match) return timeStr;
+    
+    let [_, hoursStr, minutesStr, , ampm] = match;
+    let hours = parseInt(hoursStr, 10);
+    const minutes = minutesStr;
+    
+    if (ampm) {
+      const period = ampm.toUpperCase();
+      if (period === "PM" && hours < 12) {
+        hours += 12;
+      } else if (period === "AM" && hours === 12) {
+        hours = 0;
+      }
+    }
+    
+    const formattedHours = String(hours).padStart(2, "0");
+    return `${formattedHours}:${minutes}`;
+  };
+
+  const isSlotInPast = (slot: any) => {
+    if (!slot) return false;
+    if (slot.startsAt) {
+      return new Date(slot.startsAt) < new Date();
+    }
+    if (slot.date && slot.startTime) {
+      const time24 = convertTo24Hour(slot.startTime);
+      const dateTimeStr = `${slot.date}T${time24}`;
+      const slotDateTime = new Date(dateTimeStr);
+      return !isNaN(slotDateTime.getTime()) && slotDateTime < new Date();
+    }
+    return false;
+  };
+
+  const getTodayString = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
   // Prepopulate date and time from teacher's availability
   useEffect(() => {
     if (teacherData?.availability && teacherData.availability.length > 0) {
-      const firstFreeSlot = teacherData.availability.find((slot: any) => !isSlotBooked(slot));
+      const firstFreeSlot = teacherData.availability.find(
+        (slot: any) => !isSlotBooked(slot) && !isSlotInPast(slot)
+      );
       if (firstFreeSlot) {
         setSelectedDate(firstFreeSlot.date || "");
         setSelectedTime(firstFreeSlot.startTime || "");
@@ -103,15 +149,15 @@ export default function TeacherDetailsPage() {
   const teacher = normalizeTeacher(teacherData as any);
   const totalPrice = teacher.price * selectedDuration;
 
-  // Filter slots by selected date and ensure they are not booked
+  // Filter slots by selected date and ensure they are not booked and not in the past
   const slotsForSelectedDate = teacherData?.availability?.filter(
-    (slot: any) => slot.date === selectedDate && !isSlotBooked(slot)
+    (slot: any) => slot.date === selectedDate && !isSlotBooked(slot) && !isSlotInPast(slot)
   ) || [];
 
   const handleDateChange = (dateVal: string) => {
     setSelectedDate(dateVal);
     const slots = teacherData?.availability?.filter(
-      (slot: any) => slot.date === dateVal && !isSlotBooked(slot)
+      (slot: any) => slot.date === dateVal && !isSlotBooked(slot) && !isSlotInPast(slot)
     ) || [];
     if (slots.length > 0) {
       setSelectedTime(slots[0].startTime || "");
@@ -138,6 +184,11 @@ export default function TeacherDetailsPage() {
 
     if (!selectedSlot) {
       toast.error("The selected slot is invalid or unavailable");
+      return;
+    }
+
+    if (isPastSlot) {
+      toast.error("Private lesson time must be in the future");
       return;
     }
 
@@ -209,12 +260,15 @@ export default function TeacherDetailsPage() {
     (slot: any) => slot.date === selectedDate && slot.startTime === selectedTime
   );
 
+  const isPastSlot = isSlotInPast(selectedSlot);
+
   const isBookingDisabled =
     isProcessing ||
     !selectedDate ||
     !selectedTime ||
     !selectedSlot ||
-    isSlotBooked(selectedSlot);
+    isSlotBooked(selectedSlot) ||
+    isPastSlot;
 
   return (
     <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
@@ -337,6 +391,7 @@ export default function TeacherDetailsPage() {
                   <input
                     type="date"
                     value={selectedDate}
+                    min={getTodayString()}
                     onChange={(e) => handleDateChange(e.target.value)}
                     className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#101828] focus:outline-none focus:border-[#0B2117] transition-colors font-sans cursor-pointer"
                   />
@@ -415,6 +470,8 @@ export default function TeacherDetailsPage() {
                     "Outside Tutor Availability"
                   ) : isSlotBooked(selectedSlot) ? (
                     "Tutor Already Booked"
+                  ) : isPastSlot ? (
+                    "Lesson Time is in the Past"
                   ) : (
                     "Book Lesson Confirm"
                   )}
