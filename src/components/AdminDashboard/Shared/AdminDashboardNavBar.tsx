@@ -32,41 +32,6 @@ export interface HeaderProps {
   themeClass?: string;
 }
 
-/*
-function toReadableLabel(segment: string): string {
-  return segment
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function useBreadcrumb(links: SidebarLink[]): string {
-  const location = useLocation();
-  const pathname = location.pathname;
-
-  const activeLink = links.find(
-    (link) => pathname === link.path || pathname.startsWith(link.path + "/"),
-  );
-
-  if (!activeLink) {
-    const segments = pathname.split("/").filter(Boolean);
-    if (segments.length === 0) return "Dashboard";
-    if (segments.length === 1) return toReadableLabel(segments[0]);
-    return `${toReadableLabel(segments[0])} / ${toReadableLabel(segments[segments.length - 1])}`;
-  }
-
-  const parentLabel = activeLink.label;
-  const remainingPath = pathname.slice(activeLink.path.length);
-  const childSegments = remainingPath.split("/").filter(Boolean);
-
-  if (childSegments.length === 0) {
-    return `${parentLabel} / Overview`;
-  }
-
-  const childLabel = toReadableLabel(childSegments[childSegments.length - 1]);
-  return `${parentLabel} / ${childLabel}`;
-}
-*/
 
 
 const AdminDashboardNavBar = ({
@@ -254,10 +219,6 @@ const AdminDashboardNavBar = ({
                             console.error("Failed to mark as read", err);
                           }
                         }
-                        setShowNotifications(false);
-                        if (n.targetUrl) {
-                          navigate(n.targetUrl);
-                        }
                       }}
                       className={`px-5 py-4 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-all group relative ${
                         !n.isRead ? "bg-emerald-50/10" : ""
@@ -325,7 +286,7 @@ const AdminDashboardNavBar = ({
               className="w-[calc(100vw-32px)] sm:w-60 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden p-2 space-y-1"
             >
               <div className="px-3 py-2 border-b border-gray-50 mb-1">
-                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Signed in as</p>
+                {/* <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Signed in as</p> */}
                 <p className="text-sm font-bold text-gray-800 truncate mt-0.5">{dynamicUser.name}</p>
                 <p className="text-xs text-gray-500 capitalize">{dynamicUser.role}</p>
               </div>
@@ -391,108 +352,3 @@ const AdminDashboardNavBar = ({
 };
 
 export default AdminDashboardNavBar;
-
-// import { Menu } from "lucide-react";
-// import { Button } from "@/components/ui/button";
-
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
-// import user from "@/assets/icons/user.svg";
-// import { Link } from "react-router-dom";
-
-// export interface NavbarProps {
-//   onMobileMenuToggle: () => void;
-//   notificationCount?: number;
-//   userName?: string;
-//   isSidebarOpen: boolean;
-// }
-
-// const AdminDashboardNavBar: React.FC<NavbarProps> = ({
-//   onMobileMenuToggle,
-
-//   userName = "Gemini Chachi",
-//   isSidebarOpen,
-// }) => {
-//   return (
-//     <div className="bg-[#EBE8E3] border-b border-[#C9C6C3]">
-//       <header
-//         className={`flex items-center justify-between h-16 px-4 md:px-8 mb-2 ${
-//           isSidebarOpen ? "max-w-[1400px] mx-auto" : ""
-//         }`}
-//       >
-//         {/* Left Section */}
-//         <div className="flex items-center space-x-4">
-//           {/* Mobile Menu */}
-//           <Button
-//             variant="ghost"
-//             size="icon"
-//             className="lg:hidden text-black cursor-pointer"
-//             onClick={onMobileMenuToggle}
-//           >
-//             <Menu className="w-6 h-6" />
-//           </Button>
-
-//           {/* Logo + Dashboard text */}
-//           <div className="flex items-center space-x-2 pl-0 md:pl-2 lg:pl-70">
-//             <div className="flex flex-col leading-tight">
-//               <span className="text-xs text-black">Dashboard</span>
-//               <span className="text-sm md:text-base font-medium text-black">
-//                 HELLO, {userName}
-//               </span>
-//             </div>
-//           </div>
-//         </div>
-
-//         {/* Right Section */}
-//         <div className="flex items-center space-x-4">
-//           {/* Dashboard Icon */}
-
-//           <DropdownMenu>
-//             <DropdownMenuTrigger asChild>
-//               <Button
-//                 variant="ghost"
-//                 size="icon"
-//                 className="text-white cursor-pointer"
-//               >
-//                 <img src={user} alt="User" className="w-6 h-6 rounded-full" />
-//               </Button>
-//             </DropdownMenuTrigger>
-
-//             <DropdownMenuContent
-//               align="end"
-//               className="bg-[#346778] text-white w-60 shadow-2xl rounded-3xl border border-[#3A5CFF]/40 backdrop-blur-md overflow-hidden animate-fadeIn"
-//             >
-//               <Link to="/admin-dashboard/settings">
-//                 <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 rounded-3xl hover:bg-[#FEF7ED] hover:text-black transition-colors cursor-pointer">
-//                   {/* <IoMdSettings className="text-white hover:text-black transition-colors duration-300 cursor-pointer" /> */}
-//                   <span className="font-medium">Settings</span>
-//                 </DropdownMenuItem>
-//               </Link>
-
-//               <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 rounded-3xl hover:bg-[#FEF7ED] hover:text-black transition-colors cursor-pointer">
-//                 {/* <RiFileList3Fill className="text-white hover:text-black" /> */}
-//                 <span className="font-medium">Terms & Conditions</span>
-//               </DropdownMenuItem>
-
-//               <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 rounded-3xl hover:bg-[#FEF7ED] hover:text-black transition-colors cursor-pointer">
-//                 {/* <MdPrivacyTip className="text-white hover:text-black" /> */}
-//                 <span className="font-medium">Privacy Policy</span>
-//               </DropdownMenuItem>
-
-//               <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 rounded-3xl hover:bg-red-600 hover:text-black transition-colors cursor-pointer">
-//                 {/* <RiLogoutBoxRLine className="text-red-500" /> */}
-//                 <span className="font-medium">Sign Out</span>
-//               </DropdownMenuItem>
-//             </DropdownMenuContent>
-//           </DropdownMenu>
-//         </div>
-//       </header>
-//     </div>
-//   );
-// };
-
-// export default AdminDashboardNavBar;
