@@ -73,6 +73,10 @@ export interface AvailabilityItem {
   timezone: string;
   createdAt: string;
   updatedAt: string;
+  date?: string;
+  dateLabel?: string;
+  startsAt?: string;
+  endsAt?: string;
 }
 
 export interface TeacherDetailsResponse {
@@ -98,6 +102,7 @@ export interface TeacherDetailsResponse {
   completedCoursesCount: number;
   education?: EducationItem[];
   availability?: AvailabilityItem[];
+  privateBookingAvailability?: PrivateBookingAvailability;
   user?: {
     id: string;
     email: string;
@@ -106,9 +111,29 @@ export interface TeacherDetailsResponse {
   };
 }
 
+export interface BookedSlot {
+  id?: string;
+  availabilityId?: string;
+  startsAt?: string;
+  endsAt?: string;
+  date?: string;
+  startTime?: string;
+}
+
+export interface PrivateBookingAvailability {
+  date: string | null;
+  bookedSlots: BookedSlot[];
+  nextAvailable?: any;
+}
+
 export interface CreateCheckoutSessionRequest {
   tutorId: string;
   sessionCount: number;
+  scheduledDate: string;
+  scheduledTime: string;
+  availabilityId?: string;
+  startsAt?: string;
+  endsAt?: string;
 }
 
 export interface CreateCheckoutSessionResponse {

@@ -72,6 +72,7 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsConditions from "@/pages/TermsConditions";
 import AllNotificationsPage from "@/pages/AllNotificationsPage";
 import SubscribtionTable from "@/components/AdminDashboard/Subscribtion/SubscribtionTable";
+import PaymentCourseSuccess from "@/components/Home/Hero/PaymentCourseSuccess";
 
 const router = createBrowserRouter([
   {
@@ -137,7 +138,7 @@ const router = createBrowserRouter([
       // },
       {
         path: "/payment/success",
-        element: <PaymentSuccess />,
+        element: <PaymentCourseSuccess />,
       },
       {
         path: "/payment/checkout/success",
