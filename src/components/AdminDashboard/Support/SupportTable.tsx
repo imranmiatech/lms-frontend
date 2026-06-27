@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { ChevronDown, X, Search, RefreshCw, AlertCircle } from "lucide-react";
+import { ChevronDown, X, RefreshCw, AlertCircle } from "lucide-react";
 import Swal from "sweetalert2";
 import {
   useGetSupportTicketsQuery,
@@ -12,11 +12,6 @@ import {
 } from "@/redux/features/admin/supportContact/supportContactType";
 
 const SupportTable: React.FC = () => {
-  // Search & Filter states
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-
   // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 7;
@@ -37,18 +32,6 @@ const SupportTable: React.FC = () => {
 
   // Dropdown reference to close it when clicking outside
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Debounce search query
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(searchQuery);
-      setCurrentPage(1); // Reset to first page on search
-    }, 400);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [searchQuery]);
 
   // Click outside listener for the status dropdown
   useEffect(() => {
@@ -74,12 +57,10 @@ const SupportTable: React.FC = () => {
   }, [selectedTicket]);
 
   // Fetch support tickets data via RTK Query
-  const { data, isLoading, isFetching, error, refetch } =
+  const { data, isLoading, isFetching, error } =
     useGetSupportTicketsQuery({
       page: currentPage,
       limit: itemsPerPage,
-      search: debouncedSearch || undefined,
-      status: statusFilter !== "all" ? statusFilter : undefined,
     });
 
   // Mutations
@@ -179,17 +160,17 @@ const SupportTable: React.FC = () => {
     `Showing ${meta?.from || 0} to ${meta?.to || 0} of ${totalItems} tickets`;
 
   // Status badge styling helper
-  // const getStatusBadgeStyles = (status: TicketStatus) => {
-  //   switch (status) {
-  //     case "RESOLVED":
-  //       return "text-emerald-700 bg-emerald-50 border-emerald-200";
-  //     case "PENDING":
-  //       return "text-amber-700 bg-amber-50 border-amber-200";
-  //     case "OPEN":
-  //     default:
-  //       return "text-blue-700 bg-blue-50 border-blue-200";
-  //   }
-  // };
+  const getStatusBadgeStyles = (status: TicketStatus) => {
+    switch (status) {
+      case "RESOLVED":
+        return "text-[#137333] bg-[#E6F4EA] border-[#E6F4EA] hover:bg-[#CEEAD6]/60";
+      case "PENDING":
+        return "text-[#B54708] bg-[#FFF9F2] border-[#FFF9F2] hover:bg-[#FFEADA]/60";
+      case "OPEN":
+      default:
+        return "text-[#1570EF] bg-[#EFF8FF] border-[#EFF8FF] hover:bg-[#D1E9FF]/60";
+    }
+  };
 
   // Status indicator dot color helper
   const getStatusDotColor = (status: TicketStatus) => {
@@ -211,7 +192,6 @@ const SupportTable: React.FC = () => {
         <tr key={idx} className="animate-pulse border-b border-gray-100">
           <td className="px-6 py-5">
             <div className="h-5 bg-gray-200 rounded w-24 mb-1.5"></div>
-            <div className="h-3 bg-gray-100 rounded w-16"></div>
           </td>
           <td className="px-6 py-5">
             <div className="h-4 bg-gray-200 rounded w-32 mb-1.5"></div>
@@ -238,116 +218,17 @@ const SupportTable: React.FC = () => {
     </>
   );
 
-  const isFilterActive = searchQuery || statusFilter !== "all";
-
-  const handleResetFilters = () => {
-    setSearchQuery("");
-    setDebouncedSearch("");
-    setStatusFilter("all");
-    setCurrentPage(1);
-  };
-
   return (
     <div className="w-full space-y-6 relative">
-      {/* Filters Bar */}
-      <div className="bg-white border border-gray-100 rounded-xl p-4 md:p-6 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
-        <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-          {/* Search Input */}
-          <div className="relative w-full md:flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search by ticket code, subject, user or message..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg pl-11 pr-4 py-2.5 text-sm text-[#101828] placeholder-gray-400 focus:outline-none focus:border-emerald-600 transition-colors font-sans"
-            />
-          </div>
-
-          {/* Status Tabs and Refresh */}
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-            <div className="flex items-center bg-gray-100 p-1 rounded-lg">
-              {(["all", "OPEN", "PENDING", "RESOLVED"] as const).map(
-                (status) => (
-                  <button
-                    key={status}
-                    onClick={() => {
-                      setStatusFilter(status);
-                      setCurrentPage(1);
-                    }}
-                    className={`px-3 py-1.5 rounded-md text-sm font-semibold font-sans transition-all cursor-pointer ${
-                      statusFilter === status
-                        ? "bg-white text-gray-900 shadow-sm"
-                        : "text-gray-500 hover:text-gray-800"
-                    }`}
-                  >
-                    {status === "all"
-                      ? "All"
-                      : status.charAt(0) + status.slice(1).toLowerCase()}
-                  </button>
-                ),
-              )}
-            </div>
-
-            {/* Reset Button */}
-            {isFilterActive && (
-              <button
-                onClick={handleResetFilters}
-                className="px-4 py-2.5 text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 font-semibold transition-colors cursor-pointer font-sans"
-              >
-                Reset
-              </button>
-            )}
-
-            {/* Refetch button */}
-            <button
-              onClick={() => refetch()}
-              disabled={isFetching}
-              className="p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-50"
-              title="Refresh Data"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`}
-              />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Error Alert Panel */}
-      {error && (
-        <div className="bg-rose-50 border border-rose-200 rounded-xl p-5 flex items-start gap-3 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
-          <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <h4 className="font-semibold text-rose-900 font-sans text-sm">
-              Failed to Load Support Tickets
-            </h4>
-            <p className="text-rose-700 font-sans text-sm">
-              An error occurred while communicating with the server. Please
-              check your connection and try again.
-            </p>
-            <button
-              onClick={() => refetch()}
-              className="mt-2 text-sm font-semibold text-rose-900 underline hover:text-rose-950 font-sans"
-            >
-              Retry Connection
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* Table Container Card */}
       {!error && (
-        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E3E3E4] rounded-lg bg-white shadow-sm">
+        <div className="flex h-full w-full flex-col overflow-x-auto border border-[#E0E0E0] rounded-[12px] bg-white shadow-[0px_1px_3px_rgba(16,24,40,0.05)]">
           <div className="grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-4 gap-5 grow">
             <div className="xl:col-span-4 w-full h-full">
               <div className="overflow-x-auto h-full flex flex-col">
                 <table className="w-full border-collapse text-left">
                   <thead>
-                    <tr className="bg-[#EAEAEA] border-b border-gray-100">
+                    <tr className="bg-[#EAEAEA] border-b border-[#DCDCDC]">
                       <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
                         Ticket Code
                       </th>
@@ -357,9 +238,7 @@ const SupportTable: React.FC = () => {
                       <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
                         Subject
                       </th>
-                      <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap text-right">
-                        Amount
-                      </th>
+                     
                       <th className="px-6 py-4 text-sm font-semibold text-gray-700 font-sans whitespace-nowrap">
                         Created
                       </th>
@@ -371,7 +250,7 @@ const SupportTable: React.FC = () => {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-[#EAEAEA]">
                     {isLoading ? (
                       renderSkeletons()
                     ) : ticketsList.length === 0 ? (
@@ -396,59 +275,38 @@ const SupportTable: React.FC = () => {
                       ticketsList.map((item) => (
                         <tr
                           key={item.ticketId}
-                          className={`hover:bg-gray-50/50 transition-colors duration-150 relative ${
+                          className={`hover:bg-[#F9FAFB] transition-colors duration-150 relative ${
                             activeDropdownId === item.ticketId ? "z-30" : "z-10"
                           } ${isFetching ? "opacity-60" : ""}`}
                         >
                           {/* Ticket Code Column */}
-                          <td className="px-6 py-4 font-medium text-gray-900 text-sm font-sans whitespace-nowrap">
-                            <div className="flex flex-col">
-                              <span className="font-semibold text-gray-900">
-                                {item.ticketCode}
-                              </span>
-                              <span
-                                className="text-[12px] text-gray-400 font-mono mt-0.5 select-all"
-                                title="Click to copy full ID"
-                              >
-                                ID: {item.ticketId.substring(0, 8)}...
-                              </span>
-                            </div>
+                          <td className="px-6 py-5 font-semibold text-gray-900 text-sm font-sans whitespace-nowrap">
+                            {item.ticketCode}
                           </td>
 
                           {/* User Profile Column */}
-                          <td className="px-6 py-4 whitespace-nowrap font-sans">
+                          <td className="px-6 py-5 whitespace-nowrap font-sans">
                             <div className="flex flex-col">
-                              <span className="font-semibold text-gray-900 text-[14px] leading-tight">
+                              <span className="font-semibold text-[#101828] text-[15px] leading-tight">
                                 {item.user.name}
                               </span>
-                              <span className="text-sm text-gray-500 mt-0.5">
+                              <span className="text-sm text-gray-400 mt-1">
                                 {item.user.email}
                               </span>
-                              {item.user.phone && (
-                                <span className="text-sm text-gray-400 mt-0.5">
-                                  {item.user.phone}
-                                </span>
-                              )}
                             </div>
                           </td>
 
                           {/* Subject Column */}
-                          <td className="px-6 py-4 text-sm text-gray-900 font-sans max-w-xs truncate">
+                          <td className="px-6 py-5 text-sm text-[#475467] font-sans max-w-xs truncate">
                             {item.subject}
                           </td>
-
-                          {/* Amount Column */}
-                          <td className="px-6 py-4 text-sm text-gray-900 font-semibold font-sans text-right whitespace-nowrap">
-                            {item.amountLabel || "-"}
-                          </td>
-
                           {/* Created Date & Time Column */}
-                          <td className="px-6 py-4 whitespace-nowrap font-sans">
+                          <td className="px-6 py-5 whitespace-nowrap font-sans">
                             <div className="flex flex-col">
-                              <span className="text-sm font-medium text-gray-900">
+                              <span className="text-sm font-semibold text-gray-900">
                                 {item.createdDateLabel}
                               </span>
-                              <span className="text-sm text-gray-400 mt-0.5">
+                              <span className="text-sm text-gray-400 mt-1">
                                 {item.createdTimeLabel}
                               </span>
                             </div>
@@ -456,77 +314,78 @@ const SupportTable: React.FC = () => {
 
                           {/* Status Dropdown/Badge Column */}
                           <td
-                            className={`px-6 py-4 whitespace-nowrap text-center relative ${
+                            className={`px-6 py-5 whitespace-nowrap text-center relative ${
                               activeDropdownId === item.ticketId
                                 ? "z-30"
                                 : "z-10"
                             }`}
                           >
-                            <div
-                              className="inline-block w-28"
-                              ref={
-                                activeDropdownId === item.ticketId
-                                  ? dropdownRef
-                                  : null
-                              }
-                            >
-                              <button
-                                onClick={() =>
-                                  setActiveDropdownId(
-                                    activeDropdownId === item.ticketId
-                                      ? null
-                                      : item.ticketId,
-                                  )
-                                }
-                                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold text-gray-700 bg-white border border-[#E4E7EC] rounded-lg shadow-[0px_1px_2px_rgba(16,24,40,0.05)] hover:bg-gray-50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/10"
-                              >
-                                <div className="flex items-center gap-1.5">
-                                  <span
-                                    className={`w-2 h-2 rounded-full shrink-0 ${getStatusDotColor(
-                                      item.status,
-                                    )}`}
-                                  />
-                                  <span className="text-gray-900">
-                                    {item.statusLabel}
-                                  </span>
-                                </div>
-                                <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-                              </button>
+                             <div
+                               className="inline-block w-32"
+                               ref={
+                                 activeDropdownId === item.ticketId
+                                   ? dropdownRef
+                                   : null
+                               }
+                             >
+                               <button
+                                 onClick={() =>
+                                   setActiveDropdownId(
+                                     activeDropdownId === item.ticketId
+                                       ? null
+                                       : item.ticketId,
+                                   )
+                                 }
+                                 className={`w-full flex items-center justify-between gap-2.5 px-4 py-1.5 text-sm font-semibold rounded-full border transition-all cursor-pointer focus:outline-none ${getStatusBadgeStyles(
+                                   item.status,
+                                 )}`}
+                               >
+                                 <span className="font-sans leading-none">
+                                   {item.statusLabel}
+                                 </span>
+                                 <ChevronDown
+                                   className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                                     activeDropdownId === item.ticketId
+                                       ? "rotate-180"
+                                       : ""
+                                   }`}
+                                 />
+                               </button>
 
-                              {/* Dropdown Options */}
-                              {activeDropdownId === item.ticketId && (
-                                <div className="absolute left-1/2 -translate-x-1/2 mt-1.5 w-28 bg-white border border-[#E4E7EC] rounded-lg shadow-lg p-1 z-30 animate-in fade-in slide-in-from-top-1 duration-100">
-                                  {(
-                                    ["OPEN", "PENDING", "RESOLVED"] as const
-                                  ).map((st) => (
-                                    <button
-                                      key={st}
-                                      onClick={() =>
-                                        handleStatusChange(item.ticketId, st)
-                                      }
-                                      className={`w-full flex items-center gap-2 px-2 py-1.5 text-left text-sm font-semibold rounded-md hover:bg-gray-50 transition-colors cursor-pointer ${
-                                        item.status === st
-                                          ? "text-[#124E66] bg-[#ECFDF5]"
-                                          : "text-gray-700"
-                                      }`}
-                                    >
-                                      <span
-                                        className={`w-1.5 h-1.5 rounded-full ${getStatusDotColor(st)}`}
-                                      />
-                                      {st === "OPEN"
-                                        ? "Open"
-                                        : st === "PENDING"
-                                          ? "Pending"
-                                          : "Resolved"}
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                               {/* Dropdown Options */}
+                               {activeDropdownId === item.ticketId && (
+                                 <div className="absolute left-1/2 -translate-x-1/2 mt-1.5 w-32 bg-white border border-[#E4E7EC] rounded-lg shadow-lg p-1 z-30 animate-in fade-in slide-in-from-top-1 duration-100">
+                                   {(
+                                     ["OPEN", "PENDING", "RESOLVED"] as const
+                                   ).map((st) => (
+                                     <button
+                                       key={st}
+                                       onClick={() =>
+                                         handleStatusChange(item.ticketId, st)
+                                       }
+                                       className={`w-full flex items-center gap-2 px-2.5 py-1.5 text-left text-sm font-semibold rounded-md transition-colors cursor-pointer ${
+                                         item.status === st
+                                           ? "text-[#124E66] bg-[#ECFDF5]"
+                                           : "text-gray-700 hover:bg-gray-50"
+                                       }`}
+                                     >
+                                       <span
+                                         className={`w-1.5 h-1.5 rounded-full ${getStatusDotColor(st)}`}
+                                       />
+                                       {st === "OPEN"
+                                         ? "Open"
+                                         : st === "PENDING"
+                                           ? "Pending"
+                                           : "Resolved"}
+                                     </button>
+                                   ))}
+                                 </div>
+                               )}
+                             </div>
                           </td>
 
                           {/* Action Column */}
-                          <td className="px-6 py-4 text-center whitespace-nowrap">
+                          <td className="px-6 py-5 text-center whitespace-nowrap">
                             <button
                               onClick={() => handleViewTicket(item)}
                               className="text-sm font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer font-sans"

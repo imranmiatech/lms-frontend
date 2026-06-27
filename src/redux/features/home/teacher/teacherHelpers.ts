@@ -22,17 +22,19 @@ export interface NormalizedTeacher {
   videoUrl: string | null;
   averageRating: number | null;
   totalReviews: number;
+  availability: any[];
 }
 
-export const normalizeTeacher = (teacher: Teacher): NormalizedTeacher => {
-  const profile = teacher.profile || {};
+export const normalizeTeacher = (teacher: any): NormalizedTeacher => {
+  const profile = teacher?.profile || teacher || {};
+  const user = teacher?.user || teacher || {};
 
   // Parse language expertise from string to array
   const languageField = profile.languageExpertise ?? "";
   const languageArray = languageField
     ? languageField
         .split(",")
-        .map((s) => s.trim())
+        .map((s: string) => s.trim())
         .filter(Boolean)
     : [];
 
@@ -42,8 +44,8 @@ export const normalizeTeacher = (teacher: Teacher): NormalizedTeacher => {
     : "N/A";
 
   return {
-    id: teacher.id,
-    name: teacher.fullName || teacher.email || "Tutor",
+    id: teacher?.id || "",
+    name: user.fullName || user.email || "Tutor",
     image: profile.avatarUrl || null,
     subject: profile.teachingCategory || "General",
     description: profile.bio || profile.aboutMe || "No description available",
@@ -53,7 +55,7 @@ export const normalizeTeacher = (teacher: Teacher): NormalizedTeacher => {
     lessons: profile.completedCoursesCount || 0,
     language: languageArray,
     reviews: profile.totalReviews || 0,
-    email: teacher.email,
+    email: user.email || "",
     city: profile.city || null,
     country: profile.country || null,
     teachingSkills: profile.teachingSkills || [],
@@ -61,6 +63,7 @@ export const normalizeTeacher = (teacher: Teacher): NormalizedTeacher => {
     videoUrl: profile.videoUrl || null,
     averageRating: profile.averageRating,
     totalReviews: profile.totalReviews,
+    availability: teacher?.availability || [],
   };
 };
 

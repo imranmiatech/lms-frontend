@@ -52,7 +52,7 @@ const FeaturedTeachers = () => {
   return (
     <section className="bg-gray-50 py-16 px-4">
       <MotionWrapper direction="up" delay={0.1} className="max-w-7xl mx-auto text-center mb-12">
-        <h2 className="text-4xl font-bold">Featured Teachers</h2>
+        <h2 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">Featured Teachers</h2>
         <p className="text-gray-500 mt-2">
           Explore our best teachers and book classes you want
         </p>

@@ -60,7 +60,7 @@ export const classApi = baseApi.injectEndpoints({
             providesTags: (_result, _error, courseId) => [{ type: "Dashboard", id: `resources-${courseId}` }],
         }),
 
-        addClassResource: builder.mutation<AddResourceResponse, { courseId: string; payload: AddResourcePayload }>({
+        addClassResource: builder.mutation<AddResourceResponse, { courseId: string; payload: FormData | AddResourcePayload }>({
             query: ({ courseId, payload }) => ({
                 url: `/classes/${courseId}/resources`,
                 method: "POST",

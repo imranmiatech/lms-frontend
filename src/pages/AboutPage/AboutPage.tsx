@@ -1,16 +1,42 @@
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import CTASection from "@/components/Home/Hero/CTASection";
 
+interface StatItem {
+  displayValue: string;
+  label: string;
+}
+
+const DEFAULT_STATS: StatItem[] = [
+  { displayValue: "0", label: "Active Students" },
+  { displayValue: "0", label: "Expert Teachers" },
+  { displayValue: "0", label: "Countries" },
+  { displayValue: "0", label: "Lessons Completed" },
+];
 
 export default function AboutPage(): React.JSX.Element {
-  const stats = [
-    { value: "10,000+", label: "Active Students" },
-    { value: "500+", label: "Expert Teachers" },
-    { value: "50", label: "Countries" },
-    { value: "100k+", label: "Lessons Completed" },
-  ];
+  const [stats, setStats] = useState<StatItem[]>(DEFAULT_STATS);
+
+  useEffect(() => {
+    fetch("https://api.braens.eu/platform/meta")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.success && data?.data) {
+          const items = data.data.items;
+          if (Array.isArray(items) && items.length > 0) {
+            setStats(items);
+          } else {
+            // Fallback: extract from object keys
+            const extracted = Object.values(data.data).filter(
+              (val: any) => val && typeof val === "object" && val.displayValue && val.label
+            ) as StatItem[];
+            if (extracted.length > 0) setStats(extracted);
+          }
+        }
+      })
+      .catch((err) => console.error("Failed to fetch platform meta:", err));
+  }, []);
 
   const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
@@ -51,12 +77,12 @@ export default function AboutPage(): React.JSX.Element {
         variants={sectionVariants}
         className="text-center space-y-4 sm:space-y-5 max-w-3xl mx-auto mt-[88px] sm:mt-[100px] md:mt-[112px]"
       >
-        <h1 className="text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-[1.18] sm:leading-[1.12]">
+        <h1 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">
           Connecting Learners with Expert Teachers Worldwide
         </h1>
         <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed max-w-2xl mx-auto font-medium">
           We're on a mission to make quality education accessible to everyone,
-          everywhere, through the power of live, interactive learning.
+          everywhere and through the power of live, interactive learning.
         </p>
       </motion.div>
 
@@ -74,10 +100,10 @@ export default function AboutPage(): React.JSX.Element {
             variants={statCardVariants}
             whileHover={{ y: -4, scale: 1.01 }}
             transition={{ duration: 0.2 }}
-            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-6 sm:p-7 lg:p-8 space-y-4 sm:space-y-5 shadow-xs flex flex-col justify-between"
+            className="bg-[#F5F5F2] border border-[#E2E5E9] rounded-[20px] p-6 sm:p-7 lg:p-8 space-y-4 sm:space-y-5 shadow-xs flex flex-col items-center justify-center text-center"
           >
             <div className="text-3xl sm:text-[38px] font-black text-[#0f4d3a] tracking-tight leading-none">
-              {stat.value}
+              {stat.displayValue}
             </div>
             <div className="text-sm sm:text-[14.5px] font-semibold text-[#4b5563] tracking-tight">
               {stat.label}
@@ -94,12 +120,12 @@ export default function AboutPage(): React.JSX.Element {
         className="max-w-6xl mx-auto pt-10 sm:pt-12 md:pt-16"
       >
         <div className="flex flex-col md:flex-row md:items-start lg:items-end gap-6 md:gap-10 lg:gap-20 xl:gap-[281px]">
-          <h2 className="w-full md:w-auto text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-tight md:whitespace-nowrap">
-            Our Story
+          <h2 className="w-full md:w-auto text-3xl sm:text-4xl md:text-[48px] font-extrabold text-[#111827] tracking-tight leading-tight md:whitespace-nowrap">
+            Our Value
           </h2>
 
           <p className="w-full md:max-w-2xl text-sm sm:text-base text-[#4b5563] leading-relaxed font-medium whitespace-pre-line">
-            {`Braens stands for openness, quality, connection, and listening to the people who use our platform. We want to create an environment where both students and teachers feel respected, supported, and valued.
+            {`Braens stands for Impact, quality, connection etc etc to the people who use our platform. We want to create an environment where both students and teachers feel respected, supported, and valued.
 
 We believe everyone deserves a chance to teach and learn. Not every teacher needs to be world-class or famous to make an impact. Sometimes the most valuable lessons come from people who are simply one step ahead and willing to share their knowledge honestly.
 
@@ -125,18 +151,18 @@ By welcoming different experience levels and price ranges, we make learning more
             className="bg-[#E4F0EA] border border-[#E4F0EA] rounded-[16px] p-6 sm:p-8 md:p-10 min-h-[220px] flex flex-col justify-center space-y-4"
           >
             <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
-              Our Mission & Values
+              Our Story
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
               Braens started with a simple idea: creating something meaningful.
               What began as a personal dream to build something of my own slowly
               grew into a platform with a bigger purpose — making learning more
-              accessible, personal, and inspiring for everyone.We believe that
+              accessible, personal, and inspiring for everyone. We believe that
               everyone has something valuable to share. Whether you are an
               experienced professional or simply someone with useful skills and
               real-life experience, there is always someone who can learn from
               you. Braens exists to create opportunities for both teachers and
-              students to grow together.Our goal is to build a platform , where
+              students to grow together. Our goal is to build a platform, where
               people feel supported, heard, and motivated to develop themselves.
             </p>
           </motion.div>
@@ -154,7 +180,7 @@ By welcoming different experience levels and price ranges, we make learning more
             className="bg-[#E9F0FC] border border-[#E9F0FC] rounded-[24px] p-6 sm:p-8 md:p-10 min-h-[220px] flex flex-col justify-center space-y-4 mt-0 md:mt-10 lg:mt-[90px]"
           >
             <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
-              Student-Centered
+              Where Braens makes an impact?
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
               At Braens, we believe live interaction creates a deeper impact
@@ -177,7 +203,7 @@ By welcoming different experience levels and price ranges, we make learning more
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
-        <CTASection/>
+        <CTASection />
       </motion.div>
     </div>
   );

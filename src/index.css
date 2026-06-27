@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Lora:wght@600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600&display=swap");
 
 @import "tailwindcss";
 @plugin "tailwindcss-animate";
@@ -12,9 +12,8 @@
   --color-website-green: #124e66;
   --color-website-lightGreen: #748d92;
 
-
   /* 🖋 Typography */
-  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "Lora", serif;
 
   /* 🎨 Brand & UI Colors */
@@ -108,7 +107,6 @@
   --color-brand-light: var(--brand-primary-light);
   --color-brand-text: var(--brand-text);
 }
-
 
 .marker-class {
   border: 1px solid red;

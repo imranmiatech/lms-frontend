@@ -16,6 +16,7 @@ const TIME_ZONES = [
   "UTC-8 (PST)",
   "UTC+0 (GMT)",
   "UTC+1 (CET)",
+  "UTC+6 (BST)",
   "UTC+8 (CST)",
 ];
 const CLASS_DURATIONS = [45, 60, 90, 120];
