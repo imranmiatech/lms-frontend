@@ -1,4 +1,3 @@
-import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import CTASection from "@/components/Home/Hero/CTASection";

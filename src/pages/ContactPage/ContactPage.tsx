@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import { Mail, MapPin, CheckCircle2 } from "lucide-react";
-import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import { motion } from "framer-motion";
 import { useSubmitContactMutation } from "@/redux/features/home/contact/contactApi";
 import { toast } from "sonner";
