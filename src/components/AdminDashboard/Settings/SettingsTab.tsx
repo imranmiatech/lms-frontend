@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import AdminPersonalInformation from "./AdminPersonalInformation";
 import SecuritySettings from "./SecuritySettings";
 import BillingInformation from "./BillingInformation";
-// import PlatformSettings from "./PlatformSettings";
-import PrivacyPolicy from "./PrivacyPolicy";
+import PlatformSettings from "./PlatformSettings";
+// import PrivacyPolicy from "./PrivacyPolicy";
 import NotificationSettings from "./NotificationSettings";
 
 type TabType =
@@ -35,9 +35,9 @@ const SettingsTab: React.FC = () => {
       case "billing":
         return <BillingInformation />;
       case "platform":
-      //   return <PlatformSettings />;
+        return <PlatformSettings />;
       // case "privacy":
-        return <PrivacyPolicy />;
+      //   return <PrivacyPolicy />;
       case "notification":
         return <NotificationSettings />;
       default:
