@@ -172,29 +172,29 @@ export default function PrivacyPolicy(): React.JSX.Element {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto  mx-auto pt-32 sm:pt-34 md:pt-38 px-4 sm:px-6 lg:px-0">
-      {/* Back Button */}
-      <div className="mx-auto mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition shadow-sm cursor-pointer"
-        >
-          <ArrowLeft size={18} />
-          Back to Home
-        </Link>
-      </div>
-
+    <div className="w-full max-w-7xl mx-auto pt-32 sm:pt-34 md:pt-38 px-4 sm:px-6 lg:px-0">
       {/* Header Centered Title Block */}
       <motion.div
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.35 }}
         variants={sectionVariants}
-        className="text-center space-y-3 sm:space-y-4 max-w-3xl mx-auto"
+        className="space-y-3 sm:space-y-4 max-w-7xl mx-auto relative"
       >
-        <h1 className="text-[#111827] text-center text-3xl sm:text-4xl md:text-[48px] font-extrabold leading-[125%] sm:leading-[130%] tracking-tight">
-          Privacy Policy
-        </h1>
+        <div className="flex flex-col md:flex-row items-center justify-center gap-4 w-full relative">
+          <div className="md:absolute md:left-0 md:top-1/2 md:-translate-y-1/2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition shadow-sm cursor-pointer"
+            >
+              <ArrowLeft size={18} />
+              Back to Home
+            </Link>
+          </div>
+          <h1 className="text-[#111827] text-center text-3xl sm:text-4xl md:text-[48px] font-extrabold leading-[125%] sm:leading-[130%] tracking-tight">
+            Privacy Policy
+          </h1>
+        </div>
         <p className="max-w-xl mx-auto text-[#6D7379] text-center text-sm sm:text-base md:text-[18px] font-medium leading-[145%]">
           Last updated: June 24, 2026. Please read this Privacy Policy carefully to understand our practices regarding your information.
         </p>
