@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useSubmitContactMutation } from "@/redux/features/home/contact/contactApi";
 import { toast } from "sonner";
 import { useGetPlatformSettingsQuery } from "@/redux/features/admin/adminPrivecyTermsPlartform/adminPrivecyTermsPlartformApi";
+import CTASection from "@/components/Home/Hero/CTASection";
 
 export default function ContactPage(): React.JSX.Element {
   const [formData, setFormData] = useState({
@@ -204,7 +205,9 @@ export default function ContactPage(): React.JSX.Element {
                   <Mail className="w-4 h-4 stroke-[2]" />
                 </div>
                 {/* <span>support@braens.com</span> */}
-                <span>{platformData?.data?.contactEmail || "support@braens.com"}</span>
+                <span>
+                  {platformData?.data?.contactEmail || "support@braens.com"}
+                </span>
               </div>
 
               {/* <div className="flex items-center gap-3 text-sm font-semibold text-[#374151]">
@@ -219,7 +222,9 @@ export default function ContactPage(): React.JSX.Element {
                   <MapPin className="w-4 h-4 stroke-[2]" />
                 </div>
                 {/* <span>Atlanta, Georgia</span> */}
-                <span>{platformData?.data?.location || "Atlanta, Georgia"}</span>
+                <span>
+                  {platformData?.data?.location || "Atlanta, Georgia"}
+                </span>
               </div>
             </div>
           </motion.div>
@@ -491,7 +496,7 @@ export default function ContactPage(): React.JSX.Element {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         className="py-10"
       >
-        <StartLearningCTA />
+        <CTASection />
       </motion.div>
     </div>
   );

@@ -1,6 +1,7 @@
 import StartLearningCTA from "@/components/Home/StartLearningCTA";
 import React from "react";
 import { motion } from "framer-motion";
+import CTASection from "@/components/Home/Hero/CTASection";
 
 
 export default function AboutPage(): React.JSX.Element {
@@ -85,7 +86,6 @@ export default function AboutPage(): React.JSX.Element {
         ))}
       </motion.div>
 
-
       <motion.div
         initial="hidden"
         whileInView="visible"
@@ -99,7 +99,7 @@ export default function AboutPage(): React.JSX.Element {
           </h2>
 
           <p className="w-full md:max-w-2xl text-sm sm:text-base text-[#4b5563] leading-relaxed font-medium whitespace-pre-line">
-          {`Braens stands for openness, quality, connection, and listening to the people who use our platform. We want to create an environment where both students and teachers feel respected, supported, and valued.
+            {`Braens stands for openness, quality, connection, and listening to the people who use our platform. We want to create an environment where both students and teachers feel respected, supported, and valued.
 
 We believe everyone deserves a chance to teach and learn. Not every teacher needs to be world-class or famous to make an impact. Sometimes the most valuable lessons come from people who are simply one step ahead and willing to share their knowledge honestly.
 
@@ -118,7 +118,6 @@ By welcoming different experience levels and price ranges, we make learning more
       >
         {/* Left Column */}
         <motion.div variants={statCardVariants} className="space-y-8">
-          
           {/* Green Card */}
           <motion.div
             whileHover={{ y: -3 }}
@@ -129,13 +128,25 @@ By welcoming different experience levels and price ranges, we make learning more
               Our Mission & Values
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
-              Braens started with a simple idea: creating something meaningful. What began as a personal dream to build something of my own slowly grew into a platform with a bigger purpose — making learning more accessible, personal, and inspiring for everyone.We believe that everyone has something valuable to share. Whether you are an experienced professional or simply someone with useful skills and real-life experience, there is always someone who can learn from you. Braens exists to create opportunities for both teachers and students to grow together.Our goal is to build a platform , where people feel supported, heard, and motivated to develop themselves.
+              Braens started with a simple idea: creating something meaningful.
+              What began as a personal dream to build something of my own slowly
+              grew into a platform with a bigger purpose — making learning more
+              accessible, personal, and inspiring for everyone.We believe that
+              everyone has something valuable to share. Whether you are an
+              experienced professional or simply someone with useful skills and
+              real-life experience, there is always someone who can learn from
+              you. Braens exists to create opportunities for both teachers and
+              students to grow together.Our goal is to build a platform , where
+              people feel supported, heard, and motivated to develop themselves.
             </p>
           </motion.div>
         </motion.div>
 
         {/* Right Column */}
-        <motion.div variants={statCardVariants} className="space-y-8 flex flex-col justify-between md:pt-3">
+        <motion.div
+          variants={statCardVariants}
+          className="space-y-8 flex flex-col justify-between md:pt-3"
+        >
           {/* Blue Card */}
           <motion.div
             whileHover={{ y: -3 }}
@@ -146,7 +157,16 @@ By welcoming different experience levels and price ranges, we make learning more
               Student-Centered
             </h3>
             <p className="text-sm sm:text-[14.5px] text-[#374151] leading-relaxed font-semibold">
-              At Braens, we believe live interaction creates a deeper impact than traditional online learning. Real conversations, direct feedback, and personal guidance make learning more engaging, effective, and motivating.  That is why we focus on making live learning both accessible and affordable. Through Braens, students can connect directly with teachers from different backgrounds and skill levels in a way that feels personal and human.  We aim to create a platform where communication, ,growing together, connection, and genuine interaction are at the center of the learning experience.
+              At Braens, we believe live interaction creates a deeper impact
+              than traditional online learning. Real conversations, direct
+              feedback, and personal guidance make learning more engaging,
+              effective, and motivating. That is why we focus on making live
+              learning both accessible and affordable. Through Braens, students
+              can connect directly with teachers from different backgrounds and
+              skill levels in a way that feels personal and human. We aim to
+              create a platform where communication, ,growing together,
+              connection, and genuine interaction are at the center of the
+              learning experience.
             </p>
           </motion.div>
         </motion.div>
@@ -157,7 +177,7 @@ By welcoming different experience levels and price ranges, we make learning more
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
-        <StartLearningCTA/>
+        <CTASection/>
       </motion.div>
     </div>
   );
