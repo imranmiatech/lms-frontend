@@ -203,7 +203,7 @@ export default function UpcomingGroupClasses() {
       </AnimatePresence>
 
       <motion.div variants={headerVariants} className="text-center mb-10">
-        <h2 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+        <h2 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight mb-6">
           Upcoming Group Classes
         </h2>
         <p className="text-slate-600 text-md sm:text-lg max-w-2xl mx-auto font-medium">

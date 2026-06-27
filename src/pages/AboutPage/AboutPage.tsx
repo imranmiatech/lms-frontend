@@ -76,7 +76,7 @@ export default function AboutPage(): React.JSX.Element {
         variants={sectionVariants}
         className="text-center space-y-4 sm:space-y-5 max-w-3xl mx-auto mt-[88px] sm:mt-[100px] md:mt-[112px]"
       >
-        <h1 className="text-3xl sm:text-4xl md:text-[46px] font-extrabold text-[#111827] tracking-tight leading-[1.18] sm:leading-[1.12]">
+        <h1 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">
           Connecting Learners with Expert Teachers Worldwide
         </h1>
         <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed max-w-2xl mx-auto font-medium">

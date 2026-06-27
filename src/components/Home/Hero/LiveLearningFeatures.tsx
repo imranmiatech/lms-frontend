@@ -14,7 +14,7 @@ export default function LiveLearningFeatures() {
       <div className="max-w-[1200px] mx-auto">
         {/* Header */}
         <MotionWrapper direction="up" delay={0.1} className="text-center mb-16">
-          <h2 className="text-[36px] md:text-[42px] font-bold text-[#061A14] tracking-wide mb-3">
+          <h2 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">
             Live Learning Features
           </h2>
           <p className="text-gray-500 text-[16px]">

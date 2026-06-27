@@ -111,6 +111,13 @@ const AllNotification: React.FC = () => {
   const notificationsList = responseData?.data || [];
   const meta = responseData?.meta;
 
+  // Pagination calculations
+  const totalItems = meta?.total ?? 0;
+  const totalPages = meta?.totalPages ?? 1;
+  const displayStart = totalItems > 0 ? (page - 1) * 10 + 1 : 0;
+  const displayEnd = Math.min(page * 10, totalItems);
+  const showingLabel = `Showing ${displayStart} to ${displayEnd} of ${totalItems} notifications`;
+
   const filteredNotifications = notificationsList.filter((n) => {
     if (activeTab === "unread") return !n.isRead;
     if (activeTab === "read") return n.isRead;
@@ -129,7 +136,7 @@ const AllNotification: React.FC = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-[#0E3128] font-sans">Notifications</h1>
+            <h1 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">Notifications</h1>
             <p className="text-sm text-gray-500">Manage all platform activities and updates</p>
           </div>
         </div>
@@ -262,25 +269,49 @@ const AllNotification: React.FC = () => {
       )}
 
       {/* Pagination */}
-      {meta && meta.totalPages > 1 && (
-        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-          <button
-            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-            disabled={page === 1 || isFetching}
-            className="px-4 py-2 border border-gray-200 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-gray-700 bg-white"
-          >
-            Previous
-          </button>
-          <span className="text-xs text-gray-500 font-medium">
-            Page {page} of {meta.totalPages}
+      {!isLoading && !error && totalItems > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 bg-white border border-gray-100 rounded-xl p-4 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)]">
+          <span className="text-sm text-gray-500 font-sans">
+            {showingLabel}
           </span>
-          <button
-            onClick={() => setPage((prev) => Math.min(prev + 1, meta.totalPages))}
-            disabled={page === meta.totalPages || isFetching}
-            className="px-4 py-2 border border-gray-200 rounded-xl text-sm font-semibold hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-gray-700 bg-white"
-          >
-            Next
-          </button>
+
+          <div className="flex items-center gap-2">
+            {/* Previous Page Button */}
+            <button
+              onClick={() => setPage((p) => Math.max(p - 1, 1))}
+              disabled={page === 1}
+              className="border border-[#D0D5DD] px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+
+            {/* Number Buttons */}
+            {Array.from({ length: totalPages }).map((_, idx) => {
+              const pageNum = idx + 1;
+              return (
+                <button
+                  key={pageNum}
+                  onClick={() => setPage(pageNum)}
+                  className={`w-9 h-9 rounded-lg text-sm font-semibold flex items-center justify-center transition-all cursor-pointer ${
+                    page === pageNum
+                      ? "bg-[#052318] text-white"
+                      : "border border-[#D0D5DD] text-gray-700 bg-white hover:bg-gray-50"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              );
+            })}
+
+            {/* Next Page Button */}
+            <button
+              onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+              disabled={page === totalPages}
+              className="border border-[#D0D5DD] px-3.5 py-1.5 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
     </div>
