@@ -122,7 +122,7 @@ export default function TeacherListPage() {
           className="flex items-center justify-between"
         >
           <div>
-            <h1 className="text-4xl font-bold">Find Your Perfect Teacher</h1>
+            <h1 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">Find Your Perfect Teacher</h1>
             <p className="text-gray-500 mt-2">
               Browse our community of expert teachers across all subjects
             </p>

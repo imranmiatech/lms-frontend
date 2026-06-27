@@ -181,19 +181,18 @@ export default function PrivacyPolicy(): React.JSX.Element {
         variants={sectionVariants}
         className="space-y-3 sm:space-y-4 max-w-7xl mx-auto relative"
       >
-        <div className="flex flex-col md:flex-row items-center justify-center gap-4 w-full relative">
-          <div className="md:absolute md:left-0 md:top-1/2 md:-translate-y-1/2">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition shadow-sm cursor-pointer"
-            >
-              <ArrowLeft size={18} />
-              Back to Home
-            </Link>
-          </div>
-          <h1 className="text-[#111827] text-center text-3xl sm:text-4xl md:text-[48px] font-extrabold leading-[125%] sm:leading-[130%] tracking-tight">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 w-full">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition shadow-sm cursor-pointer shrink-0"
+          >
+            <ArrowLeft size={18} />
+            Back to Home
+          </Link>
+          <h1 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">
             Privacy Policy
           </h1>
+          <div className="w-[145px] shrink-0 hidden md:block" />
         </div>
         <p className="max-w-xl mx-auto text-[#6D7379] text-center text-sm sm:text-base md:text-[18px] font-medium leading-[145%]">
           Last updated: June 24, 2026. Please read this Privacy Policy carefully to understand our practices regarding your information.
