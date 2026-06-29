@@ -47,6 +47,7 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
   );
   const typingUsersState = useAppSelector((state) => state.chat.typingUsers);
   const currentUser = useAppSelector((state) => state.auth.user);
+  const onlineUsers = useAppSelector((state) => state.chat.onlineUsers);
 
   // Socket helpers
   const { sendMessage, startTyping, stopTyping, isConnected } = useChatSocket();
@@ -173,6 +174,8 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
     ? new Date(otherParticipant.lastReadAt).getTime()
     : 0;
 
+  const isOnline = otherParticipant ? onlineUsers.includes(otherParticipant.userId) : false;
+
   const displayName = otherParticipant?.user?.fullName ?? "Unknown User";
   const avatarUrl = otherParticipant?.user?.profile?.avatarUrl;
   const role = otherParticipant?.user?.role === "TUTOR" ? "Teacher" : "Student";
@@ -209,7 +212,9 @@ export default function ChatArea({ className = "" }: ChatAreaProps) {
               {displayName.charAt(0).toUpperCase()}
             </div>
           )}
-          <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+          {isOnline && (
+            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+          )}
         </div>
 
         <div>

@@ -51,6 +51,17 @@ export const chatSlice = createSlice({
     setOnlineUsers: (state, action: PayloadAction<string[]>) => {
       state.onlineUsers = action.payload;
     },
+    
+    updateUserPresence: (state, action: PayloadAction<{ userId: string; isOnline: boolean }>) => {
+      const { userId, isOnline } = action.payload;
+      if (isOnline) {
+        if (!state.onlineUsers.includes(userId)) {
+          state.onlineUsers.push(userId);
+        }
+      } else {
+        state.onlineUsers = state.onlineUsers.filter(id => id !== userId);
+      }
+    },
   },
 });
 
@@ -59,6 +70,7 @@ export const {
   addTypingUser,
   removeTypingUser,
   setOnlineUsers,
+  updateUserPresence,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;

@@ -4,6 +4,8 @@ import { useAppDispatch, useAppSelector } from "../redux/hooks/redux-hook";
 import {
   addTypingUser,
   removeTypingUser,
+  setOnlineUsers,
+  updateUserPresence,
 } from "../redux/features/chat/chatSlice";
 import { chatApi } from "../redux/features/chat/chatApi";
 import { Message } from "../types/chat.types";
@@ -105,7 +107,16 @@ export const useChatSocket = () => {
       dispatch(chatApi.util.invalidateTags(["Conversation"]));
     };
 
-    // 6. Socket-level error
+    // 6. Presence / Online status
+    const handlePresenceSnapshot = (data: { onlineUserIds: string[] }) => {
+      dispatch(setOnlineUsers(data.onlineUserIds));
+    };
+
+    const handleUserPresence = (data: { userId: string; isOnline: boolean }) => {
+      dispatch(updateUserPresence(data));
+    };
+
+    // 7. Socket-level error
     const handleError = (error: { message: string }) => {
       console.error("[Socket] Error:", error.message);
     };
@@ -115,6 +126,8 @@ export const useChatSocket = () => {
     socket.on("userTyping", handleUserTyping);
     socket.on("userStoppedTyping", handleUserStoppedTyping);
     socket.on("messageRead", handleMessageRead);
+    socket.on("presenceSnapshot", handlePresenceSnapshot);
+    socket.on("userPresence", handleUserPresence);
     socket.on("error", handleError);
 
     return () => {
@@ -126,6 +139,8 @@ export const useChatSocket = () => {
       socket.off("userTyping", handleUserTyping);
       socket.off("userStoppedTyping", handleUserStoppedTyping);
       socket.off("messageRead", handleMessageRead);
+      socket.off("presenceSnapshot", handlePresenceSnapshot);
+      socket.off("userPresence", handleUserPresence);
       socket.off("error", handleError);
     };
   }, [socket, isConnected, activeConversationId, dispatch]);
