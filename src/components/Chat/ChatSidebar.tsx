@@ -17,6 +17,8 @@ export default function ChatSidebar({ className = "" }: ChatSidebarProps) {
   );
   const currentUser = useAppSelector((state) => state.auth.user);
 
+  const onlineUsers = useAppSelector((state) => state.chat.onlineUsers);
+
   if (isLoading) {
     return (
       <div
@@ -64,6 +66,7 @@ export default function ChatSidebar({ className = "" }: ChatSidebarProps) {
             const displayName =
               otherParticipant?.user?.fullName || "Unknown User";
             const avatarUrl = otherParticipant?.user?.profile?.avatarUrl;
+            const isOnline = otherParticipant ? onlineUsers.includes(otherParticipant.userId) : false;
 
             // Last message preview
             const lastMessage = conv.messages?.[0];
@@ -91,7 +94,9 @@ export default function ChatSidebar({ className = "" }: ChatSidebarProps) {
                     </div>
                   )}
                   {/* Online status dot */}
-                  <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+                  {isOnline && (
+                    <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full" />
+                  )}
                 </div>
 
                 {/* Info */}
