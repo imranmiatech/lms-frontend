@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import Cookies from "js-cookie";
 import { API_BASE_URL } from "@/redux/hooks/apiConfig";
+import { useAppSelector } from "@/redux/hooks/redux-hook";
+import { useCurrentToken } from "@/redux/features/auth/authSlice";
 
 interface SocketContextType {
   socket: Socket | null;
@@ -21,8 +23,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
-  // Read token from cookie (same pattern as baseApi.ts)
-  const token = Cookies.get("token");
+  // Read token from Redux state to ensure reactivity upon login/logout.
+  // Fallback to cookie for initial load before state hydration, though Redux should handle this.
+  const reduxToken = useAppSelector(useCurrentToken);
+  const token = reduxToken || Cookies.get("token");
 
   useEffect(() => {
     console.log("[Socket Debug] useEffect triggered. Token present?", !!token);
