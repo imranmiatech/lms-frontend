@@ -120,20 +120,31 @@ export interface BookedSlot {
   startTime?: string;
 }
 
+export interface PrivateBookingFreeSlot {
+  startsAt: string;
+  endsAt: string;
+}
+
 export interface PrivateBookingAvailability {
   date: string | null;
   bookedSlots: BookedSlot[];
   nextAvailable?: any;
+  availabilityForDate?: {
+    windows?: {
+      freeSlots?: PrivateBookingFreeSlot[];
+    }[];
+  };
 }
 
 export interface CreateCheckoutSessionRequest {
   tutorId: string;
-  sessionCount: number;
+  sessionCount?: number;
   scheduledDate: string;
   scheduledTime: string;
   availabilityId?: string;
   startsAt?: string;
   endsAt?: string;
+  durationMinutes?: number;
 }
 
 export interface CreateCheckoutSessionResponse {

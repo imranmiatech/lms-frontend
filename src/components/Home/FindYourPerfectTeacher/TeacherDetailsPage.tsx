@@ -1,5 +1,5 @@
 // src/pages/TeacherDetailsPage.tsx
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   Star,
@@ -12,17 +12,99 @@ import {
   ArrowLeft,
   Clock,
   Mail,
+  Calendar,
 } from "lucide-react";
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 import {
+  useGetTutorByDateQuery,
   useGetTutorByIdQuery,
   useCreateCheckoutSessionMutation,
 } from "@/redux/features/home/teacher/tutorsApi";
+import type { PrivateBookingFreeSlot } from "@/redux/features/home/teacher/teacher.types";
 import { normalizeTeacher } from "@/redux/features/home/teacher/teacherHelpers";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks/redux-hook";
 import { useCreateConversationMutation } from "@/redux/features/chat/chatApi";
 import { setActiveConversationId } from "@/redux/features/chat/chatSlice";
+
+type BookingSlot = {
+  value: string;
+  label: string;
+  scheduledTime: string;
+};
+
+const toDateInputValue = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const DURATION_OPTIONS = [60, 120, 180, 240];
+
+const parseTimeToMinutes = (time?: string) => {
+  if (!time) return null;
+  const trimmed = time.trim();
+  const asDate = new Date(trimmed);
+  if (!Number.isNaN(asDate.getTime()) && /[tT]|\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    return asDate.getHours() * 60 + asDate.getMinutes();
+  }
+
+  const match = trimmed.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2] || "0");
+  const meridiem = match[3]?.toLowerCase();
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
+  let normalizedHours = hours;
+  if (meridiem === "pm" && normalizedHours < 12) normalizedHours += 12;
+  if (meridiem === "am" && normalizedHours === 12) normalizedHours = 0;
+  return normalizedHours * 60 + minutes;
+};
+
+const formatMinutesAsTime = (minutesOfDay: number) => {
+  const hours24 = Math.floor(minutesOfDay / 60);
+  const minutes = minutesOfDay % 60;
+  const suffix = hours24 >= 12 ? "pm" : "am";
+  const hours12 = hours24 % 12 || 12;
+  return `${hours12}:${String(minutes).padStart(2, "0")} ${suffix}`;
+};
+
+const getFreeSlotsFromTeacher = (teacherData: any): PrivateBookingFreeSlot[] =>
+  teacherData?.privateBookingAvailability?.availabilityForDate?.windows?.flatMap(
+    (window: { freeSlots?: PrivateBookingFreeSlot[] }) =>
+      window.freeSlots || [],
+  ) || [];
+
+const buildTimeOptionsFromFreeSlots = (
+  freeSlots: PrivateBookingFreeSlot[],
+  durationMinutes: number,
+): BookingSlot[] => {
+  const options = freeSlots.flatMap((freeSlot) => {
+    const startMinutes = parseTimeToMinutes(freeSlot.startsAt);
+    const endMinutes = parseTimeToMinutes(freeSlot.endsAt);
+    if (startMinutes === null || endMinutes === null) return [];
+
+    const slotOptions: BookingSlot[] = [];
+    for (
+      let current = startMinutes;
+      current + durationMinutes <= endMinutes;
+      current += 60
+    ) {
+      const scheduledTime = formatMinutesAsTime(current);
+      slotOptions.push({
+        value: scheduledTime,
+        label: scheduledTime,
+        scheduledTime,
+      });
+    }
+    return slotOptions;
+  });
+
+  return Array.from(
+    new Map(options.map((option) => [option.value, option])).values(),
+  );
+};
 
 export default function TeacherDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,85 +113,47 @@ export default function TeacherDetailsPage() {
   const user = useAppSelector((state) => state.auth.user);
 
   const [activeTab, setActiveTab] = useState("about");
-  const [selectedDuration, setSelectedDuration] = useState(1);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [durationMinutes, setDurationMinutes] = useState(60);
   const [selectedDate, setSelectedDate] = useState("");
-  const [selectedTime, setSelectedTime] = useState("");
+  const [selectedSlotValue, setSelectedSlotValue] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
-  const { data: teacherData, isLoading, isError } = useGetTutorByIdQuery(id!);
+  const { data: teacherData, isLoading, isError } = useGetTutorByIdQuery(id!, {
+    skip: !id,
+  });
+  const { data: datedTeacherData, isFetching: isFetchingDateAvailability } =
+    useGetTutorByDateQuery(
+      { id: id!, date: selectedDate },
+      { skip: !id || !selectedDate },
+    );
   const [createCheckoutSession] = useCreateCheckoutSessionMutation();
   const [createConversation, { isLoading: isCreatingConv }] = useCreateConversationMutation();
 
-  const isSlotBooked = (slot: any) => {
-    if (!slot || !teacherData?.privateBookingAvailability?.bookedSlots) return false;
-    return teacherData.privateBookingAvailability.bookedSlots.some((booked: any) => {
-      if (booked.availabilityId && booked.availabilityId === slot.id) return true;
-      if (booked.startsAt && booked.startsAt === slot.startsAt) return true;
-      if (booked.date === slot.date && booked.startTime === slot.startTime) return true;
-      return false;
-    });
-  };
+  const bookingTeacherData = datedTeacherData || teacherData;
+  const freeSlots = useMemo(
+    () => getFreeSlotsFromTeacher(bookingTeacherData),
+    [bookingTeacherData],
+  );
+  const bookingSlots = useMemo(
+    () => buildTimeOptionsFromFreeSlots(freeSlots, durationMinutes),
+    [durationMinutes, freeSlots],
+  );
+  const selectedSlot =
+    bookingSlots.find((slot) => slot.value === selectedSlotValue) || null;
 
-  const convertTo24Hour = (timeStr: string): string => {
-    if (!timeStr) return "";
-    const match = timeStr.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
-    if (!match) return timeStr;
-    
-    let [_, hoursStr, minutesStr, , ampm] = match;
-    let hours = parseInt(hoursStr, 10);
-    const minutes = minutesStr;
-    
-    if (ampm) {
-      const period = ampm.toUpperCase();
-      if (period === "PM" && hours < 12) {
-        hours += 12;
-      } else if (period === "AM" && hours === 12) {
-        hours = 0;
-      }
-    }
-    
-    const formattedHours = String(hours).padStart(2, "0");
-    return `${formattedHours}:${minutes}`;
-  };
-
-  const isSlotInPast = (slot: any) => {
-    if (!slot) return false;
-    if (slot.startsAt) {
-      return new Date(slot.startsAt) < new Date();
-    }
-    if (slot.date && slot.startTime) {
-      const time24 = convertTo24Hour(slot.startTime);
-      const dateTimeStr = `${slot.date}T${time24}`;
-      const slotDateTime = new Date(dateTimeStr);
-      return !isNaN(slotDateTime.getTime()) && slotDateTime < new Date();
-    }
-    return false;
-  };
-
-  const getTodayString = () => {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, "0");
-    const dd = String(today.getDate()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}`;
-  };
-
-  // Prepopulate date and time from teacher's availability
   useEffect(() => {
-    if (teacherData?.availability && teacherData.availability.length > 0) {
-      const firstFreeSlot = teacherData.availability.find(
-        (slot: any) => !isSlotBooked(slot) && !isSlotInPast(slot)
-      );
-      if (firstFreeSlot) {
-        setSelectedDate(firstFreeSlot.date || "");
-        setSelectedTime(firstFreeSlot.startTime || "");
-      } else {
-        const firstSlot = teacherData.availability[0];
-        setSelectedDate(firstSlot.date || "");
-        setSelectedTime(firstSlot.startTime || "");
-      }
+    const nextAvailable =
+      teacherData?.privateBookingAvailability?.nextAvailable?.date;
+    if (!selectedDate && nextAvailable) {
+      setSelectedDate(nextAvailable);
     }
-  }, [teacherData]);
+  }, [selectedDate, teacherData]);
+
+  useEffect(() => {
+    if (!bookingSlots.some((slot) => slot.value === selectedSlotValue)) {
+      setSelectedSlotValue(bookingSlots[0]?.value ?? "");
+    }
+  }, [bookingSlots, selectedSlotValue]);
 
   if (isLoading) {
     return (
@@ -147,24 +191,7 @@ export default function TeacherDetailsPage() {
   }
 
   const teacher = normalizeTeacher(teacherData as any);
-  const totalPrice = teacher.price * selectedDuration;
-
-  // Filter slots by selected date and ensure they are not booked and not in the past
-  const slotsForSelectedDate = teacherData?.availability?.filter(
-    (slot: any) => slot.date === selectedDate && !isSlotBooked(slot) && !isSlotInPast(slot)
-  ) || [];
-
-  const handleDateChange = (dateVal: string) => {
-    setSelectedDate(dateVal);
-    const slots = teacherData?.availability?.filter(
-      (slot: any) => slot.date === dateVal && !isSlotBooked(slot) && !isSlotInPast(slot)
-    ) || [];
-    if (slots.length > 0) {
-      setSelectedTime(slots[0].startTime || "");
-    } else {
-      setSelectedTime("");
-    }
-  };
+  const totalPrice = teacher.price * (durationMinutes / 60);
 
   // Handle booking with payment
   const handleBookLesson = async () => {
@@ -173,22 +200,8 @@ export default function TeacherDetailsPage() {
       return;
     }
 
-    if (!selectedDate || !selectedTime) {
-      toast.error("Please select a date and time slot");
-      return;
-    }
-
-    const selectedSlot = teacherData?.availability?.find(
-      (slot: any) => slot.date === selectedDate && slot.startTime === selectedTime
-    );
-
     if (!selectedSlot) {
-      toast.error("The selected slot is invalid or unavailable");
-      return;
-    }
-
-    if (isPastSlot) {
-      toast.error("Private lesson time must be in the future");
+      toast.error("Please select an available date and time");
       return;
     }
 
@@ -196,12 +209,9 @@ export default function TeacherDetailsPage() {
     try {
       const response = await createCheckoutSession({
         tutorId: id,
-        sessionCount: selectedDuration,
-        scheduledDate: selectedSlot.date || selectedDate,
-        scheduledTime: selectedSlot.startTime || selectedTime,
-        availabilityId: selectedSlot.id,
-        startsAt: selectedSlot.startsAt,
-        endsAt: selectedSlot.endsAt,
+        scheduledDate: selectedDate,
+        scheduledTime: selectedSlot.scheduledTime,
+        durationMinutes,
       }).unwrap();
 
       if (response.success && response.data?.url) {
@@ -255,20 +265,6 @@ export default function TeacherDetailsPage() {
   const location =
     [teacher.city, teacher.country].filter(Boolean).join(", ") ||
     "Location not specified";
-
-  const selectedSlot = teacherData?.availability?.find(
-    (slot: any) => slot.date === selectedDate && slot.startTime === selectedTime
-  );
-
-  const isPastSlot = isSlotInPast(selectedSlot);
-
-  const isBookingDisabled =
-    isProcessing ||
-    !selectedDate ||
-    !selectedTime ||
-    !selectedSlot ||
-    isSlotBooked(selectedSlot) ||
-    isPastSlot;
 
   return (
     <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
@@ -361,65 +357,83 @@ export default function TeacherDetailsPage() {
 
               {/* Booking Section */}
               <div className="mt-8 w-full">
-                {/* Session Duration Selector */}
-                <div className="mb-4">
-                  <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
-                    Select Session Duration
-                  </label>
-                  <div className="flex gap-2">
-                    {[1, 2, 3, 4].map((hours) => (
-                      <button
-                        key={hours}
-                        onClick={() => setSelectedDuration(hours)}
-                        className={`flex-1 py-2 rounded-lg border-2 transition-all cursor-pointer ${
-                          selectedDuration === hours
-                            ? "border-[#0B2117] bg-[#0B2117] text-white"
-                            : "border-gray-200 hover:border-gray-300 text-gray-700"
-                        }`}
-                      >
-                        {hours}h
-                      </button>
-                    ))}
+                <div className="mb-4 space-y-4">
+                  <div>
+                    <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
+                      Select Session Duration
+                    </label>
+                    <div className="flex gap-2">
+                      {DURATION_OPTIONS.map((minutes) => (
+                        <button
+                          key={minutes}
+                          onClick={() => setDurationMinutes(minutes)}
+                          className={`flex-1 py-2 rounded-lg border-2 transition-all cursor-pointer ${
+                            durationMinutes === minutes
+                              ? "border-[#0B2117] bg-[#0B2117] text-white"
+                              : "border-gray-200 hover:border-gray-300 text-gray-700"
+                          }`}
+                        >
+                          {minutes / 60}h
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* Select Date */}
-                <div className="mb-4">
-                  <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
-                    Select Date
-                  </label>
-                  <input
-                    type="date"
-                    value={selectedDate}
-                    min={getTodayString()}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#101828] focus:outline-none focus:border-[#0B2117] transition-colors font-sans cursor-pointer"
-                  />
-                </div>
+                  <div>
+                    <label
+                      htmlFor="lesson-date"
+                      className="text-[#4B5563] text-[14px] font-medium flex items-center gap-2 mb-2"
+                    >
+                      <Calendar size={16} />
+                      Select Date
+                    </label>
+                    <input
+                      id="lesson-date"
+                      type="date"
+                      value={selectedDate}
+                      min={toDateInputValue(new Date())}
+                      onChange={(event) => setSelectedDate(event.target.value)}
+                      className="w-full rounded-lg border-2 border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 outline-none transition focus:border-[#0B2117] cursor-pointer"
+                    />
+                  </div>
 
-                {/* Select Available Time */}
-                <div className="mb-4">
-                  <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
-                    Select Available Time
-                  </label>
-                  <select
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    className="w-full bg-[#F8F9FA] border border-[#E4E7EC] rounded-lg px-4 py-2.5 text-sm text-[#101828] focus:outline-none focus:border-[#0B2117] transition-colors font-sans cursor-pointer"
-                  >
-                    {slotsForSelectedDate.length > 0 ? (
-                      slotsForSelectedDate.map((slot: any) => (
-                        <option key={slot.id} value={slot.startTime}>
-                          {slot.startTime}
+                  <div>
+                    <label
+                      htmlFor="lesson-time"
+                      className="text-[#4B5563] text-[14px] font-medium flex items-center gap-2 mb-2"
+                    >
+                      <Clock size={16} />
+                      Select Available Time
+                    </label>
+                    <select
+                      id="lesson-time"
+                      value={selectedSlotValue}
+                      onChange={(event) => setSelectedSlotValue(event.target.value)}
+                      disabled={
+                        !selectedDate ||
+                        isFetchingDateAvailability ||
+                        bookingSlots.length === 0
+                      }
+                      className="w-full rounded-lg border-2 border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 outline-none transition focus:border-[#0B2117] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 cursor-pointer"
+                    >
+                      {isFetchingDateAvailability ? (
+                        <option value="">Loading free times...</option>
+                      ) : bookingSlots.length > 0 ? (
+                        bookingSlots.map((slot) => (
+                          <option key={slot.value} value={slot.value}>
+                            {slot.label}
+                          </option>
+                        ))
+                      ) : (
+                        <option value="">
+                          No free time on this date
                         </option>
-                      ))
-                    ) : (
-                      <option value="">No times available</option>
-                    )}
-                  </select>
-                  <p className="text-[12px] text-gray-400 mt-1.5 font-sans leading-normal">
-                    Times are loaded from the tutor's free slots for the selected date.
-                  </p>
+                      )}
+                    </select>
+                    <p className="mt-2 text-[12px] leading-relaxed text-[#6B7280]">
+                      Times are loaded from the tutor's free slots for the selected date.
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex justify-between items-center mb-4">
@@ -427,16 +441,16 @@ export default function TeacherDetailsPage() {
                     Total Price
                   </span>
                   <h2 className="text-[28px] font-bold text-[#0B2117] leading-none">
-                    ${totalPrice}
+                    €{totalPrice}
                   </h2>
                 </div>
 
                 <button
                   onClick={handleBookLesson}
-                  disabled={isBookingDisabled}
+                  disabled={isProcessing || isFetchingDateAvailability || !selectedSlot}
                   className={`w-full text-white py-3.5 rounded-[12px] font-medium text-[15.5px] transition ${
-                    isBookingDisabled
-                      ? "bg-gray-400 cursor-not-allowed opacity-50"
+                    isProcessing || isFetchingDateAvailability || !selectedSlot
+                      ? "bg-gray-400 cursor-not-allowed"
                       : "bg-[#0B2117] hover:bg-[#0A1A12] cursor-pointer"
                   }`}
                 >
@@ -464,14 +478,6 @@ export default function TeacherDetailsPage() {
                       </svg>
                       Processing...
                     </span>
-                  ) : !selectedDate || !selectedTime ? (
-                    "Select Date & Time"
-                  ) : !selectedSlot ? (
-                    "Outside Tutor Availability"
-                  ) : isSlotBooked(selectedSlot) ? (
-                    "Tutor Already Booked"
-                  ) : isPastSlot ? (
-                    "Lesson Time is in the Past"
                   ) : (
                     "Book Lesson Confirm"
                   )}
@@ -759,5 +765,3 @@ export default function TeacherDetailsPage() {
     </div>
   );
 }
-
-
