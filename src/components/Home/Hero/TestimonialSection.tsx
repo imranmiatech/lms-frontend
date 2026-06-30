@@ -106,7 +106,7 @@ const TestimonialSection = () => {
             {marqueeItems.map((review, index) => (
               <div
                 key={`${review.id}-${index}`}
-                onClick={() => navigate(`/teachers/${review.tutorId}`)}
+                onClick={() => navigate(`/teachers/${review.tutorId}?tab=reviews`)}
                 className="bg-[#F0F2F2] rounded-[32px] p-8 lg:p-9 flex flex-col justify-between h-[350px] w-[320px] lg:w-[360px] shrink-0 shadow-[0_8px_30px_rgba(0,0,0,0.04)] cursor-pointer hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] transition-shadow"
               >
                 <div>

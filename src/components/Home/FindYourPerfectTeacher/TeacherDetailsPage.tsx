@@ -1,6 +1,6 @@
 // src/pages/TeacherDetailsPage.tsx
 import { useEffect, useMemo, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Star,
   Play,
@@ -109,10 +109,14 @@ const buildTimeOptionsFromFreeSlots = (
 export default function TeacherDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const routerLocation = useLocation();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
 
-  const [activeTab, setActiveTab] = useState("about");
+  const [activeTab, setActiveTab] = useState(() => {
+    const searchParams = new URLSearchParams(routerLocation.search);
+    return searchParams.get("tab") === "reviews" ? "reviews" : "about";
+  });
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedSlotValue, setSelectedSlotValue] = useState("");
@@ -141,6 +145,13 @@ export default function TeacherDetailsPage() {
   );
   const selectedSlot =
     bookingSlots.find((slot) => slot.value === selectedSlotValue) || null;
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(routerLocation.search);
+    if (searchParams.get("tab") === "reviews") {
+      setActiveTab("reviews");
+    }
+  }, [routerLocation.search]);
 
   useEffect(() => {
     const nextAvailable =
