@@ -7,8 +7,8 @@ import {
   Trash2,
   Clock,
   ChevronDown,
+  UserCircle,
 } from "lucide-react";
-import sampleProfilePhoto from "@/assets/sample_profile_photo.png";
 
 interface StepTwoProfileInfoProps {
   formData: any;
@@ -181,12 +181,16 @@ const StepTwoProfileInfo = ({
       <div className="space-y-8">
         {/* Profile Photo */}
         <div className="flex items-start gap-4">
-          <div className="w-[85px] h-[85px] rounded-[10px] overflow-hidden bg-[#F3F4F6] shrink-0 border border-gray-100 shadow-sm">
-            <img
-              src={formData.photoUrl || sampleProfilePhoto}
-              alt="Profile"
-              className="w-full h-full object-cover"
-            />
+          <div className="w-[85px] h-[85px] rounded-[10px] overflow-hidden bg-[#F3F4F6] shrink-0 border border-gray-100 shadow-sm flex items-center justify-center text-gray-400">
+            {formData.photoUrl ? (
+              <img
+                src={formData.photoUrl}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <UserCircle size={40} strokeWidth={1.5} />
+            )}
           </div>
           <div className="flex flex-col justify-center h-[85px] gap-2">
             <button

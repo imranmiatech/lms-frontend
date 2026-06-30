@@ -136,7 +136,7 @@ export const generateInvoice = async (tx: Transaction, studentName?: string) => 
         tx.type ? tx.type.charAt(0).toUpperCase() + tx.type.slice(1) : "N/A",
         tx.teacher?.name || "N/A",
         tx.paymentMethod?.provider?.toUpperCase() || "N/A",
-        `$${amountVal.toFixed(2)}`
+        `€${amountVal.toFixed(2)}`
       ]
     ];
 
@@ -173,8 +173,8 @@ export const generateInvoice = async (tx: Transaction, studentName?: string) => 
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(30, 30, 30);
-    doc.text(`$${amountVal.toFixed(2)}`, 480, finalY);
-    doc.text(`$${amountVal.toFixed(2)}`, 480, finalY + 20);
+    doc.text(`€${amountVal.toFixed(2)}`, 480, finalY);
+    doc.text(`€${amountVal.toFixed(2)}`, 480, finalY + 20);
 
     // Status Badge
     doc.setFontSize(14);

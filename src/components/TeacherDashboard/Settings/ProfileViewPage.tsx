@@ -1,7 +1,7 @@
 // components/TeacherDashboard/Settings/ProfileViewPage.tsx
 
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, UserCircle, Video } from "lucide-react";
 
 interface ProfileViewPageProps {
   profileData: {
@@ -27,14 +27,17 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
   return (
     <div className="flex gap-6 p-6">
       <div className="w-[320px] lg:w-[380px] shrink-0 bg-white rounded-3xl border border-gray-100 p-8 flex flex-col items-center text-center shadow-sm">
-        <img
-          src={
-            profileData.photoUrl ||
-            "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=60"
-          }
-          alt="Profile"
-          className="w-32 h-32 rounded-2xl object-cover mb-6"
-        />
+        {profileData.photoUrl ? (
+          <img
+            src={profileData.photoUrl}
+            alt="Profile"
+            className="w-32 h-32 rounded-2xl object-cover mb-6"
+          />
+        ) : (
+          <div className="w-32 h-32 rounded-2xl bg-gray-100 flex items-center justify-center mb-6 text-gray-400">
+            <UserCircle size={64} strokeWidth={1.5} />
+          </div>
+        )}
         <div className="flex items-center gap-1.5 mb-2">
           <span className="text-[22px] font-bold text-[#0E3128]">
             {profileData.name || "Sarah John"}
@@ -168,7 +171,7 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
             From
           </p>
           <p className="text-[28px] font-bold text-[#0E3128]">
-            {profileData.price || "$29/hr"}
+            {profileData.price || "€29/hr"}
           </p>
         </div>
         <button
@@ -248,11 +251,9 @@ export default function ProfileViewPage({ profileData }: ProfileViewPageProps) {
         </div>
 
         <div className="relative rounded-2xl overflow-hidden bg-gray-900 h-56 flex items-center justify-center">
-          <img
-            src="https://images.unsplash.com/photo-1543269865-cbf427effbad?w=800"
-            alt="Intro"
-            className="absolute inset-0 w-full h-full object-cover opacity-60"
-          />
+          <div className="absolute inset-0 w-full h-full bg-gray-800 flex items-center justify-center text-gray-600">
+             <Video size={64} strokeWidth={1} />
+          </div>
           <button className="relative z-10 w-16 h-16 bg-white rounded-full flex items-center justify-center hover:scale-105 transition-transform cursor-pointer">
             <span className="text-[#0E3128] text-xl ml-1">▶</span>
           </button>

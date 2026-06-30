@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { UserCircle } from "lucide-react";
 
 interface Education {
   id: string;
@@ -171,11 +172,17 @@ export default function ProfileInfo2Page({
       </h2>
 
       <div className="flex items-center gap-4 mb-6">
-        <img
-          src={form.photoUrl || "https://i.pravatar.cc/80?img=60"}
-          alt="Profile"
-          className="w-20 h-20 rounded-xl object-cover"
-        />
+        {form.photoUrl ? (
+          <img
+            src={form.photoUrl}
+            alt="Profile"
+            className="w-20 h-20 rounded-xl object-cover"
+          />
+        ) : (
+          <div className="w-20 h-20 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400">
+            <UserCircle size={40} strokeWidth={1.5} />
+          </div>
+        )}
         <div>
           <button 
             onClick={() => photoInputRef.current?.click()}

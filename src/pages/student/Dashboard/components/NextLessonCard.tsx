@@ -30,7 +30,7 @@ export default function NextLessonCard() {
         <div className="w-full h-[150px] flex items-center justify-center text-gray-400">Loading next lesson...</div>
       ) : nextLesson ? (
         <LessonCard
-          image={nextLesson.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop"}
+          image={nextLesson.image}
           title={nextLesson.courseTitle || nextLesson.title}
           mentor={nextLesson.tutor.name}
           status="Upcoming"
@@ -64,9 +64,7 @@ export default function NextLessonCard() {
                 id: nextLesson.id,
                 courseId: nextLesson.courseId,
                 curriculumIndex: nextLesson.curriculumIndex ?? 0,
-                image:
-                  nextLesson.image ||
-                  "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+                image: nextLesson.image,
                 title: nextLesson.title || nextLesson.courseTitle,
                 courseTitle: nextLesson.courseTitle,
                 mentor: nextLesson.tutor.name,

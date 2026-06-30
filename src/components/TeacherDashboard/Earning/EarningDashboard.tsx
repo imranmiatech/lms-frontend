@@ -37,7 +37,7 @@ const STATUS_STYLE: Record<string, string> = {
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
 function formatCurrency(amount: number): string {
-  return `$${amount.toLocaleString()}`;
+  return `€${amount.toLocaleString()}`;
 }
 
 function formatDate(isoString: string): string {
@@ -84,7 +84,7 @@ function AnimatedValue({ value }: { value: number }) {
     };
   }, [value]);
 
-  return <>${count.toLocaleString()}</>;
+  return <>€{count.toLocaleString()}</>;
 }
 
 // ─── Stat card ──────────────────────────────────────────────────────────────
@@ -187,11 +187,11 @@ function RevenueChart({
             tick={{ fontSize: 10, fill: "#9CA3AF" }}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => `$${v / 1000}k`}
+            tickFormatter={(v) => `€${v / 1000}k`}
           />
           <Tooltip
             contentStyle={{ fontSize: "12px" }}
-            formatter={(value: number) => [`$${value}`, "Revenue"]}
+            formatter={(value: number) => [`€${value}`, "Revenue"]}
           />
           <Line
             type="monotone"

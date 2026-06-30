@@ -4,6 +4,7 @@ import {
   useGetMyProfileQuery,
   useUpdateMyProfileMutation,
 } from "@/redux/features/auth/authApi";
+import { User } from "lucide-react";
 
 import BasicInfoPage from "../../components/TeacherDashboard/Settings/BasicInfoPage";
 import ProfileInfoPage from "../../components/TeacherDashboard/Settings/ProfileInfoPage";
@@ -109,11 +110,17 @@ function ProfileTabContent({
   return (
     <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6">
       <div className="w-full lg:w-[240px] xl:w-[260px] shrink-0 bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 md:p-6 flex flex-col items-center text-center self-start">
-        <img
-          src={profileInfo.photoUrl || "https://i.pravatar.cc/200?img=47"}
-          alt="Profile"
-          className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl object-cover mb-3 sm:mb-4"
-        />
+        {profileInfo.photoUrl ? (
+          <img
+            src={profileInfo.photoUrl}
+            alt="Profile"
+            className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl object-cover mb-3 sm:mb-4"
+          />
+        ) : (
+          <div className="w-[90px] h-[100px] sm:w-[110px] sm:h-[120px] md:w-[120px] md:h-[130px] rounded-xl bg-gray-100 flex items-center justify-center mb-3 sm:mb-4 text-gray-400">
+            <User size={48} strokeWidth={1.5} />
+          </div>
+        )}
 
         <div className="flex items-center justify-center gap-1.5 mb-1">
           <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-gray-900">
@@ -252,7 +259,7 @@ function ProfileTabContent({
             From
           </p>
           <p className="text-[20px] sm:text-[22px] font-bold text-green-900">
-            ${basicInfo.price || 0}/hr
+            €{basicInfo.price || 0}/hr
           </p>
         </div>
 
@@ -524,7 +531,7 @@ export default function SettingsPage() {
           degree: edu.degree,
           country: edu.country,
           city: edu.city,
-          passingYear: edu.passingYear.toString(),
+          passingYear: edu.passingYear?.toString() || "",
         })),
         availability: {
           days: (profileData.availability || []).map(
