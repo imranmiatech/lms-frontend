@@ -130,7 +130,7 @@ export default function CourseStatsCards({ courseId }: CourseStatsCardsProps) {
           Total Earning
         </p>
         <div className="text-[24px] sm:text-[28px] md:text-[32px] font-medium text-[#16A34A]">
-          <AnimatedNumber value={totalEarning} prefix="$" />
+          <AnimatedNumber value={totalEarning} prefix="€" />
         </div>
       </motion.div>
 

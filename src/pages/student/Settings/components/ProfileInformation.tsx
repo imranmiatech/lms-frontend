@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import { useGetMyProfileQuery, useUpdateMyProfileMutation } from "@/redux/features/auth/authApi";
+import { UserCircle } from "lucide-react";
 
 export default function ProfileInformation() {
   const { data: profileData, isLoading: isFetching } = useGetMyProfileQuery();
@@ -68,12 +69,16 @@ export default function ProfileInformation() {
 
       {/* Photo Upload Section */}
       <div className="flex items-center gap-5 sm:gap-6 mb-8">
-        <div className="w-[80px] h-[80px] rounded-xl overflow-hidden shrink-0 bg-gray-100">
-          <img
-            src={previewUrl || profileData?.avatarUrl || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop"}
-            alt="Profile"
-            className="w-full h-full object-cover"
-          />
+        <div className="w-[80px] h-[80px] rounded-xl bg-gray-100 shrink-0 flex items-center justify-center text-gray-400">
+          {previewUrl || profileData?.avatarUrl ? (
+            <img
+              src={previewUrl || profileData?.avatarUrl || undefined}
+              alt="Profile"
+              className="w-full h-full object-cover rounded-xl"
+            />
+          ) : (
+            <UserCircle size={40} strokeWidth={1.5} />
+          )}
         </div>
         <div className="flex flex-col gap-2">
           <label className="px-4 py-2 bg-[#8C98A4] hover:bg-[#7b8692] text-white text-[13px] sm:text-[14px] font-medium rounded-lg w-fit transition-colors cursor-pointer">

@@ -129,11 +129,11 @@ export default function PrivateLessonDetailsModal({
 
             <div className="space-y-1 bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
               <div className="flex items-center gap-2 text-gray-500 mb-2">
-                <span className="text-green-600 font-bold leading-none">$</span>
+                <span className="text-green-600 font-bold leading-none">€</span>
                 <span className="text-xs font-medium uppercase tracking-wider">Cost</span>
               </div>
               <p className="text-sm font-semibold text-gray-900">
-                {lesson.currency?.toUpperCase() || "USD"} {lesson.amount?.toFixed(2) || "0.00"}
+                {lesson.currency?.toUpperCase() || "EUR"} {lesson.amount?.toFixed(2) || "0.00"}
               </p>
             </div>
           </div>

@@ -94,7 +94,9 @@ const TeacherProfileSetup = () => {
       payloadData.append(`education[${index}][country]`, edu.country);
       payloadData.append(`education[${index}][city]`, edu.city);
       payloadData.append(`education[${index}][degree]`, edu.degree);
-      payloadData.append(`education[${index}][passingYear]`, String(Number(edu.passingYear) || 2020));
+      // NOTE: Temporarily omitting passingYear because the backend validator strictly expects a number 
+      // and does not coerce strings from FormData. Needs @Type(() => Number) on the backend.
+      // payloadData.append(`education[${index}][passingYear]`, String(Number(edu.passingYear) || 2020));
     });
 
 

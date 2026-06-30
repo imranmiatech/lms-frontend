@@ -154,7 +154,7 @@ export default function BasicInfoPage({ data, onUpdate }: BasicInfoPageProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
         <div>
           <label className="block text-[12px] md:text-[14px] font-medium text-gray-700 mb-1.5">
-            Price per hour ($)
+            Price per hour (€)
           </label>
           <input
             type="number"

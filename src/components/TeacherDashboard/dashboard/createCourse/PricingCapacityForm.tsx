@@ -225,7 +225,7 @@ const PricingCapacityForm: React.FC = () => {
               label="Price per student"
               value={pricePerStudent}
               onChange={setPricePerStudent}
-              prefix="$"
+              prefix="€"
             />
             <NumberInput
               label="Maximum student"

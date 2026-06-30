@@ -16,7 +16,7 @@ function buildYScale(maxAmount: number): {
   // If all data is 0, show a default scale
   if (maxAmount === 0) {
     return {
-      labels: ["$400", "$300", "$200", "$100", "$0"],
+      labels: ["€400", "€300", "€200", "€100", "€0"],
       values: [400, 300, 200, 100, 0],
     };
   }
@@ -33,7 +33,7 @@ function buildYScale(maxAmount: number): {
   values[4] = 0;
 
   const labels = values.map((v) =>
-    v >= 1000 ? `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `$${v}`,
+    v >= 1000 ? `€${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : `€${v}`,
   );
 
   return { labels, values };
@@ -79,7 +79,7 @@ export default function RevenueChart({ data, period }: RevenueChartProps) {
   const total = data.reduce((sum, d) => sum + d.amount, 0);
   const formattedTotal = new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: "USD",
+    currency: "EUR",
     maximumFractionDigits: 0,
   }).format(total);
 
@@ -161,7 +161,7 @@ export default function RevenueChart({ data, period }: RevenueChartProps) {
             >
               {/* Tooltip */}
               <div className="absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] rounded px-1.5 py-0.5 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                {p.month}: ${p.amount.toLocaleString()}
+                {p.month}: €{p.amount.toLocaleString()}
               </div>
               <div
                 style={{

@@ -274,7 +274,7 @@ export default function StudentDetailsPage() {
             label="Price per Hour"
             value={
               profile.pricePerHour != null
-                ? `$${profile.pricePerHour}/hr`
+                ? `€${profile.pricePerHour}/hr`
                 : "Not specified"
             }
           />

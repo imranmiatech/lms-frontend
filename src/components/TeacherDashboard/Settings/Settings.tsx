@@ -165,7 +165,7 @@ export default function Settings() {
                 experience: `${basicInfo.yearsOfExperience} Years of experience`,
                 lessonsCompleted: "200+ Lessons completed",
                 languages: basicInfo.languages.join(", "),
-                price: `$${25}/hr`,
+                price: `€${25}/hr`,
                 aboutMe: basicInfo.aboutYou,
                 skills: basicInfo.skills,
                 credentials: profileInfo.education.map((edu) => ({

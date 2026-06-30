@@ -88,7 +88,7 @@ export default function TeacherDashboardPage() {
         {
           id: "weekly-revenue",
           label: "Weekly Revenue",
-          value: `$${cards.weeklyRevenue.amount.toLocaleString()}`,
+          value: `€${cards.weeklyRevenue.amount.toLocaleString()}`,
           change:
             cards.weeklyRevenue.changePercentage !== 0
               ? `${cards.weeklyRevenue.changePercentage > 0 ? "+" : ""}${cards.weeklyRevenue.changePercentage}% this week`
@@ -289,7 +289,7 @@ export default function TeacherDashboardPage() {
               </div>
               {!revenueLoading && (
                 <span className="text-[15px] sm:text-[17px] md:text-[18px] font-bold text-gray-900">
-                  ${revenueTotal.toLocaleString()}
+                  €{revenueTotal.toLocaleString()}
                 </span>
               )}
             </div>

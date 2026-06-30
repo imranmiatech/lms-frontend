@@ -198,7 +198,7 @@ export default function PaymentHistoryTable() {
                     </div>
 
                     <div className="text-[14px] font-bold text-[#374151]">
-                      ${row.amount?.toFixed(2) || "0.00"}
+                      €{row.amount?.toFixed(2) || "0.00"}
                     </div>
 
                     <div className="text-[13px] text-gray-600">

@@ -1,4 +1,4 @@
-import { Calendar, Clock, Download, Users, Video } from "lucide-react";
+import { Calendar, Clock, Download, Users, Video, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { downloadDummyPDF } from "@/utils/dummyDownload";
 
@@ -43,12 +43,16 @@ export default function GroupClassCard({ data, onJoin }: GroupClassCardProps) {
       <div className="bg-[#F8FAFC] rounded-[20px] p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
           {/* Thumbnail */}
-          <div className="w-full sm:w-[180px] h-[110px] rounded-[16px] overflow-hidden shrink-0">
-            <img
-              src={data.image}
-              alt={data.title}
-              className="w-full h-full object-cover"
-            />
+          <div className="w-full sm:w-[180px] h-[110px] rounded-[16px] overflow-hidden shrink-0 bg-gray-100 flex items-center justify-center text-gray-400">
+            {data.image ? (
+              <img
+                src={data.image}
+                alt={data.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <BookOpen size={40} strokeWidth={1.5} />
+            )}
           </div>
 
           {/* Info */}

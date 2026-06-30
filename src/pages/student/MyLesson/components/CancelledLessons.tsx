@@ -20,7 +20,7 @@ export default function CancelledLessons({ lessons, isLoading }: CancelledLesson
       {lessons.map((lesson) => (
         <LessonCard
           key={lesson.id}
-          image={lesson.image || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&h=300&fit=crop"}
+          image={lesson.image}
           title={lesson.title || lesson.courseTitle}
           mentor={lesson.tutor.name}
           badgeType={lesson.lessonType}

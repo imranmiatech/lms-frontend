@@ -1,4 +1,4 @@
-import { Bell, Plus } from "lucide-react";
+import { Bell, Plus, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 export default function CreateCoursePage() {
@@ -15,12 +15,8 @@ export default function CreateCoursePage() {
             <Bell size={20} className="text-gray-600" />
           </button>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200">
-              <img
-                src="https://i.pravatar.cc/40?img=12"
-                alt="Istiak Turjo"
-                className="w-full h-full object-cover"
-              />
+            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-400">
+              <User size={20} />
             </div>
             <div className="flex flex-col">
               <span className="text-[14px] font-semibold text-gray-900 leading-tight">
@@ -37,12 +33,8 @@ export default function CreateCoursePage() {
       <main className="flex-1 p-8">
         <div className="bg-[#F3F4F6] rounded-2xl p-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-[72px] h-[72px] rounded-xl overflow-hidden bg-orange-100 shrink-0">
-              <img
-                src="https://i.pravatar.cc/72?img=12"
-                alt="Turjo"
-                className="w-full h-full object-cover"
-              />
+            <div className="w-[72px] h-[72px] rounded-xl bg-orange-100 shrink-0 flex items-center justify-center text-orange-400">
+              <User size={32} />
             </div>
             <div>
               <h2 className="text-[26px] font-bold text-orange-500">

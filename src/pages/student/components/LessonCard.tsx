@@ -1,8 +1,8 @@
 import React from "react";
-import { Calendar, Clock, Star } from "lucide-react";
+import { Calendar, Clock, Star, BookOpen } from "lucide-react";
 
 interface LessonCardProps {
-  image: string;
+  image?: string | null;
   title: string;
   mentor: string;
   badgeType?: "Private" | "Group";
@@ -35,8 +35,12 @@ export default function LessonCard({
       {/* Left: Image & Info */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
         {/* Image */}
-        <div className="w-full sm:w-[220px] h-[140px] rounded-2xl overflow-hidden shrink-0 shadow-sm">
-          <img src={image} alt={title} className="w-full h-full object-cover" />
+        <div className="w-full sm:w-[220px] h-[140px] rounded-2xl overflow-hidden shrink-0 shadow-sm bg-gray-100 flex items-center justify-center text-gray-400">
+          {image ? (
+            <img src={image} alt={title} className="w-full h-full object-cover" />
+          ) : (
+            <BookOpen size={48} strokeWidth={1.5} />
+          )}
         </div>
 
         {/* Details */}

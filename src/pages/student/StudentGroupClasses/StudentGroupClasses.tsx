@@ -31,7 +31,7 @@ export default function StudentGroupClasses() {
         nextSessionId: nextSession?.id,
         nextSessionTitle: nextSession?.title,
         nextSessionCurriculumIndex: nextSession?.curriculumIndex,
-        image: course.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=300&fit=crop",
+        image: course.image,
         title: course.title,
         instructor: course.tutor.name,
         studentsCount: course.studentCount,
