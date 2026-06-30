@@ -123,7 +123,7 @@ export const authApi = baseApi.injectEndpoints({
         };
       },
     }),
-    createProfile: builder.mutation<CreateProfileResponse, CreateProfileRequest>({
+    createProfile: builder.mutation<CreateProfileResponse, CreateProfileRequest | FormData>({
       query: (profileData) => ({
         url: "/profile/create",
         method: "POST",

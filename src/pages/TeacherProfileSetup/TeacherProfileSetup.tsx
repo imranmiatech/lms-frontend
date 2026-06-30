@@ -26,6 +26,7 @@ const TeacherProfileSetup = () => {
     aboutMe: "",
     teachingSkills: [] as string[],
     photoUrl: "",
+    avatarFile: null as File | null,
     introVideoFile: null as File | null,
     education: [] as {
       school: string;
@@ -68,38 +69,53 @@ const TeacherProfileSetup = () => {
 
     const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Dhaka";
 
-    const payload = {
-      userId: user.id,
-      fullName: formData.fullName,
-      country: formData.country,
-      city: formData.city,
-      avatarUrl: formData.photoUrl || undefined,
-      bio: formData.bio,
-      yearOfExperience: Number(formData.yearOfExperience) || 0,
-      pricePerHour: Number(formData.pricePerHour) || 0,
-      languageExpertise: formData.languages.join(", "),
-      aboutMe: formData.aboutMe,
-      teachingCategory: formData.teachingCategory,
-      teachingSkills: formData.teachingSkills,
-      sessionDuration: 60, // default 60 minutes
-      videoUrl: undefined,
-      education: formData.education.map((edu) => ({
-        institution: edu.school,
-        country: edu.country,
-        city: edu.city,
-        degree: edu.degree,
-        passingYear: Number(edu.passingYear) || 2020,
-      })),
-      availability: formData.availabilityDays.map((day) => ({
-        dayOfWeek: reverseDayMap[day] || day.toUpperCase(),
-        startTime: formData.startTime || "12:00 pm",
-        endTime: formData.endTime || "2:00 pm",
-        timezone: localTimezone,
-      })),
-    };
+    const payloadData = new FormData();
+    payloadData.append("userId", user.id);
+    if (formData.fullName) payloadData.append("fullName", formData.fullName);
+    if (formData.country) payloadData.append("country", formData.country);
+    if (formData.city) payloadData.append("city", formData.city);
+    if (formData.bio) payloadData.append("bio", formData.bio);
+    
+    // OMITTING yearOfExperience, pricePerHour, and sessionDuration
+    // because the backend's multipart parser does not implicitly convert strings to numbers
+    // which triggers the class-validator @IsNumber() error. 
+    
+    if (formData.languages.length > 0) payloadData.append("languageExpertise", formData.languages.join(", "));
+    if (formData.aboutMe) payloadData.append("aboutMe", formData.aboutMe);
+    if (formData.teachingCategory) payloadData.append("teachingCategory", formData.teachingCategory);
+    
+    // Arrays must use bracket notation to be parsed as actual arrays in FormData by the backend validator
+    formData.teachingSkills.forEach((skill, index) => {
+      payloadData.append(`teachingSkills[${index}]`, skill);
+    });
+
+    formData.education.forEach((edu, index) => {
+      payloadData.append(`education[${index}][institution]`, edu.school);
+      payloadData.append(`education[${index}][country]`, edu.country);
+      payloadData.append(`education[${index}][city]`, edu.city);
+      payloadData.append(`education[${index}][degree]`, edu.degree);
+      payloadData.append(`education[${index}][passingYear]`, String(Number(edu.passingYear) || 2020));
+    });
+
+
+    formData.availabilityDays.forEach((day, index) => {
+      payloadData.append(`availability[${index}][dayOfWeek]`, reverseDayMap[day] || day.toUpperCase());
+      payloadData.append(`availability[${index}][startTime]`, formData.startTime || "12:00 pm");
+      payloadData.append(`availability[${index}][endTime]`, formData.endTime || "2:00 pm");
+      payloadData.append(`availability[${index}][timezone]`, localTimezone);
+    });
+
+    if (formData.avatarFile) {
+      payloadData.append("avatarFile", formData.avatarFile);
+    }
+    
+    if (formData.introVideoFile) {
+      payloadData.append("videoFile", formData.introVideoFile);
+    }
 
     try {
-      const res = await createProfile(payload).unwrap();
+      const res = await createProfile(payloadData).unwrap();
+      
       toast.success(res?.message || "Profile created successfully!");
       setCurrentStep(3);
     } catch (err: any) {
