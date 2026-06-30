@@ -35,8 +35,6 @@ const StepTwoProfileInfo = ({
   onPrev,
 }: StepTwoProfileInfoProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const videoInputRef = useRef<HTMLInputElement>(null);
-
   const [draggedId, setDraggedId] = useState<number | null>(null);
 
   // Modal State
@@ -156,6 +154,7 @@ const StepTwoProfileInfo = ({
           setFormData((prev: any) => ({
             ...prev,
             photoUrl: reader.result as string,
+            avatarFile: file,
           }));
         }
       };
@@ -229,16 +228,12 @@ const StepTwoProfileInfo = ({
             </div>
             <label className="cursor-pointer shrink-0 ml-3">
               <input
-                ref={videoInputRef}
                 type="file"
                 accept="video/mp4"
                 className="hidden"
                 onChange={handleVideoChange}
               />
-              <span
-                onClick={() => videoInputRef.current?.click()}
-                className="bg-[#EEF2FF] text-[#4F46E5] text-[13px] font-medium px-4 py-2 rounded-[6px] transition hover:bg-[#E0E7FF]"
-              >
+              <span className="bg-[#EEF2FF] text-[#4F46E5] text-[13px] font-medium px-4 py-2 rounded-[6px] transition hover:bg-[#E0E7FF]">
                 Choose file
               </span>
             </label>
