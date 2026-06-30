@@ -4,7 +4,7 @@ import clsx from "clsx";
 import brandLogo from "@/assets/brand_logo.png";
 import { useDispatch } from "react-redux";
 import { logOut } from "@/redux/features/auth/authSlice";
-import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
+import { useGetAdminProfileQuery } from "@/redux/features/admin/adminSetting/adminSettingApi";
 
 export interface SidebarLink {
   label: string;
@@ -37,11 +37,21 @@ const AdminSidebar = ({
 
   const dispatch = useDispatch();
 
-    const { data: myProfile } = useGetMyProfileQuery();
+    const { data: myProfile } = useGetAdminProfileQuery();
 
-    const userName = myProfile?.user?.fullName || user.name;
-    const userRole = myProfile?.user?.role || user.role;
-    const userImage = myProfile?.avatarUrl || user.image;
+    console.log(myProfile,"sdffffffffffffffffffffffffffffffffffffffffffffffffffffffff") 
+
+    const userName = myProfile?.data?.fullName || user.name;
+    const userRole = myProfile?.data?.role || user.role;
+    
+    // Check if the image URL is an auto-generated/pravatar placeholder
+    const isAutoImage = (url?: string) => {
+      return !url || url.includes("pravatar.cc") || url.includes("placeholder");
+    };
+
+    const userImage = myProfile?.data?.avatarUrl && !isAutoImage(myProfile.data.avatarUrl)
+      ? myProfile.data.avatarUrl
+      : (user.image && !isAutoImage(user.image) ? user.image : undefined);
 
     const dynamicUser = {
       name: userName,
@@ -168,7 +178,7 @@ const AdminSidebar = ({
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-500 text-base font-medium">
-                {dynamicUser.name.charAt(0)}
+                {dynamicUser.name?.charAt(0)?.toUpperCase() || "?"}
               </div>
             )}
           </div>
