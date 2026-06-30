@@ -53,7 +53,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
   const defaultStatusData: StatusItem[] = [
     {
       title: "Total Revenue",
-      amount: "$328,500",
+      amount: "€328,500",
     },
     {
       title: "Total User",
@@ -77,7 +77,7 @@ const DashboardCard = ({ statusData, isLoading }: DashboardCardProps) => {
     },
     {
       title: "Pending Payouts",
-      amount: "$45,230",
+      amount: "€45,230",
     },
     {
       title: "Active Group",

@@ -32,26 +32,26 @@ export default function ContactPage(): React.JSX.Element {
       answer:
         "Browse teacher profiles to see their qualifications, ratings, and reviews from other students. Many teachers offer trial lessons at a discounted rate so you can try before committing.",
     },
-    {
-      question: "What if I need to cancel or reschedule?",
-      answer:
-        "You can easily cancel or reschedule your lesson up to 24 hours in advance through your student dashboard without any penalty. Cancelations within 24 hours may incur a partial fee depending on the instructor's policy.",
-    },
-    {
-      question: "How do the live sessions work?",
-      answer:
-        "Live sessions are conducted in our high-quality integrated online classroom. You can join with a single click from your browser, share your screen, write on a collaborative whiteboard, and communicate via high-definition audio and video.",
-    },
-    {
-      question: "Are group classes different from private lessons?",
-      answer:
-        "Yes, group classes offer dynamic collaborative atmospheres with 4-8 peers focusing on a structured syllabus, while private lessons provide customized 1-on-1 feedback tailored exclusively to your individual learning pace.",
-    },
-    {
-      question: "Is my payment information secure?",
-      answer:
-        "Absolutely. All transactions are fully encrypted, processed securely through Stripe, and of industry-standard PCI-compliant security. We never store your full credit card credentials on our servers.",
-    },
+    // {
+    //   question: "What if I need to cancel or reschedule?",
+    //   answer:
+    //     "You can easily cancel or reschedule your lesson up to 24 hours in advance through your student dashboard without any penalty. Cancelations within 24 hours may incur a partial fee depending on the instructor's policy.",
+    // },
+    // {
+    //   question: "How do the live sessions work?",
+    //   answer:
+    //     "Live sessions are conducted in our high-quality integrated online classroom. You can join with a single click from your browser, share your screen, write on a collaborative whiteboard, and communicate via high-definition audio and video.",
+    // },
+    // {
+    //   question: "Are group classes different from private lessons?",
+    //   answer:
+    //     "Yes, group classes offer dynamic collaborative atmospheres with 4-8 peers focusing on a structured syllabus, while private lessons provide customized 1-on-1 feedback tailored exclusively to your individual learning pace.",
+    // },
+    // {
+    //   question: "Is my payment information secure?",
+    //   answer:
+    //     "Absolutely. All transactions are fully encrypted, processed securely through Stripe, and of industry-standard PCI-compliant security. We never store your full credit card credentials on our servers.",
+    // },
   ];
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -183,7 +183,7 @@ export default function ContactPage(): React.JSX.Element {
         >
           <div className="space-y-3 sm:space-y-4">
             <h2 className="text-3xl sm:text-[34px] font-extrabold text-[#111827] tracking-tight leading-[1.12]">
-              Have questions?
+              Any questions?
               <br />
               Send Us a Message
             </h2>
@@ -431,7 +431,7 @@ export default function ContactPage(): React.JSX.Element {
           {/* Header Block matching the image layout */}
           <motion.div variants={itemVariants} className="text-center space-y-4">
             <h2 className="text-[#2F343A] text-3xl sm:text-[34px] md:text-[40px] font-medium leading-[130%]">
-              Have Questions?
+              Any Questions?
               <br />
               We’ve Got Answers!
             </h2>

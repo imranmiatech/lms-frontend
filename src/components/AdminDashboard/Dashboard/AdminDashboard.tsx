@@ -15,7 +15,7 @@ const AdminDashboard = () => {
 
     let amount = "";
     if (item.valueType === "currency") {
-      amount = `$${item.value.toLocaleString(undefined, {
+      amount = `€${item.value.toLocaleString(undefined, {
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
       })}`;

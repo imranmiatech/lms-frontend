@@ -25,7 +25,7 @@ export default function PaymentStats() {
   const stats = [
     {
       title: "Total Spent",
-      value: cardsData ? `$${cardsData.totalSpent.amount.toFixed(2)}` : "$0.00",
+      value: cardsData ? `€${cardsData.totalSpent.amount.toFixed(2)}` : "€0.00",
       subtitle: cardsData ? `${cardsData.totalSpent.paymentCount} payments` : "0 payments",
       iconBg: "bg-[#10B981]",
       textColor: "text-[#10B981]",
@@ -41,7 +41,7 @@ export default function PaymentStats() {
     },
     {
       title: "This month",
-      value: cardsData ? `$${cardsData.thisMonth.amount.toFixed(2)}` : "$0.00",
+      value: cardsData ? `€${cardsData.thisMonth.amount.toFixed(2)}` : "€0.00",
       subtitle: cardsData ? `${cardsData.thisMonth.paymentCount} payments` : "0 payments",
       iconBg: "bg-[#F97316]",
       textColor: "text-[#F97316]",

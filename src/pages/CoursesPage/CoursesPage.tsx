@@ -84,16 +84,6 @@ export default function ClassesCoursesPage() {
     },
   };
 
-  // const cardItemVariants = {
-  //   hidden: { opacity: 0, y: 22, scale: 0.98 },
-  //   visible: {
-  //     opacity: 1,
-  //     y: 0,
-  //     scale: 1,
-  //     transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const },
-  //   },
-  // };
-
   // Loading state
   if (isLoading) {
     return (
