@@ -28,25 +28,25 @@ const AdminPaymentStats: React.FC = () => {
   const stats = [
     {
       title: "Total Revenue",
-      value: summary?.totalRevenue?.amountLabel || "$0",
+      value: summary?.totalRevenue?.amountLabel || "€0",
       iconBg: "bg-[#ECFDF5]",
       icon: <FaSackDollar className="w-5 h-5 text-[#059669]" />,
     },
     {
       title: "Commission Revenue",
-      value: summary?.commissionRevenue?.amountLabel || "$0",
+      value: summary?.commissionRevenue?.amountLabel || "€0",
       iconBg: "bg-[#EFF6FF]",
       icon: <TrendingUp className="w-5 h-5 text-[#2563EB]" strokeWidth={2.5} />,
     },
     {
       title: "Pending Payments",
-      value: summary?.pendingPayments?.amountLabel || "$0",
+      value: summary?.pendingPayments?.amountLabel || "€0",
       iconBg: "bg-[#FFF7ED]",
       icon: <CreditCard className="w-5 h-5 text-[#EA580C]" strokeWidth={2.5} />,
     },
     {
       title: "Completed Payouts",
-      value: summary?.completedPayouts?.amountLabel || "$0",
+      value: summary?.completedPayouts?.amountLabel || "€0",
       iconBg: "bg-[#F3E8FF]",
       icon: <Wallet className="w-5 h-5 text-[#9333EA]" strokeWidth={2.5} />,
     },

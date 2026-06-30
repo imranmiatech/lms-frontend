@@ -29,10 +29,12 @@ const CTASection = () => {
               <h2 className="text-white text-4xl md:text-[42px] font-semibold mb-5 tracking-tight">
                 Start Learning Today
               </h2>
-              <p className="text-white/90 text-[16px] leading-relaxed mb-10 max-w-[480px]">
+              {/* <p className="text-white/90 text-[16px] leading-relaxed mb-10 max-w-[480px]">
                 Join thousands of students learning from expert teachers around the world.
+              </p> */}
+              <p className="text-white/90 text-[16px] leading-relaxed mb-10 max-w-[480px]">
+                Join now and get smarter with the help and impact of experts.
               </p>
-
               <div className="flex flex-col sm:flex-row items-center gap-5 w-full sm:w-auto">
                 <Link
                   to="/signup"

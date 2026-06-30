@@ -1,7 +1,6 @@
-
-// src/components/Home/FeaturedTeachers.tsx
+// src/components/Home/Hero/FeaturedTeachers.tsx
+import { useState } from "react";
 import { Link } from "react-router-dom";
-// import { useGetTutorsQuery } from "@/redux/features/user/tutorsApi";
 import {
   GraduationCap,
   Languages,
@@ -12,9 +11,11 @@ import {
 import MotionWrapper from "@/components/Shared/MotionWrapper";
 import { NormalizedTeacher, normalizeTeacher } from "@/redux/features/home/teacher/teacherHelpers";
 import { useGetTutorsQuery } from "@/redux/features/home/teacher/tutorsApi";
+import TeacherEnrollModal from "@/components/Home/FindYourPerfectTeacher/TeacherEnrollModal";
 
 const FeaturedTeachers = () => {
   const { data: tutorsData, isLoading, isError } = useGetTutorsQuery({ page: 1, limit: 3 });
+  const [selectedTeacherForBooking, setSelectedTeacherForBooking] = useState<NormalizedTeacher | null>(null);
   
   let featuredTeachers: NormalizedTeacher[] = [];
   
@@ -52,9 +53,9 @@ const FeaturedTeachers = () => {
   return (
     <section className="bg-gray-50 py-16 px-4">
       <MotionWrapper direction="up" delay={0.1} className="max-w-7xl mx-auto text-center mb-12">
-        <h2 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight leading-tight">Featured Teachers</h2>
+        <h2 className="text-[#121417] text-[48px] font-medium leading-[130%] tracking-tight">Featured Teachers</h2>
         <p className="text-gray-500 mt-2">
-          Explore our best teachers and book classes you want
+          Explore our teachers and book the class you want.
         </p>
       </MotionWrapper>
 
@@ -123,7 +124,7 @@ const FeaturedTeachers = () => {
               <div className="text-center sm:text-right w-full sm:w-auto">
                 <p className="text-xs text-gray-600 mb-1">From</p>
                 <p className="text-2xl font-bold text-[#0E3128] leading-none">
-                  ${teacher.price}/hr
+                  €{teacher.price}/hr
                 </p>
               </div>
             </div>
@@ -165,11 +166,12 @@ const FeaturedTeachers = () => {
 
             {/* Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-7">
-              <Link to={`/teachers/${teacher.id}`} className="flex-1">
-                <button className="w-full bg-[#0B251C] text-white py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-[#071411] transition-colors shadow-sm cursor-pointer">
-                  Book Now
-                </button>
-              </Link>
+              <button
+                onClick={() => setSelectedTeacherForBooking(teacher)}
+                className="flex-1 bg-[#0B251C] text-white py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-[#071411] transition-colors shadow-sm cursor-pointer"
+              >
+                Book Now
+              </button>
               <Link to={`/teachers/${teacher.id}`} className="flex-1">
                 <button className="w-full border border-gray-900 text-[#0B251C] py-3.5 rounded-[12px] font-medium text-[15px] hover:bg-gray-50 transition-colors cursor-pointer">
                   View Profile
@@ -188,6 +190,15 @@ const FeaturedTeachers = () => {
           </button>
         </Link>
       </MotionWrapper>
+
+      {/* Booking Modal rendering */}
+      {selectedTeacherForBooking && (
+        <TeacherEnrollModal
+          isOpen={!!selectedTeacherForBooking}
+          onClose={() => setSelectedTeacherForBooking(null)}
+          teacher={selectedTeacherForBooking}
+        />
+      )}
     </section>
   );
 };

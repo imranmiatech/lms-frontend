@@ -117,6 +117,7 @@ export default function TeacherDetailsPage() {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedSlotValue, setSelectedSlotValue] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [visibleReviews, setVisibleReviews] = useState(5);
 
   const { data: teacherData, isLoading, isError } = useGetTutorByIdQuery(id!, {
     skip: !id,
@@ -652,31 +653,153 @@ export default function TeacherDetailsPage() {
 
                   {activeTab === "reviews" && (
                     <div className="pt-2">
-                      <div className="bg-[#EAF1EC] rounded-[16px] px-10 py-8 flex flex-col md:flex-row items-center md:items-start md:justify-between gap-10">
-                        <div className="flex flex-col items-center">
-                          <span className="text-[72px] font-bold text-[#111A24] leading-none mb-2">
-                            {teacher.rating}
-                          </span>
-                          <div className="flex items-center gap-1 mb-2">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                size={22}
-                                className={`${i < Math.floor(teacher.rating) ? "fill-[#F59E0B] text-[#F59E0B]" : "fill-gray-300 text-gray-300"}`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[#4B5563] text-[15.5px]">
-                            {teacher.reviews} reviews
-                          </span>
-                        </div>
-                      </div>
+                      {(() => {
+                        const tutorDetails = teacherData as any;
+                        const reviewsList = tutorDetails?.reviews || [];
 
-                      <div className="mt-10 text-center py-8">
-                        <p className="text-[#6B7280]">
-                          Reviews will appear here once students leave feedback.
-                        </p>
-                      </div>
+                        return (
+                          <>
+                            {/* Rating Breakdown Header Card */}
+                            <div className="bg-[#F0F7F4] rounded-[24px] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-8 border border-[#E6EFEA]">
+                              <div className="flex flex-col items-center justify-center text-center shrink-0">
+                                <span className="text-[72px] font-black text-[#0B2117] leading-none mb-2">
+                                  {teacher.rating}
+                                </span>
+                                <div className="flex items-center gap-1 mb-2">
+                                  {[...Array(5)].map((_, i) => (
+                                    <Star
+                                      key={i}
+                                      size={18}
+                                      className={
+                                        i < Math.floor(teacher.rating)
+                                          ? "fill-[#F59E0B] text-[#F59E0B]"
+                                          : "fill-gray-200 text-gray-200"
+                                      }
+                                    />
+                                  ))}
+                                </div>
+                                <span className="text-[#6B7280] text-xs font-semibold">
+                                  {tutorDetails?.totalReviews || teacher.reviews} reviews
+                                </span>
+                              </div>
+
+                              {/* Progress Bar Breakdown */}
+                              <div className="flex-1 w-full max-w-md space-y-2">
+                                {[5, 4, 3, 2, 1].map((starVal) => {
+                                  const breakdown = tutorDetails?.ratingBreakdown?.find(
+                                    (item: any) => item.star === starVal,
+                                  );
+                                  const count = breakdown?.count || 0;
+                                  const percentage = breakdown?.percentage || 0;
+
+                                  return (
+                                    <div
+                                      key={starVal}
+                                      className="flex items-center gap-3 text-xs font-semibold text-gray-600"
+                                    >
+                                      <span className="w-3 text-right">{starVal}</span>
+                                      <Star size={12} className="fill-[#F59E0B] text-[#F59E0B] shrink-0" />
+                                      <div className="flex-1 h-2 bg-gray-200/60 rounded-full overflow-hidden">
+                                        <div
+                                          className="h-full bg-[#E68A45] rounded-full transition-all duration-300"
+                                          style={{ width: `${percentage}%` }}
+                                        />
+                                      </div>
+                                      <span className="w-10 text-right text-gray-400 font-bold">
+                                        {count}
+                                      </span>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* Reviews Listing */}
+                            {reviewsList.length === 0 ? (
+                              <div className="mt-10 text-center py-8">
+                                <p className="text-gray-400 font-semibold">
+                                  No reviews yet.
+                                </p>
+                              </div>
+                            ) : (
+                              <>
+                                <div className="mt-8 space-y-6">
+                                  {reviewsList.slice(0, visibleReviews).map((rev: any) => {
+                                    const formattedDate = rev.reviewDate
+                                      ? new Date(rev.reviewDate).toLocaleDateString("en-US", {
+                                          month: "short",
+                                          day: "numeric",
+                                          year: "numeric",
+                                        })
+                                      : "Recent";
+
+                                    return (
+                                      <div
+                                        key={rev.id}
+                                        className="border-b border-gray-100 pb-6 last:border-0 flex gap-4 items-start"
+                                      >
+                                        {rev.studentAvatar ? (
+                                          <img
+                                            src={rev.studentAvatar}
+                                            alt={rev.studentName}
+                                            className="w-12 h-12 rounded-[8px] object-cover shrink-0 border border-gray-100 shadow-xs"
+                                          />
+                                        ) : (
+                                          <div className="w-12 h-12 rounded-[8px] bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center text-green-700 text-lg font-bold shrink-0 shadow-xs">
+                                            {rev.studentName?.charAt(0).toUpperCase() || "S"}
+                                          </div>
+                                        )}
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex justify-between items-start">
+                                            <div>
+                                              <h4 className="font-bold text-gray-800 text-sm">
+                                                {rev.studentName || "Student"}
+                                              </h4>
+                                              <p className="text-[11px] text-gray-400 font-semibold mt-0.5">
+                                                {rev.totalLessonsCompleted || 0} lessons completed
+                                              </p>
+                                            </div>
+                                            <div className="flex flex-col items-end gap-1">
+                                              <div className="flex items-center gap-0.5">
+                                                {[...Array(5)].map((_, idx) => (
+                                                  <Star
+                                                    key={idx}
+                                                    size={12}
+                                                    className={
+                                                      idx < (rev.rating || 5)
+                                                        ? "fill-[#F59E0B] text-[#F59E0B]"
+                                                        : "fill-gray-200 text-gray-200"
+                                                    }
+                                                  />
+                                                ))}
+                                              </div>
+                                              <span className="text-[10px] text-gray-400 font-semibold">
+                                                {formattedDate}
+                                              </span>
+                                            </div>
+                                          </div>
+                                          <p className="text-gray-600 text-xs mt-2.5 leading-relaxed font-semibold">
+                                            {rev.comment}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+
+                                {reviewsList.length > visibleReviews && (
+                                  <button
+                                    onClick={() => setVisibleReviews((prev) => prev + 5)}
+                                    className="w-full mt-6 border border-gray-300 rounded-xl py-3 text-center text-sm font-bold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                                  >
+                                    Load more
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
                   )}
 

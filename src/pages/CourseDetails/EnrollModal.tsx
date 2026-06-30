@@ -228,7 +228,7 @@ export default function EnrollModal({
                   </span>
                   <div className="flex flex-col items-end">
                     <span className="text-2xl sm:text-3xl font-extrabold text-[#0f4d3a] leading-tight">
-                      ${course.price}
+                      €{course.price}
                     </span>
                     <span className="text-[11px] text-neutral-400 font-semibold tracking-wide">
                       course fee
@@ -301,7 +301,7 @@ export default function EnrollModal({
                     <strong className="text-neutral-700 font-semibold">
                       {course.title}
                     </strong>{" "}
-                    of ${course.price} tuition fee.
+                    of €{course.price} tuition fee.
                   </p>
                 </div>
 

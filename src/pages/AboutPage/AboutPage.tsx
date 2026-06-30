@@ -124,7 +124,7 @@ export default function AboutPage(): React.JSX.Element {
           </h2>
 
           <p className="w-full md:max-w-2xl text-sm sm:text-base text-[#4b5563] leading-relaxed font-medium whitespace-pre-line">
-            {`Braens stands for Impact, quality, connection etc etc to the people who use our platform. We want to create an environment where both students and teachers feel respected, supported, and valued.
+            {`Braens stands for making an impact with live quality through direct connections with the people who use our platform.
 
 We believe everyone deserves a chance to teach and learn. Not every teacher needs to be world-class or famous to make an impact. Sometimes the most valuable lessons come from people who are simply one step ahead and willing to share their knowledge honestly.
 

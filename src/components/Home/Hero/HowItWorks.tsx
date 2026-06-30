@@ -21,7 +21,7 @@ const HowItWorks = () => {
             How It Works
           </h2>
           <p className="text-gray-400 text-[15px]">
-            Get exclusive early access to Braens before everyone else
+            Let’s find out.
           </p>
         </MotionWrapper>
 
@@ -68,7 +68,7 @@ const HowItWorks = () => {
                     Find a Teacher
                   </h4>
                   <p className="text-gray-400 text-[14px]">
-                    Show your talent, start your journey, earn money.
+                    Start your journey.
                   </p>
                 </div>
               </MotionWrapper>
@@ -127,7 +127,7 @@ const HowItWorks = () => {
                 For Teachers
               </h3>
               <p className="text-gray-400 text-[15px]">
-                Show your talent, start your journey, earn money.
+                Share your knowledge and earn money.
               </p>
             </MotionWrapper>
 
@@ -169,7 +169,7 @@ const HowItWorks = () => {
                     Set Schedule
                   </h4>
                   <p className="text-gray-400 text-[14px]">
-                    Control your availability and pricing
+                   Add your availability and price.
                   </p>
                 </div>
               </MotionWrapper>

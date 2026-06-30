@@ -143,7 +143,7 @@ const ManagementTab: React.FC = () => {
           "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150",
         enrollment: user.enrollmentCount !== undefined ? user.enrollmentCount : user.enrollment || 0,
         completed: user.completedCount !== undefined ? user.completedCount : user.completed || 0,
-        totalSpendingLabel: user.totalSpendingLabel || "$0",
+        totalSpendingLabel: user.totalSpendingLabel || "€0",
       };
     });
   }, [currentRawData, activeTab]);

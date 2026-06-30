@@ -416,7 +416,7 @@ const GroupClassTable: React.FC = () => {
 
                           {/* Revenue */}
                           <td className="px-6 py-4 text-sm text-gray-900 font-semibold font-sans text-right">
-                            ${revenue.toLocaleString()}
+                            €{revenue.toLocaleString()}
                           </td>
 
                           {/* Status Badge */}
