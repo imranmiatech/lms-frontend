@@ -84,7 +84,7 @@ export default function TeacherProfileDetails({ userId, onClose }: TeacherProfil
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
-                <span className="font-semibold text-neutral-800">${tutorData.pricePerHour || 0}/hour</span>
+                <span className="font-semibold text-neutral-800">€{tutorData.pricePerHour || 0}/hour</span>
                 <span className="text-gray-300">•</span>
                 <span className="inline-block text-[11px] font-bold text-[#E59A18] bg-[#FFF9ED] px-2.5 py-0.5 rounded border border-[#FFEDB3]/35">
                   {tutorData.teachingCategory || "Tutor"}

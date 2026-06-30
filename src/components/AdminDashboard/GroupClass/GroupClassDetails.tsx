@@ -205,7 +205,7 @@ const GroupClassDetails: React.FC = () => {
         <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-[0px_1px_3px_0px_rgba(16,24,40,0.05)] space-y-2">
           <p className="text-sm font-semibold text-gray-600 font-sans">Total Revenue</p>
           <p className="text-3xl md:text-4xl font-bold text-emerald-500 font-sans">
-            {cards?.totalRevenue?.label || "$0"}
+            {cards?.totalRevenue?.label || "€0"}
           </p>
         </div>
       </div>

@@ -62,7 +62,7 @@ const TeacherRequestDetails: React.FC<TeacherRequestDetailsProps> = ({
     const languages = apiProfile.languageExpertise || "English";
     const location =
       [apiProfile.city, apiProfile.country].filter(Boolean).join(", ") || "N/A";
-    const rate = apiProfile.pricePerHour ? `$${apiProfile.pricePerHour}/hr` : "N/A";
+    const rate = apiProfile.pricePerHour ? `€${apiProfile.pricePerHour}/hr` : "N/A";
     const aboutText = apiProfile.aboutMe || apiProfile.bio || "No biography provided yet.";
     const bullets = apiProfile.teachingSkills || [];
     const skills = apiProfile.teachingSkills || [];

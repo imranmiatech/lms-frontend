@@ -219,7 +219,7 @@ const StudentAndTeacherManagementTable: React.FC<
 
                             {/* Total Spending */}
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-[#344054] font-sans">
-                              {user.totalSpendingLabel ?? "$0"}
+                              {user.totalSpendingLabel ?? "€0"}
                             </td>
                           </>
                         )}

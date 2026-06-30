@@ -49,8 +49,8 @@ const RevenueUserJoiningChart: React.FC<RevenueUserJoiningChartProps> = ({
   const userJoiningData = userJoining?.data || defaultUserJoiningData;
 
   const totalRevenueText = revenueOverview
-    ? `$${revenueOverview.total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
-    : "$89,840";
+    ? `€${revenueOverview.total.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+    : "€89,840";
 
   const revenuePeriodText = revenueOverview
     ? `Monthly earnings, ${revenueOverview.period}`
@@ -67,30 +67,30 @@ const RevenueUserJoiningChart: React.FC<RevenueUserJoiningChartProps> = ({
 
   let yAxisMax = 14000;
   let yAxisTicks = [0, 4000, 7000, 11000, 14000];
-  let revenueTickFormatter = (value: number) => `$${value / 1000}k`;
+  let revenueTickFormatter = (value: number) => `€${value / 1000}k`;
 
   if (maxRevenue <= 500) {
     yAxisMax = 500;
     yAxisTicks = [0, 125, 250, 375, 500];
-    revenueTickFormatter = (value: number) => `$${value}`;
+    revenueTickFormatter = (value: number) => `€${value}`;
   } else if (maxRevenue <= 2000) {
     yAxisMax = 2000;
     yAxisTicks = [0, 500, 1000, 1500, 2000];
-    revenueTickFormatter = (value: number) => `$${value}`;
+    revenueTickFormatter = (value: number) => `€${value}`;
   } else if (maxRevenue <= 5000) {
     yAxisMax = 5000;
     yAxisTicks = [0, 1250, 2500, 3750, 5000];
-    revenueTickFormatter = (value: number) => `$${value}`;
+    revenueTickFormatter = (value: number) => `€${value}`;
   } else if (maxRevenue <= 10000) {
     yAxisMax = 10000;
     yAxisTicks = [0, 2500, 5000, 7500, 10000];
-    revenueTickFormatter = (value: number) => `$${(value / 1000).toFixed(1)}k`;
+    revenueTickFormatter = (value: number) => `€${(value / 1000).toFixed(1)}k`;
   } else {
     const kMax = Math.ceil((maxRevenue * 1.1) / 1000) * 1000;
     yAxisMax = kMax;
     const step = kMax / 4;
     yAxisTicks = [0, step, step * 2, step * 3, kMax];
-    revenueTickFormatter = (value: number) => `$${value / 1000}k`;
+    revenueTickFormatter = (value: number) => `€${value / 1000}k`;
   }
 
   // Dynamic calculations for User Joining Y-Axis
@@ -223,7 +223,7 @@ const RevenueUserJoiningChart: React.FC<RevenueUserJoiningChartProps> = ({
                     "0px 4px 6px -2px rgba(16, 24, 40, 0.03), 0px 12px 16px -4px rgba(16, 24, 40, 0.08)",
                 }}
                 formatter={(value: any) => [
-                  `$${value.toLocaleString()}`,
+                  `€${value.toLocaleString()}`,
                   "Revenue",
                 ]}
               />

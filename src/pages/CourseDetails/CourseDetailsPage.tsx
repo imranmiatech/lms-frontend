@@ -380,7 +380,7 @@ export default function CourseDetailsPage(): React.JSX.Element {
             {/* Price */}
             <div className="space-y-0.5">
               <span className="text-right text-2xl font-bold leading-[124%]">
-                ${course.price}
+                €{course.price}
               </span>
               <p className="tracking-wide lowercase text-[#2F343A] text-left text-xs font-normal leading-normal">
                 one-time • full course access
