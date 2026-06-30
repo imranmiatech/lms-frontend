@@ -47,6 +47,7 @@ const NavBar: React.FC = () => {
 
   const handleLogout = () => {
     dispatch(logOut());
+    localStorage.removeItem("persist:auth");
     navigate("/");
     setIsMenuOpen(false);
   };

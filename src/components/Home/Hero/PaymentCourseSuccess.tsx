@@ -1,13 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  CheckCircle,
-  ArrowRight,
-  Home,
-  Pause,
-  Play,
-  CreditCard,
-  LayoutDashboard,
-} from "lucide-react";
+import { CheckCircle, ArrowRight, Home, Pause, Play, CreditCard, LayoutDashboard } from "lucide-react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
@@ -22,10 +14,8 @@ const PaymentCourseSuccess = () => {
   const fullName = userProfile?.user?.fullName;
 
   // Set up role-based redirect target
-  const dashboardPath =
-    userRole === "TUTOR" ? "/teacher/dashboard" : "/student/dashboard";
-  const historyPath =
-    userRole === "TUTOR" ? "/teacher/earning" : "/student/payments";
+  const dashboardPath = userRole === "TUTOR" ? "/teacher/dashboard" : "/student/dashboard";
+  const historyPath = userRole === "TUTOR" ? "/teacher/earning" : "/student/payments";
 
   const [countdown, setCountdown] = useState(8);
   const [isPaused, setIsPaused] = useState(false);
@@ -62,11 +52,7 @@ const PaymentCourseSuccess = () => {
   // Item motion variants
   const itemVariants = {
     hidden: { opacity: 0, y: 15 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" },
-    },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
   } as any;
 
   return (

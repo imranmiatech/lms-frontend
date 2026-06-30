@@ -292,11 +292,12 @@ export default function Header({
   const handleLogout = () => {
     try {
       dispatch(logOut());
+      localStorage.removeItem("persist:auth");
     } catch (error) {
       console.error("Logout error:", error);
     }
     setShowProfileDropdown(false);
-    window.location.href = "/";
+    navigate("/");
   };
 
 
