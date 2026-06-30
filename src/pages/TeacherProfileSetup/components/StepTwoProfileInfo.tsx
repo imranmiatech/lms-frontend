@@ -127,8 +127,12 @@ const StepTwoProfileInfo = ({
     e.preventDefault();
     if (draggedId === null || draggedId === targetId) return;
 
-    const draggedIndex = formData.education.findIndex((edu: any) => edu.id === draggedId);
-    const targetIndex = formData.education.findIndex((edu: any) => edu.id === targetId);
+    const draggedIndex = formData.education.findIndex(
+      (edu: any) => edu.id === draggedId,
+    );
+    const targetIndex = formData.education.findIndex(
+      (edu: any) => edu.id === targetId,
+    );
 
     const newEducations = [...formData.education];
     const [removed] = newEducations.splice(draggedIndex, 1);
@@ -218,7 +222,9 @@ const StepTwoProfileInfo = ({
                 <Upload size={18} strokeWidth={2} />
               </div>
               <span className="text-[14px] text-[#9CA3AF] truncate">
-                {formData.introVideoFile ? formData.introVideoFile.name : "No file chosen"}
+                {formData.introVideoFile
+                  ? formData.introVideoFile.name
+                  : "No file chosen"}
               </span>
             </div>
             <label className="cursor-pointer shrink-0 ml-3">
@@ -340,42 +346,38 @@ const StepTwoProfileInfo = ({
             {/* From / To Time */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-2">
               <div className="space-y-2">
-                <label className="text-[13.5px] font-medium text-[#374151]">
+                <label className="text-[#4B5563] text-[14px] font-medium flex items-center gap-2 mb-2">
+                  <Clock size={16} />
                   From
                 </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={formData.startTime}
-                    onChange={(e) =>
-                      setFormData((prev: any) => ({
-                        ...prev,
-                        startTime: e.target.value,
-                      }))
-                    }
-                    className="w-full bg-white border border-[#E5E7EB] text-[#6B7280] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14px]"
-                  />
-                  <Clock className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 w-[18px] h-[18px] pointer-events-none" />
-                </div>
+                <input
+                  type="time"
+                  value={formData.startTime}
+                  onChange={(e) =>
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      startTime: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-lg border-2 border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 outline-none transition focus:border-[#0B2117] cursor-pointer"
+                />
               </div>
               <div className="space-y-2">
-                <label className="text-[13.5px] font-medium text-[#374151]">
+                <label className="text-[#4B5563] text-[14px] font-medium flex items-center gap-2 mb-2">
+                  <Clock size={16} />
                   To
                 </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    value={formData.endTime}
-                    onChange={(e) =>
-                      setFormData((prev: any) => ({
-                        ...prev,
-                        endTime: e.target.value,
-                      }))
-                    }
-                    className="w-full bg-white border border-[#E5E7EB] text-[#6B7280] rounded-[8px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0B2117]/20 text-[14px]"
-                  />
-                  <Clock className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-700 w-[18px] h-[18px] pointer-events-none" />
-                </div>
+                <input
+                  type="time"
+                  value={formData.endTime}
+                  onChange={(e) =>
+                    setFormData((prev: any) => ({
+                      ...prev,
+                      endTime: e.target.value,
+                    }))
+                  }
+                  className="w-full rounded-lg border-2 border-gray-200 px-3 py-2.5 text-[14px] text-gray-800 outline-none transition focus:border-[#0B2117] cursor-pointer"
+                />
               </div>
             </div>
           </div>
@@ -395,7 +397,8 @@ const StepTwoProfileInfo = ({
             disabled={isSubmitting}
             className="bg-[#0B2117] hover:bg-[#0A1A12] text-white px-8 py-3 rounded-[8px] font-medium text-[14.5px] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isSubmitting ? "Submitting..." : "Submit Application"} <ArrowRight size={18} />
+            {isSubmitting ? "Submitting..." : "Submit Application"}{" "}
+            <ArrowRight size={18} />
           </button>
         </div>
       </div>
