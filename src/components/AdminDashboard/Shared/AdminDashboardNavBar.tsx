@@ -109,6 +109,7 @@ const AdminDashboardNavBar = ({
 
   const handleLogout = () => {
     dispatch(logOut());
+    localStorage.removeItem("persist:auth");
     setShowProfileDropdown(false);
     navigate("/");
   };

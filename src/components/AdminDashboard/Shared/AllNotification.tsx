@@ -19,6 +19,7 @@ import {
 } from "@/redux/features/admin/adminNotification/adminNotificationApi";
 import { formatDistanceToNow } from "date-fns";
 import toast from "react-hot-toast";
+import { toast as sonnerToast } from "sonner";
 
 const AllNotification: React.FC = () => {
   const navigate = useNavigate();
@@ -95,24 +96,12 @@ const AllNotification: React.FC = () => {
     e.stopPropagation();
     try {
       await deleteNotification(id).unwrap();
-      toast.success("Notification deleted successfully");
+      sonnerToast.success("Notification deleted successfully");
     } catch (err: any) {
-      toast.error(err?.data?.message || "Failed to delete notification");
+      sonnerToast.error(err?.data?.message || "Failed to delete notification");
     }
   };
 
-  const handleNotificationClick = async (notification: any) => {
-    if (!notification.isRead) {
-      try {
-        await markAsRead(notification.id).unwrap();
-      } catch (err) {
-        console.error("Failed to mark as read", err);
-      }
-    }
-    if (notification.targetUrl) {
-      navigate(notification.targetUrl);
-    }
-  };
 
   const notificationsList = responseData?.data || [];
   const meta = responseData?.meta;
@@ -214,8 +203,7 @@ const AllNotification: React.FC = () => {
           {filteredNotifications.map((notification) => (
             <div
               key={notification.id}
-              onClick={() => handleNotificationClick(notification)}
-              className={`p-5 flex items-start gap-4 hover:bg-gray-50 transition-colors cursor-pointer group relative ${
+              className={`p-5 flex items-start gap-4 relative ${
                 !notification.isRead ? "bg-emerald-50/20" : ""
               }`}
             >
@@ -225,7 +213,7 @@ const AllNotification: React.FC = () => {
               )}
 
               {/* Icon Container */}
-              <div className="p-2.5 rounded-xl bg-gray-50 shrink-0 group-hover:bg-white transition-colors">
+              <div className="p-2.5 rounded-xl bg-gray-50 shrink-0">
                 {getNotificationIcon(notification.type)}
               </div>
 
@@ -233,7 +221,7 @@ const AllNotification: React.FC = () => {
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-start justify-between gap-4">
                   <p
-                    className={`text-sm font-bold text-gray-900 leading-tight group-hover:text-[#0E3128] transition-colors truncate ${
+                    className={`text-sm font-bold text-gray-900 leading-tight truncate ${
                       !notification.isRead ? "font-extrabold" : ""
                     }`}
                   >

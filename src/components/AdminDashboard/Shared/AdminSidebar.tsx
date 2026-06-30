@@ -61,6 +61,7 @@ const AdminSidebar = ({
 
   const handleLogout = () => {
     dispatch(logOut());
+    localStorage.removeItem("persist:auth");
     navigate("/");
   };
 
