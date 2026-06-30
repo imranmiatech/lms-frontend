@@ -24,7 +24,7 @@ export default function TeacherListPage() {
   const subjects = tutorsData?.data
     ? getUniqueSubjects(tutorsData.data)
     : ["All Subjects"];
-  const priceRanges = ["All Prices", "Under $30", "$30 - $50", "Above $50"];
+  const priceRanges = ["All Prices", "Under €30", "€30 - €50", "Above €50"];
 
   // Normalize and filter teachers
   const filteredTeachers = useMemo(() => {
@@ -51,13 +51,13 @@ export default function TeacherListPage() {
 
     // Filter by price range
     if (priceRange !== "All Prices") {
-      if (priceRange === "Under $30") {
+      if (priceRange === "Under €30") {
         teachers = teachers.filter((teacher) => teacher.price < 30);
-      } else if (priceRange === "$30 - $50") {
+      } else if (priceRange === "€30 - €50") {
         teachers = teachers.filter(
           (teacher) => teacher.price >= 30 && teacher.price <= 50,
         );
-      } else if (priceRange === "Above $50") {
+      } else if (priceRange === "Above €50") {
         teachers = teachers.filter((teacher) => teacher.price > 50);
       }
     }

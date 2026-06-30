@@ -45,6 +45,17 @@ export const tutorsApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "Tutors", id }],
     }),
 
+    getTutorByDate: builder.query<
+      TeacherDetailsResponse,
+      { id: string; date: string }
+    >({
+      query: ({ id, date }) => ({
+        url: `/profile/tutor/${id}?date=${date}`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, { id }) => [{ type: "Tutors", id }],
+    }),
+
     createCheckoutSession: builder.mutation<
       CreateCheckoutSessionResponse,
       CreateCheckoutSessionRequest
@@ -63,6 +74,7 @@ export const tutorsApi = baseApi.injectEndpoints({
 export const {
   useGetTutorsQuery,
   useGetTutorByIdQuery,
+  useGetTutorByDateQuery,
   useCreateCheckoutSessionMutation,
 } = tutorsApi;
 

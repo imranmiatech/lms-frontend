@@ -1,4 +1,5 @@
 // src/components/Teacher/TeacherCard.tsx
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   GraduationCap,
@@ -8,12 +9,15 @@ import {
   BadgeCheck,
 } from "lucide-react";
 import { NormalizedTeacher } from "@/redux/features/home/teacher/teacherHelpers";
+import TeacherEnrollModal from "./TeacherEnrollModal";
 
 interface TeacherCardProps {
   teacher: NormalizedTeacher;
 }
 
 const TeacherCard = ({ teacher }: TeacherCardProps) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <div className="bg-white rounded-4xl p-4 sm:p-6 border border-gray-100 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:shadow-xl transition-all duration-300 h-full flex flex-col">
       {/* Top Section: Image and Name/Desc */}
@@ -75,7 +79,7 @@ const TeacherCard = ({ teacher }: TeacherCardProps) => {
         <div className="text-center sm:text-right w-full sm:w-auto">
           <p className="text-xs text-gray-600 mb-1">From</p>
           <p className="text-2xl font-bold text-[#0E3128] leading-none">
-            ${teacher.price}/hr
+            €{teacher.price}/hr
           </p>
         </div>
       </div>
@@ -112,17 +116,25 @@ const TeacherCard = ({ teacher }: TeacherCardProps) => {
 
       {/* Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6">
-        <Link to={`/teachers/${teacher.id}`} className="flex-1">
-          <button className="w-full bg-[#0E3128] text-white py-3.5 rounded-full font-medium hover:bg-[#0a231d] transition-colors cursor-pointer">
-            Book Now
-          </button>
-        </Link>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="flex-1 bg-[#0E3128] text-white py-3.5 rounded-full font-medium hover:bg-[#0a231d] transition-colors cursor-pointer"
+        >
+          Book Now
+        </button>
         <Link to={`/teachers/${teacher.id}`} className="flex-1">
           <button className="w-full bg-[#F3F5F4] text-[#0E3128] py-3.5 rounded-full font-medium hover:bg-[#e8ebea] transition-colors cursor-pointer">
             View Profile
           </button>
         </Link>
       </div>
+
+      {/* Enrollment Booking Modal */}
+      <TeacherEnrollModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        teacher={teacher}
+      />
     </div>
   );
 };
