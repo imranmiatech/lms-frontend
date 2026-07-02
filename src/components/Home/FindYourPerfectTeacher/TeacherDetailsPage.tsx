@@ -169,14 +169,14 @@ export default function TeacherDetailsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
+      <div className="min-h-screen bg-[#f3f4f6] p-4 md:p-6 pt-24 md:pt-32">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-48 mb-8"></div>
-            <div className="grid lg:grid-cols-3 gap-8">
-              <div className="bg-white rounded-[24px] p-6 h-[600px]"></div>
-              <div className="lg:col-span-2 space-y-6">
-                <div className="bg-white rounded-3xl h-[350px]"></div>
+            <div className="h-8 bg-gray-200 rounded w-48 mb-6 md:mb-8"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+              <div className="order-2 lg:order-1 bg-white rounded-[24px] p-6 h-[600px]"></div>
+              <div className="order-1 lg:order-2 lg:col-span-2 space-y-6">
+                <div className="bg-white rounded-3xl h-[250px] md:h-[350px]"></div>
                 <div className="bg-white rounded-3xl h-[400px]"></div>
               </div>
             </div>
@@ -188,7 +188,7 @@ export default function TeacherDetailsPage() {
 
   if (isError || !teacherData) {
     return (
-      <div className="min-h-screen bg-[#f3f4f6] p-6 pt-32">
+      <div className="min-h-screen bg-[#f3f4f6] p-4 md:p-6 pt-24 md:pt-32">
         <div className="max-w-7xl mx-auto text-center">
           <p className="text-red-600">Teacher not found.</p>
           <Link
@@ -285,14 +285,14 @@ export default function TeacherDetailsPage() {
         <MotionWrapper direction="up" delay={0.1}>
           <Link
             to="/teachers"
-            className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-5 py-2.5 rounded-[12px] font-medium text-[15px] mb-8 hover:bg-gray-50 transition shadow-sm"
+            className="inline-flex items-center gap-2 text-[#4B5563] bg-white border border-gray-200 px-4 md:px-5 py-2 md:py-2.5 rounded-[12px] font-medium text-[14px] md:text-[15px] mb-6 md:mb-8 hover:bg-gray-50 transition shadow-sm"
           >
             <ArrowLeft size={18} />
             Back to all teachers
           </Link>
         </MotionWrapper>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
           {/* LEFT COLUMN - Teacher Info */}
           <MotionWrapper
             direction="right"
@@ -509,12 +509,12 @@ export default function TeacherDetailsPage() {
           </MotionWrapper>
 
           {/* RIGHT COLUMN - Details */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="order-1 lg:order-2 lg:col-span-2 space-y-6">
             {/* Video Section */}
             <MotionWrapper
               direction="left"
               delay={0.3}
-              className="relative rounded-3xl overflow-hidden h-[350px]"
+              className="relative rounded-3xl overflow-hidden h-[250px] md:h-[350px]"
             >
               {teacher.videoUrl ? (
                 <iframe
@@ -547,9 +547,9 @@ export default function TeacherDetailsPage() {
             <MotionWrapper
               direction="up"
               delay={0.4}
-              className="bg-white rounded-3xl p-8 shadow-sm"
+              className="bg-white rounded-3xl p-5 md:p-8 shadow-sm"
             >
-              <div className="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap">
+              <div className="flex border-b border-gray-200 overflow-x-auto whitespace-nowrap scrollbar-hide">
                 <button
                   className={`flex-1 font-medium py-4 px-4 transition cursor-pointer ${activeTab === "about" ? "border-b-2 border-[#0B2117] text-[#0B2117]" : "text-gray-500 hover:text-gray-700"}`}
                   onClick={() => setActiveTab("about")}
