@@ -29,6 +29,7 @@ import {
   useDeleteNotificationMutation,
 } from "../../redux/features/TeacherDashApi/notification/notificationApi";
 import type { Notification } from "../../redux/features/TeacherDashApi/notification/notificationTypes";
+import { useNotificationSocket } from "../../hooks/useNotificationSocket";
 
 export interface HeaderProps {
   title?: string;
@@ -183,6 +184,9 @@ export default function Header({
   const breadcrumb = useBreadcrumb(links);
   const displayTitle = title ?? breadcrumb;
 
+  // ─── Activate Real-time Notification Socket ───
+  useNotificationSocket();
+
   const {
     data: notificationsData,
     isLoading,
@@ -192,9 +196,7 @@ export default function Header({
     { skip: !showNotifications },
   );
 
-  const { data: unreadData } = useGetUnreadCountQuery(undefined, {
-    pollingInterval: 60_000,
-  });
+  const { data: unreadData } = useGetUnreadCountQuery();
 
   const [markAllAsRead] = useMarkAllAsReadMutation();
   const [markOneAsRead] = useMarkOneAsReadMutation();
