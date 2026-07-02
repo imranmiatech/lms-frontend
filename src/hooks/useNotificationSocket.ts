@@ -3,8 +3,7 @@ import { useSocket } from "../context/SocketContext";
 import { useAppDispatch } from "../redux/hooks/redux-hook";
 import { notificationApi } from "../redux/features/TeacherDashApi/notification/notificationApi";
 import type { Notification } from "../redux/features/TeacherDashApi/notification/notificationTypes";
-import toast from "react-hot-toast"; // Assuming you use react-hot-toast, you can change this if needed
-
+import toast from "react-hot-toast";
 export const useNotificationSocket = () => {
   const { notifSocket, isNotifConnected } = useSocket();
   const dispatch = useAppDispatch();
