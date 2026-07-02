@@ -89,7 +89,11 @@ const PaymentCourseSuccess = () => {
             variants={itemVariants}
             className="text-base md:text-lg text-gray-650 max-w-lg mx-auto mb-8 font-medium leading-relaxed"
           >
-            {fullName ? `Thank you for your purchase, ${fullName}!` : "Thank you for your purchase!"} Your payment has been processed successfully and your learning journey is ready to begin.
+            {fullName
+              ? `Thank you for your purchase, ${fullName}!`
+              : "Thank you for your purchase!"}{" "}
+            Your payment has been processed successfully and your learning
+            journey is ready to begin.
           </motion.p>
 
           {/* Countdown Redirect Alert */}
@@ -142,30 +146,6 @@ const PaymentCourseSuccess = () => {
             </motion.div>
           )}
 
-          {/* Status Cards */}
-          <motion.div
-            variants={itemVariants}
-            className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left"
-          >
-            <div className="bg-green-50/50 border border-green-100 rounded-2xl p-4 transition-all hover:shadow-md">
-              <h3 className="font-bold text-green-800 text-sm mb-0.5">Payment</h3>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</p>
-              <p className="text-sm font-bold text-green-700 mt-2">Completed</p>
-            </div>
-
-            <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 transition-all hover:shadow-md">
-              <h3 className="font-bold text-blue-800 text-sm mb-0.5">Enrollment</h3>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Access</p>
-              <p className="text-sm font-bold text-blue-700 mt-2">Confirmed</p>
-            </div>
-
-            <div className="bg-purple-50/50 border border-purple-100 rounded-2xl p-4 transition-all hover:shadow-md">
-              <h3 className="font-bold text-purple-800 text-sm mb-0.5">Schedule</h3>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Timing</p>
-              <p className="text-sm font-bold text-purple-700 mt-2">Instant Setup</p>
-            </div>
-          </motion.div>
-
           {/* Action Buttons */}
           <motion.div
             variants={itemVariants}
@@ -173,7 +153,7 @@ const PaymentCourseSuccess = () => {
           >
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-3.5 rounded-xl font-semibold transition"
+              className="inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-3.5 rounded-xl font-semibold transition"
             >
               <Home size={18} />
               Back Home
@@ -181,7 +161,7 @@ const PaymentCourseSuccess = () => {
 
             <Link
               to={historyPath}
-              className="inline-flex items-center justify-center gap-2 bg-gray-55 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-3.5 rounded-xl font-semibold transition"
+              className="inline-flex items-center whitespace-nowrap justify-center gap-2 bg-gray-55 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-3.5 rounded-xl font-semibold transition"
             >
               <CreditCard size={18} />
               Billing Details
@@ -189,7 +169,7 @@ const PaymentCourseSuccess = () => {
 
             <Link
               to={dashboardPath}
-              className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3.5 rounded-xl font-semibold transition shadow-lg shadow-green-600/10"
+              className="inline-flex items-center whitespace-nowrap justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3.5 rounded-xl font-semibold transition shadow-lg shadow-green-600/10"
             >
               <LayoutDashboard size={18} />
               Go to Dashboard

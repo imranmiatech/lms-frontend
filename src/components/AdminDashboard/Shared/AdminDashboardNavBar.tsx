@@ -11,12 +11,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import AdminSidebar, { SidebarLink } from "./AdminSidebar";
-import { useGetMyProfileQuery } from "@/redux/features/auth/authApi";
-import { 
-  useGetNotificationsQuery, 
-  useGetUnreadCountQuery, 
-  useMarkAllAsReadMutation, 
-  useMarkAsReadMutation 
+import { useGetAdminProfileQuery } from "@/redux/features/admin/adminSetting/adminSettingApi";
+import {
+  useGetNotificationsQuery,
+  useGetUnreadCountQuery,
+  useMarkAllAsReadMutation,
+  useMarkAsReadMutation,
 } from "@/redux/features/admin/adminNotification/adminNotificationApi";
 import { formatDistanceToNow } from "date-fns";
 import toast from "react-hot-toast";
@@ -32,8 +32,6 @@ export interface HeaderProps {
   themeClass?: string;
 }
 
-
-
 const AdminDashboardNavBar = ({
   // title,
   user,
@@ -43,12 +41,22 @@ const AdminDashboardNavBar = ({
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
+  const { data: myProfile } = useGetAdminProfileQuery();
 
-  const { data: myProfile } = useGetMyProfileQuery();
+  const userName = myProfile?.data?.fullName || user.name;
+  const userRole = myProfile?.data?.role || user.role;
 
-  const userName = myProfile?.user?.fullName || user.name;
-  const userRole = myProfile?.user?.role || user.role;
-  const userImage = myProfile?.avatarUrl || user.image;
+  // Check if the image URL is an auto-generated/pravatar placeholder
+  const isAutoImage = (url?: string) => {
+    return !url || url.includes("pravatar.cc") || url.includes("placeholder");
+  };
+
+  const userImage =
+    myProfile?.data?.avatarUrl && !isAutoImage(myProfile.data.avatarUrl)
+      ? myProfile.data.avatarUrl
+      : user.image && !isAutoImage(user.image)
+        ? user.image
+        : undefined;
 
   const dynamicUser = {
     name: userName,
@@ -56,8 +64,10 @@ const AdminDashboardNavBar = ({
     image: userImage || undefined,
   };
 
-  const { data: notificationsData, error: notificationsError } = useGetNotificationsQuery({ page: 1, limit: 5 });
-  const { data: unreadCountData, error: unreadCountError } = useGetUnreadCountQuery();
+  const { data: notificationsData, error: notificationsError } =
+    useGetNotificationsQuery({ page: 1, limit: 5 });
+  const { data: unreadCountData, error: unreadCountError } =
+    useGetUnreadCountQuery();
   const [markAllAsRead] = useMarkAllAsReadMutation();
   const [markAsRead] = useMarkAsReadMutation();
 
@@ -73,14 +83,21 @@ const AdminDashboardNavBar = ({
     }
     console.log("Notifications API Response:", notificationsData);
     console.log("Unread Count API Response:", unreadCountData);
-  }, [notificationsData, notificationsError, unreadCountData, unreadCountError]);
-  
+  }, [
+    notificationsData,
+    notificationsError,
+    unreadCountData,
+    unreadCountError,
+  ]);
 
   const [open, setOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [dropdownPos, setDropdownPos] = useState({ top: 0, right: 0 });
-  const [profileDropdownPos, setProfileDropdownPos] = useState({ top: 0, right: 0 });
+  const [profileDropdownPos, setProfileDropdownPos] = useState({
+    top: 0,
+    right: 0,
+  });
 
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -92,6 +109,7 @@ const AdminDashboardNavBar = ({
 
   const handleLogout = () => {
     dispatch(logOut());
+    localStorage.removeItem("persist:auth");
     setShowProfileDropdown(false);
     navigate("/");
   };
@@ -189,14 +207,17 @@ const AdminDashboardNavBar = ({
                 <span className="font-bold text-[15px] text-gray-800 italic">
                   Notifications
                 </span>
-                {notificationsList.some(n => !n.isRead) && (
-                  <button 
+                {notificationsList.some((n) => !n.isRead) && (
+                  <button
                     onClick={async () => {
                       try {
                         await markAllAsRead().unwrap();
                         toast.success("All notifications marked as read");
                       } catch (err: any) {
-                        toast.error(err?.data?.message || "Failed to mark notifications as read");
+                        toast.error(
+                          err?.data?.message ||
+                            "Failed to mark notifications as read",
+                        );
                       }
                     }}
                     className="text-[12px] text-blue-600 font-bold cursor-pointer hover:underline"
@@ -228,15 +249,20 @@ const AdminDashboardNavBar = ({
                         <span className="absolute left-2 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       )}
                       <div className="flex justify-between items-start mb-1 pl-1">
-                        <p className={`text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors ${
-                          !n.isRead ? "font-extrabold" : ""
-                        }`}>
+                        <p
+                          className={`text-[13px] font-bold text-gray-900 group-hover:text-orange-500 transition-colors ${
+                            !n.isRead ? "font-extrabold" : ""
+                          }`}
+                        >
                           {n.title}
                         </p>
                         <p className="text-[10px] text-gray-400 font-medium whitespace-nowrap ml-2">
                           {(() => {
                             try {
-                              return formatDistanceToNow(new Date(n.createdAt), { addSuffix: true });
+                              return formatDistanceToNow(
+                                new Date(n.createdAt),
+                                { addSuffix: true },
+                              );
                             } catch {
                               return "";
                             }
@@ -280,15 +306,21 @@ const AdminDashboardNavBar = ({
                 position: "fixed",
                 top: profileDropdownPos.top,
                 right:
-                  window.innerWidth < 640 ? "16px" : `${profileDropdownPos.right}px`,
+                  window.innerWidth < 640
+                    ? "16px"
+                    : `${profileDropdownPos.right}px`,
                 zIndex: 9999,
               }}
               className="w-[calc(100vw-32px)] sm:w-60 bg-white border border-gray-100 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.15)] overflow-hidden p-2 space-y-1"
             >
               <div className="px-3 py-2 border-b border-gray-50 mb-1">
                 {/* <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Signed in as</p> */}
-                <p className="text-sm font-bold text-gray-800 truncate mt-0.5">{dynamicUser.name}</p>
-                <p className="text-xs text-gray-500 capitalize">{dynamicUser.role}</p>
+                <p className="text-sm font-bold text-gray-800 truncate mt-0.5">
+                  {dynamicUser.name}
+                </p>
+                <p className="text-xs text-gray-500 capitalize">
+                  {dynamicUser.role}
+                </p>
               </div>
 
               <Link
@@ -296,7 +328,10 @@ const AdminDashboardNavBar = ({
                 onClick={() => setShowProfileDropdown(false)}
                 className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-gray-700 hover:bg-[#EFF1F5] hover:text-[#0E3128] transition-all cursor-pointer group"
               >
-                <Settings size={18} className="text-gray-400 group-hover:text-[#0E3128] transition-colors" />
+                <Settings
+                  size={18}
+                  className="text-gray-400 group-hover:text-[#0E3128] transition-colors"
+                />
                 <span>Settings</span>
               </Link>
 
@@ -304,7 +339,10 @@ const AdminDashboardNavBar = ({
                 onClick={handleLogout}
                 className="flex items-center gap-3 w-full px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all cursor-pointer group text-left"
               >
-                <LogOut size={18} className="text-red-400 group-hover:text-red-600 transition-colors" />
+                <LogOut
+                  size={18}
+                  className="text-red-400 group-hover:text-red-600 transition-colors"
+                />
                 <span>Sign Out</span>
               </button>
             </motion.div>
@@ -335,12 +373,14 @@ const AdminDashboardNavBar = ({
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-gray-400 text-lg font-bold">
-                {dynamicUser.name?.charAt(0) || "?"}
+                {dynamicUser.name?.charAt(0)?.toUpperCase() || "?"}
               </div>
             )}
           </div>
           <div className="hidden sm:flex flex-col">
-            <span className="text-sm font-bold text-gray-900">{dynamicUser.name}</span>
+            <span className="text-sm font-bold text-gray-900">
+              {dynamicUser.name}
+            </span>
             <span className="text-[11px] text-gray-500 font-medium">
               {dynamicUser.role}
             </span>
