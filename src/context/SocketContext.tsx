@@ -8,11 +8,15 @@ import { useCurrentToken } from "@/redux/features/auth/authSlice";
 interface SocketContextType {
   socket: Socket | null;
   isConnected: boolean;
+  notifSocket: Socket | null;
+  isNotifConnected: boolean;
 }
 
 const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
+  notifSocket: null,
+  isNotifConnected: false,
 });
 
 export const useSocket = () => useContext(SocketContext);
@@ -22,6 +26,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [notifSocket, setNotifSocket] = useState<Socket | null>(null);
+  const [isNotifConnected, setIsNotifConnected] = useState(false);
 
   // Read token from Redux state to ensure reactivity upon login/logout.
   // Fallback to cookie for initial load before state hydration, though Redux should handle this.
@@ -38,6 +44,11 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
         socket.disconnect();
         setSocket(null);
         setIsConnected(false);
+      }
+      if (notifSocket) {
+        notifSocket.disconnect();
+        setNotifSocket(null);
+        setIsNotifConnected(false);
       }
       return;
     }
@@ -59,33 +70,63 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     socketInstance.on("connect", () => {
-      console.log("[Socket Debug] ✅ Successfully connected to chat server!");
-      console.log("[Socket Debug] Socket ID:", socketInstance.id);
+      console.log("Successfully connected to chat server!");
+      console.log("Socket ID:", socketInstance.id);
       setIsConnected(true);
     });
 
     socketInstance.on("disconnect", (reason) => {
-      console.log("[Socket Debug] ❌ Disconnected from chat server. Reason:", reason);
+      console.log("Disconnected from chat server. Reason:", reason);
       setIsConnected(false);
     });
 
     socketInstance.on("connect_error", (err) => {
-      console.error("[Socket Debug] ⚠️ Connection Error:", err.message);
-      console.error("[Socket Debug] ⚠️ Error Object:", err);
+      console.error("Connection Error:", err.message);
+      console.error("Error Object:", err);
       setIsConnected(false);
     });
 
     setSocket(socketInstance);
 
+    // --- Notification Socket ---
+    const notifSocketInstance = io(`${SOCKET_BASE}/notifications`, {
+      path: "/socket.io",
+      auth: { token },
+      transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionAttempts: 5,
+    });
+
+    notifSocketInstance.on("connect", () => {
+      console.log("Successfully connected to notification server!");
+      setIsNotifConnected(true);
+      // Emit the required join event for notifications
+      notifSocketInstance.emit("notifications:join");
+    });
+
+    notifSocketInstance.on("disconnect", (reason) => {
+      console.log("Disconnected from notification server. Reason:", reason);
+      setIsNotifConnected(false);
+    });
+
+    notifSocketInstance.on("connect_error", (err) => {
+      console.error("Notification Connection Error:", err.message);
+      setIsNotifConnected(false);
+    });
+
+    setNotifSocket(notifSocketInstance);
+
     return () => {
       console.log("[Socket Debug] Cleaning up socket connection...");
       socketInstance.disconnect();
+      notifSocketInstance.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   return (
-    <SocketContext.Provider value={{ socket, isConnected }}>
+    <SocketContext.Provider value={{ socket, isConnected, notifSocket, isNotifConnected }}>
       {children}
     </SocketContext.Provider>
   );
