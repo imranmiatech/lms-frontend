@@ -288,11 +288,11 @@ export default function EnrollModal({
                   ))}
                 </div>
 
-                <div className="flex items-center gap-3 pt-4">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 pt-4">
                   <button
                     id="cancel-modal-btn"
                     onClick={onClose}
-                    className="flex-1 max-h-12 py-3 rounded-xl border border-neutral-350 text-neutral-800 font-bold text-[15px] hover:bg-neutral-50 transition cursor-pointer text-center"
+                    className="w-full sm:flex-1 max-h-12 py-3 rounded-xl border border-neutral-350 text-neutral-800 font-bold text-[15px] hover:bg-neutral-50 transition cursor-pointer text-center"
                   >
                     Cancel
                   </button>
@@ -300,7 +300,7 @@ export default function EnrollModal({
                     id="next-step-btn"
                     onClick={() => onConfirm(course.id, "", "")}
                     disabled={isEnrolling}
-                    className="flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full sm:flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isEnrolling ? (
                       <>
@@ -398,12 +398,12 @@ export default function EnrollModal({
                     </div>
                   )}
 
-                  <div className="pt-4 flex items-center gap-3">
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-3 pt-4">
                     <button
                       type="button"
                       id="cancel-checkout-btn"
                       onClick={() => setStep("review")}
-                      className="flex-1 max-h-12 py-3 rounded-xl border border-neutral-300 text-neutral-800 font-bold text-[15px] hover:bg-neutral-50 transition cursor-pointer text-center"
+                      className="w-full sm:flex-1 max-h-12 py-3 rounded-xl border border-neutral-300 text-neutral-800 font-bold text-[15px] hover:bg-neutral-50 transition cursor-pointer text-center"
                     >
                       Back
                     </button>
@@ -411,7 +411,7 @@ export default function EnrollModal({
                       type="submit"
                       id="submit-enroll-btn"
                       disabled={isEnrolling}
-                      className="flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full sm:flex-1 max-h-12 py-3 rounded-xl bg-[#0f4d3a] hover:bg-[#0a3c2e] text-white font-bold text-[15px] transition shadow-md shadow-[#0f4d3a]/10 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isEnrolling ? (
                         <>

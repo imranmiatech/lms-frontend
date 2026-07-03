@@ -39,7 +39,7 @@ const Layout: React.FC = () => {
   return (
     <div>
       {!shouldHideLayout && <NavBar />}
-      <main className="bg-[#f3f4f6] min-h-screen">
+      <main className="bg-[#f3f4f6] w-full">
         <Outlet />
       </main>
       {!shouldHideLayout && <Footer />}

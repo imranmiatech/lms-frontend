@@ -373,11 +373,11 @@ export default function TeacherEnrollModal({
           </div>
         </div>
         {/* Action Buttons */}
-        <div className="flex gap-4 mt-6">
+        <div className="flex flex-col-reverse sm:flex-row gap-4 mt-6">
           <button
             type="button"
             onClick={onClose}
-            className="w-1/2 border border-gray-300 rounded-xl py-3 text-center text-sm font-bold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+            className="w-full sm:w-1/2 border border-gray-300 rounded-xl py-3 text-center text-sm font-bold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
           >
             Cancel
           </button>
@@ -385,7 +385,7 @@ export default function TeacherEnrollModal({
             type="button"
             onClick={handleBookLesson}
             disabled={isProcessing || isFetchingDateAvailability || !selectedSlot}
-            className={`w-1/2 text-white py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 ${
+            className={`w-full sm:w-1/2 text-white py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 ${
               isProcessing || isFetchingDateAvailability || !selectedSlot
                 ? "bg-gray-300 cursor-not-allowed text-gray-500"
                 : "bg-[#0B2117] hover:bg-[#0A1A12] cursor-pointer"
