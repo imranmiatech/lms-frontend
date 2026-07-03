@@ -59,7 +59,7 @@ const parseTimeToMinutes = (time?: string) => {
   let normalizedHours = hours;
   if (meridiem === "pm" && normalizedHours < 12) normalizedHours += 12;
   if (meridiem === "am" && normalizedHours === 12) normalizedHours = 0;
-  return normalizedHours * 60 + minutes;
+  return normalizedHours * 60 + minutes
 };
 
 const formatMinutesAsTime = (minutesOfDay: number) => {
