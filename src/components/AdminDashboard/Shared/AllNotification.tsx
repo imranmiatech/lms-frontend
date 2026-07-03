@@ -102,7 +102,6 @@ const AllNotification: React.FC = () => {
     }
   };
 
-
   const notificationsList = responseData?.data || [];
   const meta = responseData?.meta;
 

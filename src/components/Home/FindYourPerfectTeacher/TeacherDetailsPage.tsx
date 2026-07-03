@@ -279,7 +279,7 @@ export default function TeacherDetailsPage() {
     "Location not specified";
 
   return (
-    <div className="min-h-screen bg-[#f3f4f6] p-4 md:p-6 pt-24 md:pt-32">
+    <div className="min-h-screen bg-[#f3f4f6] p-4 sm:p-6 pt-24 sm:pt-32 overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         {/* Back Button */}
         <MotionWrapper direction="up" delay={0.1}>
@@ -297,7 +297,7 @@ export default function TeacherDetailsPage() {
           <MotionWrapper
             direction="right"
             delay={0.2}
-            className="order-2 lg:order-1 bg-white rounded-[24px] p-5 md:p-6 shadow-sm border border-gray-100 h-fit"
+            className="bg-white rounded-[24px] p-5 sm:p-6 shadow-sm border border-gray-100 h-fit"
           >
             <div className="flex flex-col items-center">
               {teacher.image ? (
@@ -311,57 +311,59 @@ export default function TeacherDetailsPage() {
                   {teacher.name.charAt(0).toUpperCase()}
                 </div>
               )}
-              <h2 className="text-[26px] font-bold text-[#111111] mt-5 flex items-center gap-2">
+              <h2 className="text-xl sm:text-[26px] font-bold text-[#111111] mt-5 text-center leading-tight">
                 {teacher.name}
-                <BadgeCheck className="text-blue-500 fill-blue-500 w-6 h-6" />
+                <BadgeCheck className="inline-block text-[#1D9BF0] fill-[#1D9BF0] w-5 h-5 sm:w-6 sm:h-6 ml-1.5 align-middle shrink-0" />
               </h2>
               <p className="text-[#4B5563] text-center text-[15px] mt-1.5 px-4 leading-snug">
                 {teacher.subject} Specialist
               </p>
 
-              <div className="flex items-center text-[#4B5563] text-[14px] mt-3 gap-1.5">
-                <MapPin size={16} />
-                <span>{location}</span>
+              <div className="flex items-center justify-center text-[#4B5563] text-[14px] mt-3 gap-1.5 flex-wrap px-2">
+                <MapPin size={16} className="shrink-0" />
+                <span className="text-center">{location}</span>
               </div>
 
-              <div className="flex items-center gap-1.5 mt-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    size={18}
-                    className={`${i < Math.floor(teacher.rating) ? "fill-[#F59E0B] text-[#F59E0B]" : "fill-gray-200 text-gray-200"}`}
-                  />
-                ))}
-                <span className="text-[#F59E0B] font-medium text-[16px] ml-1">
+              <div className="flex flex-wrap items-center justify-center gap-1.5 mt-4 text-[14px] sm:text-[15px]">
+                <div className="flex items-center gap-0.5">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      size={16}
+                      className={`${i < Math.floor(teacher.rating) ? "fill-[#F59E0B] text-[#F59E0B]" : "fill-gray-200 text-gray-200"}`}
+                    />
+                  ))}
+                </div>
+                <span className="text-[#F59E0B] font-semibold ml-0.5">
                   {teacher.rating}
                 </span>
-                <span className="text-[#4B5563] ml-1 text-[15px]">
+                <span className="text-[#4B5563]">
                   ({teacher.reviews} reviews)
                 </span>
               </div>
 
               <div className="w-full space-y-4 mt-8">
-                <div className="flex items-center gap-3">
-                  <GraduationCap size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">
+                <div className="flex items-start gap-3">
+                  <GraduationCap size={20} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                  <span className="text-[#4B5563] text-[15px] leading-snug">
                     {teacher.experience} of experience
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <BookOpen size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">
+                <div className="flex items-start gap-3">
+                  <BookOpen size={20} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                  <span className="text-[#4B5563] text-[15px] leading-snug">
                     {teacher.lessons}+ Lessons completed
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Languages size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">
+                <div className="flex items-start gap-3">
+                  <Languages size={20} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                  <span className="text-[#4B5563] text-[15px] leading-snug">
                     {teacher.language.join(", ") || "Not specified"}
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Clock size={20} className="text-[#F59E0B]" />
-                  <span className="text-[#4B5563] text-[15px]">
+                <div className="flex items-start gap-3">
+                  <Clock size={20} className="text-[#F59E0B] shrink-0 mt-0.5" />
+                  <span className="text-[#4B5563] text-[15px] leading-snug">
                     {teacher.sessionDuration} min sessions
                   </span>
                 </div>
@@ -374,12 +376,12 @@ export default function TeacherDetailsPage() {
                     <label className="text-[#4B5563] text-[14px] font-medium block mb-2">
                       Select Session Duration
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {DURATION_OPTIONS.map((minutes) => (
                         <button
                           key={minutes}
                           onClick={() => setDurationMinutes(minutes)}
-                          className={`flex-1 min-w-[60px] py-2 rounded-lg border-2 transition-all cursor-pointer ${
+                          className={`py-2 rounded-lg border-2 transition-all cursor-pointer font-bold text-xs ${
                             durationMinutes === minutes
                               ? "border-[#0B2117] bg-[#0B2117] text-white"
                               : "border-gray-200 hover:border-gray-300 text-gray-700"
